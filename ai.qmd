@@ -13,6 +13,8 @@ Codex helped build this Quarto website and summarize the existing project notes.
 
 The earlier version included a generated SVG concept illustration and custom interactive components. The current version uses a basic Quarto layout with text, tables, CAD views, schematic sheets, and links. Codex also helped prepare the November 15 progress report from the team's updates, current bench sources, CAD notes, and midpoint drawings.
 
+The November 30 documentation update reconciles later project chats with the current pipelined FPGA and STM32/ESP8266 sources. It distinguishes the team's stable-levitation report from recorded software checks and unverified gap, tuning, and physical web-interface features. This documentation edit does not change the working controller or rerun hardware tests.
+
 ## Reviewing the Work
 
 Bench observations in the progress report are attributed to the team's project updates and kept separate from the earlier software verification record. CAD images are model views, and the updated schematics document the reported connections. Calibrated measurements, assembly photographs, and a levitation demonstration video remain to be added. We are responsible for reviewing the generated work, reproducing the builds and tests, and checking the hardware before use.

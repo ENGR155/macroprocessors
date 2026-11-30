@@ -1,8 +1,8 @@
 # Hall-sensed magnetic levitation — ENGR 155
 
-**Report update - November 15, 2026:** CAD has been iterated, the printed setup assembled, parts received, Hall sensors wired to the MCP3204 and tested, and the electromagnet exercised with MOSFET-driven sweeping PWM. The current bench setup uses FPGA-owned ADC SPI and a separate MCU-to-FPGA SPI readout; 16-bit live readout and feedback integration remain in progress. See the new [progress report](progress.qmd), [current design](design.qmd), [hardware](hardware.qmd), and [results](results.qmd), including updated schematics and CAD illustrations. The full application described below is an earlier implementation and is not the current bench configuration.
+**Report update - November 30, 2026:** The team reports stable levitation with FPGA ADC acquisition, pipelined position conversion, and pipelined PID. The current top sweeps a position target from 260 to 312 internal counts and drives PWM on pad 48. The STM32 DMA application and ESP8266 dashboard monitor the PID's duty output. See [latest updates](updates.qmd), [current design](design.qmd), [FPGA](fpga.qmd), [MCU](mcu.qmd), and [results](results.qmd). The [November 15 report](progress.qmd) and the older application below remain historical records.
 
-**Live bench monitor.** The STM32 supplies FPGA position data over UART to the ESP8266, which serves the JavaScript dashboard. The [wiring and setup guide](web_monitor/README.md) covers flashing both boards, the position scale, CSV export, and connecting a PID controller.
+**Live duty monitor.** [mcu/finalprojectsp.emProject](mcu/finalprojectsp.emProject) builds [mcu/src/main.c](mcu/src/main.c) with SPI RX/TX DMA and USART TX DMA. The ESP8266 serves duty counts/percentage, a plot, CSV export, and communication status. Position, setpoint, coil current, and controller faults are not exported; gains are fixed RTL coefficients, and web gain writes are disabled. See the [website monitor guide](web.qmd) and [detailed setup](web_monitor/README.md). The physical ESP/STM32 link still needs confirmation. `main_nov18.c` remains the standalone polling experiment.
 
 ## Earlier application implementation
 
@@ -12,7 +12,9 @@ Earlier shared-control option 2, for one overhead electromagnet and a suspended 
 
 The revised design uses one shared 1 MHz MCU SPI bus with separate ADC/FPGA chip selects, 8-byte measured/requested-current packets, a 50 ms FPGA watchdog, and a 10 mm gap ceiling. Read [the updated design](docs/design.md) and [wire contract](docs/protocol.md) before building; both devices must be rebuilt together.
 
-## Start here
+## Earlier application bring-up
+
+These steps describe the older `firmware/` and `fpga/rtl/` application. For the working controller and current monitor, start with [latest updates](updates.qmd), [FPGA](fpga.qmd), and [web setup](web.qmd).
 
 1. Read [design and timing](docs/design.md), then [hardware and wiring](docs/hardware.md).
 2. Choose and characterize the object/coil/sensors using [bring-up](docs/bringup.md). Hall observability is the first experiment.
@@ -24,6 +26,10 @@ The revised design uses one shared 1 MHz MCU SPI bus with separate ADC/FPGA chip
 
 | Location | Contents |
 |---|---|
+| `fpga/pwm_sweeper` | Current ADC interface, pipelined conversion/PID, setpoint sweep, duty transmitter, PWM, and constraints |
+| `mcu/src/main.c`, `mcu/finalprojectsp.emProject` | Current STM32 DMA duty-telemetry application |
+| `mcu/src/main_nov18.c`, `mcu/maglev_spi_nov18.emProject` | Separate standalone polling experiment |
+| `web_monitor` | ESP8266 server/dashboard, setup guide, and monitor test sources |
 | `firmware/src` | CMSIS board driver, main scheduler, height controller, packet codec, embedded HTML |
 | `firmware/include/config.h`, `firmware/src/config.c` | Measured scaling, local Hall model, controller gains, current/gap bounds |
 | `fpga/rtl` | 8-byte SPI command receiver, fixed-point PI, PWM/fault supervisor, oscillator wrapper |

@@ -8,7 +8,7 @@ body-classes: guide-page
 ::: {.callout-note}
 ## Proposal baseline
 
-This page preserves the proposal and its assumptions. The [November 15 progress report](../progress.qmd) documents the assembled setup, current FPGA-owned ADC connection, tests, and updated schematic.
+This page preserves the proposal and its assumptions. The [November 15 midpoint report](../progress.qmd) documents assembly and early bench tests. The [latest update](../updates.qmd) records the later FPGA-owned acquisition/conversion/PID loop, stable-levitation report, and DMA-based duty monitor. Proposal features remain acceptance targets where the current build does not provide them.
 :::
 
 {{< include proposal.md >}}

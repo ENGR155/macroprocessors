@@ -1,35 +1,59 @@
 ---
 title: "FPGA Design"
-description: "ADC SPI acquisition, Hall-channel subtraction, MCU word transmission, and PWM testing."
+description: "Current ADC timing, pipelined position conversion and PID, duty telemetry, and pin assignments."
 ---
 
 ## Current bench implementation
 
-The UPduino reads the MCP3204 over SPI, forms a two-channel Hall readout, presents a measurement word to the MCU over a separate SPI interface, and generates a duty sweep for the electromagnet MOSFET. The current [top module](fpga/pwm_sweeper/top.sv) connects these blocks. Acquisition and live-word transfer are still being debugged; the sweep operates without position feedback.
+The UPduino reads the MCP3204, forms the Hall-channel difference, converts it to an internal position representation, and runs PID to control the electromagnet. The team identifies the current pipelined conversion/controller batch as the working stable-levitation version. The [top module](fpga/pwm_sweeper/top.sv) also sends **PID duty** to the MCU over a separate SPI link.
 
 | Block | Source | Purpose |
 |---|---|---|
-| ADC SPI master | [adc_spi.sv](fpga/pwm_sweeper/adc_spi.sv) | Channel selection, serial acquisition, and channel subtraction |
-| MCU-facing sender | [spi_byte_tx.sv](fpga/pwm_sweeper/spi_byte_tx.sv) | Contains `spi_word_tx`, a 16-bit mode-0 measurement sender |
-| Duty sweep | [sweep_8bit.sv](fpga/pwm_sweeper/sweep_8bit.sv) | Varies an 8-bit duty command up and down |
+| ADC SPI master | [adc_spi.sv](fpga/pwm_sweeper/adc_spi.sv) | Channel selection, separate sampling/transaction states, and subtraction |
+| Position conversion | [pipelined_conversion.sv](fpga/pwm_sweeper/pipelined_conversion.sv) | Integer reciprocal conversion and `conversion_stable` signal |
+| PID | [pipelined_pid_controller.sv](fpga/pwm_sweeper/pipelined_pid_controller.sv) | DSP-based arithmetic and bounded 8-bit duty |
+| Arithmetic support | [dsp_mac.sv](fpga/pwm_sweeper/dsp_mac.sv), [dsp_addsub.sv](fpga/pwm_sweeper/dsp_addsub.sv) | Multiplication/accumulation and addition/subtraction |
+| MCU-facing sender | [spi_word_tx.sv](fpga/pwm_sweeper/spi_word_tx.sv) | 16-bit mode-0 sender, currently carrying duty |
+| Setpoint sweep | [sweep_8bit.sv](fpga/pwm_sweeper/sweep_8bit.sv) | Supplies the 0–52-count position-target offset |
 | PWM | [pwm.sv](fpga/pwm_sweeper/pwm.sv) and [counter.sv](fpga/pwm_sweeper/counter.sv) | Counter-based output generation |
-| Pin assignments | [pins.pcf](fpga/pwm_sweeper/pins.pcf) | ADC pads 44/13/18/9, MCU pads 21/20/12, PWM pad 10 |
+| Pin assignments | [pins.pcf](fpga/pwm_sweeper/pins.pcf) | ADC pads 44/13/18/9, MCU pads 21/20/12, PWM pad 48, reset pad 43 |
 
-## Data path and integration
+## ADC acquisition
 
-Hall A and Hall B connect to MCP3204 CH0 and CH1. The acquisition code alternates channels and forms a difference. The ADC interface runs from the FPGA clock, while the measurement sender advances on the MCU's SPI clock. A stable snapshot or equivalent coherent handoff is needed before treating a changing measurement as a reliable transferred word.
+Hall A and Hall B connect to MCP3204 CH0 and CH1. The code alternates channels and forms a 12-bit difference. Its current defaults are `SAMPLING_COUNTS = 9600` and `TRANSACTION_COUNTS = 24`, with separate sampling and serial-transaction states. The team reported more stable position readings after increasing sampling time. Clock counts alone do not establish the measured acquisition rate or accuracy.
 
-The ADC result width is 12 bits, the MCU transfer is 16 bits, and the duty command is 8 bits. Subtraction sign, overflow, channel alignment, initialization, and sampling boundaries remain verification work. The latest no-magnet debug readings varied substantially, so raw output is not yet a calibrated position measurement.
+Keep the ADC's native 12-bit result, the 16-bit internal position/transport fields, and the 8-bit duty output distinct. A wider SPI frame does not improve ADC resolution. The earlier zero readings and large spikes are development history; the current duty-monitor word must not be decoded using the earlier raw-field or signed-position assumptions.
 
-## PWM experiment
+## Pipelined position and PID
+
+The converter implements `position = floor(511630 / (433 + v_diff))` using iterative integer arithmetic and indicates a completed conversion through `conversion_stable`. The top uses that signal to enable the PID pipeline. The position scale and origin require validation against physical gap; the current monitor does not export this value.
+
+The PID defaults are **KP 1200, KI 30, KD 11042**. The implementation combines proportional, accumulated-error, and measurement-difference terms using the DSP support modules. The measurement difference uses a four-stage state history. Negative output is clamped to zero, large positive output to 255, and the remaining output uses bits 17:10 of the scaled result. These integer coefficients are tied to that arithmetic and sample cadence, not automatically to physical continuous-time gain units.
+
+`setpoint = 260 + setpoint_offset`; the sweep's default `MAX_COUNT = 52` gives targets from 260 to 312 internal counts. Unlike the midpoint power-stage experiment, the sweep now changes the controller's target rather than directly driving duty. Bang-bang control and zero-integral/static-bias tests were discussed as experiments; the selected working batch remains PID.
+
+## SPI telemetry and pins
+
+The current sender snapshots `word_in` when CS falls, advances the bit index on falling SCK edges, sends bits 15 through 0, and releases MISO when CS is high. The top zero-extends the PID's 8-bit duty into this 16-bit transfer. Position, setpoint, gains, current, and controller fault state are not included. There is no FPGA MOSI command input in this top.
+
+| Signal | FPGA silicon pad | Endpoint |
+|---|---:|---|
+| ADC clock / CS / MOSI / MISO | 44 / 13 / 18 / 9 | MCP3204 SPI |
+| MCU clock / CS / MISO | 21 / 20 / 12 | STM32 PB3 / PA11 / PB4 |
+| PWM | 48 | MOSFET gate network |
+| Active-low reset | 43 | Pull-up enabled in current constraints |
+
+Midpoint drawings use PWM pad 10, and still earlier experiments used pad 36. Use the current constraints with the matching bitstream.
+
+## PWM output
 
 The PWM block compares an 8-bit counter against the duty command. Its prescaler and 256-count cycle give a nominal period of **2304 FPGA clock ticks**. At an assumed 48 MHz input this corresponds to approximately **20.8 kHz**; this is a calculation from the source, not a measured scope result. The oscillator setting and actual output frequency must be checked for the programmed build.
 
-The current sweeper output is pad 10. Earlier fixed-frequency pad-36 tests are separate experiments. See the [power-stage schematic](progress.qmd#electromagnet-and-pwm-testing) and [reported bench observations](results.qmd).
+Current PWM uses pad 48 and compares the counter with PID duty. Its ideal duty fraction is `duty / 256`, so 255 is approximately 99.6 percent. The [midpoint power-stage schematic](progress.qmd#electromagnet-and-pwm-testing) documents the earlier wiring revision; see [Hardware](hardware.qmd) for the pin correction and later coil discussion.
 
-## Feedback and earlier HDL
+## Evidence and earlier HDL
 
-Position estimation, a validated control law, duty limits, and measured fault/shutdown behavior remain system integration work. The present duty sweep is an open-loop actuation test.
+Stable levitation with this pipelined batch is reported in the November 30 project update. Independent gap accuracy, sustained hold time, thermal limits, actual update timing, and shutdown behaviour still need recorded measurements. This documentation edit preserves the working HDL.
 
 [lev_core.sv](fpga/rtl/lev_core.sv), [current_pi.sv](fpga/rtl/current_pi.sv), and [spi_frame.sv](fpga/rtl/spi_frame.sv) implement the earlier full application. Their [October 26 verification](docs/verification.qmd) does not establish the behavior or resource use of the current ADC/PWM build. The separate [fixed-byte sender](simple_byte/spi_byte.sv) and [testbench](simple_byte/tb_spi_byte.sv) record the earlier communication experiment.
 

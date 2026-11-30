@@ -1,13 +1,13 @@
 ---
 title: "MCU Design"
-description: "Current 16-bit FPGA readout and remaining control and web integration."
+description: "STM32 SPI DMA and USART telemetry for the FPGA duty monitor."
 ---
 
 ## Current bench role
 
-The STM32L432KC is SPI master on the MCU–FPGA link. The FPGA has a separate SPI master for the MCP3204 ADC. ADC ownership therefore differs from the earlier proposal's MCU ADC/DMA plan.
+The STM32L432KC monitors the FPGA controller and sends telemetry to the ESP8266. Acquisition, position conversion, PID, and PWM run in the FPGA. The STM32 does not sample the MCP3204 or schedule levitation feedback in this revision.
 
-The current [MCU receive program](simple_byte/main.c) configures SPI1 for **16-bit frames, mode 0, MSB first, at a nominal 125 kHz**. It drives chip select low, writes a dummy word to produce 16 clocks, reads the FPGA word, and releases chip select. The result is stored in `fpga_word`, with `read_count` tracking transactions. Debug printing and a 500 ms delay make this an inspection program rather than a real-time control loop.
+The full [finalprojectsp.emProject](mcu/finalprojectsp.emProject) selects [mcu/src/main.c](mcu/src/main.c). It reads a **16-bit, mode-0, MSB-first SPI word at nominally 125 kHz**, once every **25 ms**. The current top exports 8-bit PWM duty in that word. `maglev_web.emProject` builds the same application.
 
 | Signal | MCU pin | FPGA pad |
 |---|---|---:|
@@ -15,19 +15,25 @@ The current [MCU receive program](simple_byte/main.c) configures SPI1 for **16-b
 | Manual CS | PA11 | 20 |
 | MISO | PB4 | 12 |
 
-PB5 is configured as SPI1 MOSI in the MCU program, but the present FPGA measurement sender has no MCU-command input. The dummy transmit word supplies clocks; bidirectional commands have not been established by this readout test.
+The FPGA sender has no MCU-command input. The dummy transmit halfword supplies clocks; it does not write a setpoint or gains. USART1 connects PA9 TX to ESP RX and PA10 RX to ESP TX at 125000 baud, 8N1. See the [web-monitor guide](web.qmd) for the complete connection table.
 
-## Bring-up progress
+## DMA and sample handling
 
-The November 7 standalone experiment reported **0xA5 / 165** received from the FPGA. Work has since extended to transporting ADC-derived values in 16-bit frames and inspecting two-channel subtraction. Repeatability, framing, stable transfer of a changing word, and signed result interpretation remain under test. A 16-bit SPI container preserves the ADC's 12-bit result; it does not increase conversion resolution.
+DMA1 channel 3 sends a dummy halfword, channel 2 receives the FPGA response, and channel 4 transmits UART telemetry replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers and the response buffer are placed in DMA-accessible SRAM. The application holds CS through the SPI transfer and handles timeout/error conditions without moving control into the MCU.
 
-The [one-byte guide](simple_byte/README.md) records the earlier test and carrier switch routing. Its embedded 8-bit code is historical; the linked `main.c` now contains the 16-bit experiment. Use matching MCU and FPGA sources when reproducing a test.
+`fpga_word` holds the latest received word. `read_count` counts completed reads; `fpga_average` is a ten-sample average in **duty counts**. A nonzero high byte increments `rejected_count` and invalidates the display until a valid sample arrives; timeouts increment `spi_failures`. In-range corruption can still pass this range check. These variables no longer represent a signed Hall difference or calibrated position.
 
-## Position estimation and hardware webpage
+## ESP8266 telemetry
 
-After reliable acquisition, collect both raw Hall readings at independently measured positions, establish the final sensor geometry, and validate an estimator against separate measurements. The division of estimator and controller work must be finalized with the integrated FPGA path.
+The ESP requests status using the `@M1` UART protocol. The STM32 returns one JSON line with schema `pwm-duty-v1`, a matching request ID, duty, sample age, source PID defaults, and communication error counters. The dashboard plots duty and exports CSV. Its next request starts 100 ms after the previous response, independently of the MCU's 40 Hz sampling and the FPGA loop.
 
-The intended hardware webpage will accept a target gap, show requested and estimated position, expose operating status, and support tuning and Stop through the course ESP8266. These remain integration goals. This Quarto report site is separate from that embedded interface.
+The source coefficients are Kp 1200, Ki 30, and Kd 11042. They are not live readback. Gain writes are disabled, and neither internal position nor setpoint is exported. Gap control needs a defined bidirectional FPGA interface and physical calibration; the present duty monitor does not provide it. SPI/UART failures are communication status, not measured controller fault or coil-current telemetry.
+
+## Standalone experiment and validation
+
+[main_nov18.c](mcu/src/main_nov18.c), built by [maglev_spi_nov18.emProject](mcu/maglev_spi_nov18.emProject), remains the standalone polling experiment. It is intentionally separate from the DMA application. The older [one-byte guide](simple_byte/README.md) records the `0xA5 / 165` communication test; its code and meaning must not be mixed with the current duty-monitor schema.
+
+The recent monitor work records successful STM32 Debug/Release builds and simulator DMA/dashboard checks. This documentation update does not rerun them. The ESP8266 target build and physical end-to-end telemetry check remain outstanding; the team's stable-levitation report refers to the FPGA controller.
 
 ## Earlier application sources
 

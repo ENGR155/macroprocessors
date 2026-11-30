@@ -5,24 +5,29 @@
 #include "stm32l432xx.h"
 static RCC_TypeDef test_rcc;
 static SPI_TypeDef test_spi1;
+static USART_TypeDef test_usart1;
 static GPIO_TypeDef test_gpioa;
 static DMA_TypeDef test_dma1;
 static DMA_Request_TypeDef test_dma1_selector;
-static DMA_Channel_TypeDef test_dma1_ch2, test_dma1_ch3;
+static DMA_Channel_TypeDef test_dma1_ch2, test_dma1_ch3, test_dma1_ch4;
 #undef RCC
 #undef SPI1
+#undef USART1
 #undef GPIOA
 #undef DMA1
 #undef DMA1_CSELR
 #undef DMA1_Channel2
 #undef DMA1_Channel3
+#undef DMA1_Channel4
 #define RCC (&test_rcc)
 #define SPI1 (&test_spi1)
+#define USART1 (&test_usart1)
 #define GPIOA (&test_gpioa)
 #define DMA1 (&test_dma1)
 #define DMA1_CSELR (&test_dma1_selector)
 #define DMA1_Channel2 (&test_dma1_ch2)
 #define DMA1_Channel3 (&test_dma1_ch3)
+#define DMA1_Channel4 (&test_dma1_ch4)
 #define main maglev_firmware_main
 #else
 #define MAGLEV_MONITOR_TEST
@@ -35,25 +40,18 @@ static DMA_Channel_TypeDef test_dma1_ch2, test_dma1_ch3;
 #include <stdlib.h>
 #include <string.h>
 static maglev_monitor_t m;
-static char output[16384];
-static unsigned assertions, calls;
+static char output[sizeof(m.reply)];
+static unsigned assertions;
 static uint32_t now_ms = 1000;
-static bool accept = true;
-static maglev_gains_t actual;
 /* A named successful endpoint lets emSim distinguish success from a fault. */
 void maglev_tests_pass(void) {}
 #define CHECK(x) do { assertions++; if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
-static bool apply(void *context, const maglev_gains_t *next) {
-    calls++; if (!accept) return false;
-    *(maglev_gains_t *)context = *next; return true;
-}
 static const char *drain(void) {
-    size_t n = 0;
-    while (maglev_monitor_tx_pending(&m)) {
-        CHECK(n + 1 < sizeof(output));
-        output[n++] = m.reply[m.tx_pos++];
-    }
+    size_t n = m.tx_size;
+    CHECK(n < sizeof(output));
+    memcpy(output, m.reply, n);
     output[n] = 0;
+    m.tx_size = 0;
     if (n) {
         CHECK(!strncmp(output, "@M1 ", 4));
         CHECK(n >= 3 && !strcmp(output + n - 2, "}\n"));
@@ -90,11 +88,11 @@ static void test_spi_dma(void) {
     service_spi_dma(2000);
     CHECK(spi_dma_active && GPIOA->BSRR == FPGA_CS_LOW && read_count == before);
     SPI1->SR = 0;
-    spi_dma_word = UINT16_MAX; /* Raw bits stay unsigned. Position preserves sign. */
+    spi_dma_word = 255;
     service_spi_dma(2001);
     CHECK(!spi_dma_active && GPIOA->BSRR == FPGA_CS_HIGH);
-    CHECK(read_count == before + 1 && fpga_word == UINT16_MAX);
-    CHECK(monitor.position_um == -MAGLEV_POSITION_UM_PER_WORD + MAGLEV_POSITION_OFFSET_UM);
+    CHECK(read_count == before + 1 && fpga_word == 255);
+    CHECK(monitor.valid && monitor.duty == 255);
     CHECK(!(DMA1_Channel2->CCR & DMA_CCR_EN) && !(DMA1_Channel3->CCR & DMA_CCR_EN));
     CHECK(!(SPI1->CR2 & (SPI_CR2_RXDMAEN | SPI_CR2_TXDMAEN)));
 
@@ -103,6 +101,7 @@ static void test_spi_dma(void) {
     service_spi_dma(1); /* Timeout across a millisecond counter wrap. */
     CHECK(!spi_dma_active && GPIOA->BSRR == FPGA_CS_HIGH);
     CHECK(spi_failures == 1 && read_count == before + 1);
+    CHECK(!monitor.valid && monitor.duty == 255 && monitor.sequence == 1);
 
     start_spi_dma(2200);
     DMA1->ISR = DMA_ISR_TEIF3;
@@ -111,70 +110,71 @@ static void test_spi_dma(void) {
 
     start_spi_dma(2300);
     DMA1->ISR = DMA_ISR_TCIF2 | DMA_ISR_TCIF3;
-    spi_dma_word = 440;
+    spi_dma_word = 44;
     service_spi_dma(2300);
-    CHECK(!spi_dma_active && read_count == before + 2 && fpga_word == 440);
+    CHECK(!spi_dma_active && read_count == before + 2 && fpga_word == 44 && monitor.valid);
+}
+
+static void feed_hardware_monitor(const char *line) {
+    while (*line) maglev_monitor_feed(&monitor, *line++, now_ms);
+}
+
+static void test_uart_tx_dma(void) {
+    uart_tx_dma_init();
+    CHECK((DMA1_CSELR->CSELR & DMA_CSELR_C4S) == (2u << DMA_CSELR_C4S_Pos));
+    CHECK(DMA1_Channel4->CPAR == (uint32_t)(uintptr_t)&USART1->TDR);
+    CHECK(DMA1_Channel4->CMAR == (uint32_t)(uintptr_t)monitor.reply);
+    CHECK(DMA1_Channel4->CCR == (DMA_CCR_DIR | DMA_CCR_MINC));
+    feed_hardware_monitor("@M1 60 GET\n");
+    CHECK(monitor.tx_size > 0);
+    service_uart_tx_dma(2400);
+    CHECK(uart_tx_active && DMA1_Channel4->CNDTR == monitor.tx_size);
+    CHECK((USART1->CR3 & USART_CR3_DMAT) && (DMA1_Channel4->CCR & DMA_CCR_EN));
+    feed_hardware_monitor("@M1 61 GET\n");
+    CHECK(!strncmp(monitor.reply, "@M1 60 ", 7));
+    DMA1->ISR = DMA_ISR_TCIF4;
+    service_uart_tx_dma(2425);
+    CHECK(!uart_tx_active && monitor.tx_size == 0);
+    CHECK(!(USART1->CR3 & USART_CR3_DMAT) && !(DMA1_Channel4->CCR & DMA_CCR_EN));
+    feed_hardware_monitor("@M1 62 GET\n");
+    DMA1->ISR = 0;
+    service_uart_tx_dma(2500);
+    service_uart_tx_dma(2600);
+    CHECK(!uart_tx_active && monitor.tx_size == 0 && uart_tx_failures == 1);
+    feed_hardware_monitor("@M1 63 GET\n");
+    CHECK(!strncmp(monitor.reply, "@M1 63 ", 7));
 }
 #endif
 int main(void) {
-    maglev_monitor_init(&m, false);
-    CHECK(strstr(request("@M1 41 GET\n"), "@M1 41 {\"result\":\"ok\""));
+    CHECK(strstr(request("@M1 41 GET\n"), "@M1 41 {\"schema\":\"pwm-duty-v1\",\"result\":\"ok\""));
     CHECK(strstr(output, "\"valid\":false"));
-    record_fpga_reading(&m, 400, 975);
+    record_fpga_reading(&m, 128, 975);
     CHECK(strstr(request("@M1 42 GET\n"), "\"age_ms\":25"));
-    char expected[48];
-    snprintf(expected, sizeof(expected), "\"position_um\":%ld",
-             (long)(400 * MAGLEV_POSITION_UM_PER_WORD + MAGLEV_POSITION_OFFSET_UM));
-    CHECK(strstr(output, expected));
-    CHECK(strstr(output, "\"raw\":400"));
-    CHECK(fpga_word == 400 && fpga_average == 1600 && read_count == 1);
+    CHECK(strstr(output, "\"duty_count\":128,\"period_counts\":256"));
+    CHECK(strstr(output, "\"pid_defaults\":{\"kp\":1200,\"ki\":30,\"kd\":11042}"));
+    CHECK(!strstr(output, "\"position_um\""));
+    CHECK(fpga_word == 128 && fpga_average == 128 && read_count == 1);
     const char *pending = "@M1 57 GET\n";
     while (*pending) maglev_monitor_feed(&m, *pending++, 1000);
-    record_fpga_reading(&m, 420, 1001);
-    CHECK(strstr(drain(), "\"raw\":400"));   /* Snapshot stays coherent during TX. */
-    CHECK(fpga_word == 420 && fpga_average == 1640 && read_count == 2);
-    record_fpga_reading(&m, 900, 1002);
+    record_fpga_reading(&m, 132, 1001);
+    CHECK(strstr(drain(), "\"duty_count\":128")); /* Reply owns its original snapshot. */
+    CHECK(fpga_word == 132 && fpga_average == 130 && read_count == 2);
+    record_fpga_reading(&m, UINT16_MAX, 1002);
     now_ms = 1003;
-    CHECK(strstr(request("@M1 58 GET\n"), "\"raw\":900"));
-    CHECK(fpga_average == 1640 && rejected_count == 1);
-    CHECK(strstr(request("@M1 43 PID 1 2 3 0\n"), "pid_unavailable"));
-    CHECK(calls == 0);
-    actual = (maglev_gains_t){1000, 2000, 0};
-    maglev_monitor_pid(&m, &actual, apply, &actual);
-    CHECK(m.pid_revision == 1);
-    CHECK(strstr(request("@M1 44 PID 1.234 0 0.001 1\n"), "applied"));
-    CHECK(actual.kp_milli == 1234 && actual.ki_milli == 0 && actual.kd_milli == 1);
-    CHECK(calls == 1 && m.pid_revision == 2);
-    CHECK(strstr(request("@M1 45 PID 9 9 9 1\n"), "conflict"));
-    CHECK(calls == 1 && actual.kp_milli == 1234);
-    const char *bad[] = {
-        "@M1 46 PID -1 2 3 2\n", "@M1 46 PID 1e2 2 3 2\n",
-        "@M1 46 PID 1.0001 2 3 2\n", "@M1 46 PID 1000.001 2 3 2\n",
-        "@M1 46 PID 1001 2 3 2\n", "@M1 46 PID 1 2 3 4294967296\n",
-        "@M1 46 PID 1 2 3 2junk\n", "@M1 46 PID 1 2 3 2 \n",
-        "@M1 46 PID .1 2 3 2\n", "@M1 46 PID 1. 2 3 2\n",
-        "@M1 46 PID 1 2 2\n", "@M1 46 PID %31 2 3 2\n"
-    };
-    for (unsigned i = 0; i < sizeof(bad)/sizeof(bad[0]); i++) {
-        CHECK(strstr(request(bad[i]), "invalid_gains")); CHECK(calls == 1);
-    }
-    accept = false;
-    CHECK(strstr(request("@M1 47 PID 2 2 2 2\n"), "controller_rejected"));
-    CHECK(actual.kp_milli == 1234 && m.pid_revision == 2);
-    accept = true;
-    CHECK(strstr(request("@M1 48 PID 1000 1000.000 0 2\n"), "applied"));
-    CHECK(actual.kp_milli == 1000000 && actual.ki_milli == 1000000);
-    unsigned before = calls;
+    CHECK(strstr(request("@M1 58 GET\n"), "\"valid\":false"));
+    CHECK(strstr(output, "\"invalid_words\":1"));
+    CHECK(m.sequence == 2 && m.sample_ms == 1001 && fpga_average == 130 && rejected_count == 1);
+    record_fpga_reading(&m, 0, 1003);
+    CHECK(strstr(request("@M1 59 GET\n"), "\"valid\":true"));
+    CHECK(strstr(output, "\"duty_count\":0"));
+    CHECK(strstr(request("@M1 43 PID 1 2 3 0\n"), "read_only"));
     CHECK(!*request("junk/REQ:pid/1/2/3/3\n"));
     CHECK(!*request("@M1 4294967296 PID 1 2 3 3\n"));
-    CHECK(strstr(request("@M1 49 PID 1 2 3 3?x\n"), "invalid_gains"));
     CHECK(!*request("@M1 50 PID 1 2 3 3"));
     CHECK(strstr(request("@M1 51 GET\n"), "@M1 51 "));  /* restart without a newline */
-    CHECK(calls == before);
     CHECK(!*request("@M1 52 PID 1 "));
     maglev_monitor_feed(&m, '\0', now_ms);
     CHECK(!*request("2 3 3\n"));
-    CHECK(calls == before);
     for (unsigned i = 0; i < 200; i++) maglev_monitor_feed(&m, 'a', now_ms);
     CHECK(!*request("\n"));
     CHECK(strstr(request("@M1 53 GET\n"), "\"result\":\"ok\""));
@@ -182,17 +182,14 @@ int main(void) {
     while (*line) maglev_monitor_feed(&m, *line++, now_ms);
     line = "@M1 55 PID 1 2 3 3\n";
     while (*line) maglev_monitor_feed(&m, *line++, now_ms);
-    CHECK(calls == before); drain(); /* request while TX busy cannot mutate PID */
-    actual.kp_milli = 5000; maglev_monitor_pid(&m, &actual, NULL, NULL);
-    CHECK(m.pid_revision == 4);
-    CHECK(strstr(request("@M1 56 GET\n"), "\"pid_writable\":false"));
-    m.sequence = UINT32_MAX; m.sample_ms = 999; m.position_um = INT32_MIN;
+    CHECK(strstr(drain(), "@M1 54 ")); /* Keep the reply while TX owns the buffer. */
+    m.sequence = UINT32_MAX; m.sample_ms = 999;
     m.failures = m.uart_errors = m.rejected_requests = UINT32_MAX;
     CHECK(strstr(request("@M1 4294967295 GET\n"), "@M1 4294967295 "));
     CHECK(strstr(output, "\"seq\":4294967295"));
-    CHECK(strstr(output, "-2147483648"));
 #ifdef MAGLEV_TEST_SPI_DMA
     test_spi_dma();
+    test_uart_tx_dma();
 #endif
     printf("PASS monitor protocol: %u assertions\n", assertions);
     maglev_tests_pass();

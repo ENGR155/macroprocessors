@@ -41,8 +41,10 @@ before rendering again. Source CAD files and the CAD environment stay in place.
 | File | Content |
 |---|---|
 | `index.qmd` | Introduction, project status, documentation links, and authors |
-| `progress.qmd` | November 15 progress report, CAD iterations, bench tests, current diagrams and schematics |
+| `updates.qmd` | November 30 update: stable-levitation report, pipelined PID, coil experiments, DMA, and monitoring |
+| `progress.qmd` | Historical November 15 report, CAD iterations, bench tests, and midpoint drawings |
 | `design.qmd`, `mcu.qmd`, `fpga.qmd` | Architecture and separate implementation pages |
+| `web.qmd` | ESP8266 duty-monitor setup, wiring, telemetry schema, and interface limits |
 | `hardware.qmd` | Assembled components, latest wiring, and remaining characterization |
 | `documentation.qmd` | Guide directory, course deliverables, source downloads |
 | `results.qmd` | Current bench observations, earlier software evidence, and pending measurements |
@@ -51,6 +53,17 @@ before rendering again. Source CAD files and the CAD environment stay in place.
 | `assets/theme.scss`, `assets/site.css` | Cosmo theme settings and small reading/accessibility adjustments |
 | `assets/site.js` | Accessible mobile toggle and scrollable technical tables |
 | `assets/progress-report/` | Published copies of CAD images and the midpoint diagrams/schematic downloads |
+
+Current implementation links point to `fpga/pwm_sweeper`, `mcu/src/main.c`, and
+`web_monitor`. The full SEGGER project and standalone `main_nov18.c` experiment
+are separate. Keep source downloads explicitly listed under the anchored
+`resources` entries; do not copy the entire MCU toolchain or dependency tree.
+
+Treat the November 15 report and earlier engineering guides as dated records.
+Later subsystem pages link to them for history and identify changed wiring or
+telemetry meanings. Current PWM uses pad 48, and the exported SPI word is duty,
+not position. Stable levitation is attributed to the team's hardware report;
+the monitor's recorded software checks do not confirm the physical ESP link.
 
 Edit the Markdown notes to update existing detailed guides. For a new note, run
 `./tools/create-site-guides.ps1` to generate its Quarto entry point, then add a link
@@ -75,7 +88,9 @@ menu, search, source-file links, table scrolling, reduced motion,
 and diagram rendering. Local QA screenshots and temporary browser scripts belong
 under the ignored `outputs/` directory.
 
-Hardware results, team contribution details, schematics, photos, and demonstration video
-must be added from actual project evidence before this is presented as a completed
-hardware report. The results page explicitly attributes engineering checks to the
-October 26, 2026 verification record for the earlier application, and separates it from the revised design and later SPI bring-up.
+Hardware results, team contribution details, schematics, photos, and demonstration
+video must come from actual project evidence. The results page separates the
+team's November 30 stable-levitation report, earlier tuning observations, recorded
+DMA/dashboard software checks, and October 26 verification of the older
+application. A measured hold duration, physical calibration, thermal results,
+shutdown evidence, and the remaining proposal acceptance tests still need records.
