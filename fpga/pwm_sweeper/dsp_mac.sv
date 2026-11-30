@@ -1,4 +1,4 @@
-module dsp_mac #(parameter ACCUMULATE_ENABLE = 1'b1, parameter SIGNED_ENABLE = 1'b1)(
+module dsp_mac #(parameter ACCUMULATE_ENABLE = 1'b0, parameter SIGNED_ENABLE = 1'b1, parameter PIPELINED = 1'b0)(
   input  logic clk,
   input  logic n_reset,
   input logic enable,
@@ -13,14 +13,14 @@ assign out = full_result;
         .NEG_TRIGGER(1'b0),
 
         // No input or multiplier pipeline registers
-        .A_REG(1'b1),
-        .B_REG(1'b1),
+        .A_REG(PIPELINED),
+        .B_REG(PIPELINED),
         .C_REG(1'b0),
         .D_REG(1'b0),
         .TOP_8x8_MULT_REG(1'b0),
         .BOT_8x8_MULT_REG(1'b0),
-        .PIPELINE_16x16_MULT_REG1(1'b1),
-        .PIPELINE_16x16_MULT_REG2(1'b1),
+        .PIPELINE_16x16_MULT_REG1(PIPELINED),
+        .PIPELINE_16x16_MULT_REG2(PIPELINED),
 
         // MAC: registered adder output; multiply: direct product
         .TOPOUTPUT_SELECT(ACCUMULATE_ENABLE ? 2'b01 : 2'b11),

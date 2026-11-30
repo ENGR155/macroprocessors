@@ -1,23 +1,44 @@
 module top(input logic adc_miso, input logic n_reset,
 	output 	logic pwm, output logic adc_clk, output logic adc_mosi, output logic adc_cs, input logic mcu_clk, input logic mcu_cs, output logic mcu_miso
 );
-	logic sensor_read_tick;
+	logic n_readings_updated;
 	logic int_osc;
 	logic[7:0] duty;
 	logic[11:0] v_diff;
-	logic [15:0] setpoint = 16'd2280;
+	logic [15:0] setpoint;// = 16'd320;
 	logic [15:0] debug_data;
+	logic[7:0] setpoint_offset;
+	assign setpoint =setpoint_offset+16'd260;
+	// logic conversion_stable;
 	// logic[7:0] trunc_v_diff;
 	// assign trunc_v_diff = v_diff[11:4];
-	logic[15:0] pos_mm;
+	logic[15:0] pos;
 	// field_to_position f_to_p(v_diff, pos_mm);
+
 	HSOSC hf_osc (.CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(int_osc));
-	// sweep_8bit sweep(int_osc,1'b1, duty );
+	sweep_8bit sweep(int_osc,1'b1, setpoint_offset );
   // pwm pwm_gen(int_osc, 1'b1, duty, pwm);
 	pwm pwm_gen(int_osc, 1'b1, duty, pwm);
 	// assign pwm=1;
-	adc_spi adc(int_osc, 1'b1, adc_miso, adc_mosi, adc_cs, adc_clk, v_diff, sensor_read_tick);
-	pid_controller pid(int_osc, n_reset, setpoint, v_diff, sensor_read_tick, duty);
-	spi_word_tx send_word(mcu_clk, mcu_cs,duty, mcu_miso);
+	logic conversion_load;
+
+always_ff @(posedge int_osc) begin
+    if (!n_reset)
+        conversion_load <= 1'b0;
+    else
+        conversion_load <= !n_readings_updated;
+end
+
+pipelined_conversion conversion (
+    .clk(int_osc),
+    .n_reset(n_reset && !conversion_load),
+    .v_diff(v_diff),
+    .conversion_stable(conversion_stable),
+    .position(pos)
+);
+	adc_spi adc(int_osc, 1'b1, adc_miso, adc_mosi, adc_cs, adc_clk, v_diff, n_readings_updated);
+	// pipelined_conversion conversion(int_osc, n_readings_updated, v_diff, conversion_stable,pos );
+	pipelined_pid_controller pid(int_osc, n_reset, conversion_stable,setpoint, pos, debug_data, duty);
+	spi_word_tx send_word(mcu_clk, mcu_cs,duty,1'b1, mcu_miso);
 
 endmodule
