@@ -8,7 +8,7 @@ module top(input logic adc_miso, input logic n_reset,
 	logic [15:0] setpoint;// = 16'd320;
 	logic [15:0] debug_data;
 	logic[7:0] setpoint_offset;
-	assign setpoint =setpoint_offset+16'd260;
+	assign setpoint =setpoint_offset+16'd240;
 	// logic conversion_stable;
 	// logic[7:0] trunc_v_diff;
 	// assign trunc_v_diff = v_diff[11:4];
@@ -20,18 +20,18 @@ module top(input logic adc_miso, input logic n_reset,
   // pwm pwm_gen(int_osc, 1'b1, duty, pwm);
 	pwm pwm_gen(int_osc, 1'b1, duty, pwm);
 	// assign pwm=1;
-	logic conversion_load;
+// 	logic conversion_load;
 
-always_ff @(posedge int_osc) begin
-    if (!n_reset)
-        conversion_load <= 1'b0;
-    else
-        conversion_load <= !n_readings_updated;
-end
+// always_ff @(posedge int_osc) begin
+//     if (!n_reset)
+//         conversion_load <= 1'b0;
+//     else
+//         conversion_load <= !n_readings_updated;
+// end
 
 pipelined_conversion conversion (
     .clk(int_osc),
-    .n_reset(n_reset && !conversion_load),
+    .n_reset(n_reset && n_readings_updated),
     .v_diff(v_diff),
     .conversion_stable(conversion_stable),
     .position(pos)
