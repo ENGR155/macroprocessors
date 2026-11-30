@@ -1,6 +1,6 @@
-# MicroPEs live position and PID monitor
+# MicroPEs live PWM monitor
 
-The ESP8266 runs custom MicroPEs firmware and hosts the dashboard on its own Wi-Fi network. The STM32 reads the FPGA over SPI and answers UART requests for position and PID data. The browser plots 60 seconds of position history, shows the raw FPGA word and sample age, and can export the plotted points as CSV. The page loads from ESP flash even if the STM32 is disconnected.
+The ESP8266 hosts the dashboard on its Wi-Fi network. The STM32 reads the FPGA over SPI and answers UART requests for PWM telemetry. The browser plots 60 seconds of controller duty, shows the sample age, and exports the plotted points as CSV. The page loads from ESP flash even if the STM32 is disconnected.
 
 ## Flash the ESP8266
 
@@ -35,48 +35,39 @@ Keep the existing ADC and PWM wiring and the three SPI connections below. Leave 
 
 1. Start with coil power disconnected and the working FPGA sensing bitstream loaded. Build and download [`mcu/finalprojectsp.emProject`](../mcu/finalprojectsp.emProject) in SEGGER. The [`maglev_web.emProject`](../mcu/maglev_web.emProject) project also builds the same [`main.c`](../mcu/src/main.c).
 2. Join **`MicroPEs-Maglev`** using **`MicroPEs155`**. The network name and password are in `esp8266/MaglevWeb/web_server.cpp`.
-3. Open **http://192.168.4.1/**. Move the sensed magnet and compare the raw word on the page with `fpga_word` in the debugger. If the dashboard loads and reports a UART timeout, check that the updated STM32 application is running and verify TX, RX, and ground.
+3. Open **http://192.168.4.1/**. Compare the PWM count on the page with `fpga_word` in the debugger. If the dashboard reports a UART timeout, check that the updated STM32 application is running and verify TX, RX, and ground.
 
 Opening **http://192.168.4.1/api/status** directly requests a fresh telemetry snapshot as JSON. For an offline preview, open the local `dashboard.html` with `?demo=1` appended to its URL. The page labels demo data as simulated.
 
-## STM32 SPI and DMA
+## STM32 DMA
 
-The full [finalprojectsp.emProject](../mcu/finalprojectsp.emProject) application builds [main.c](../mcu/src/main.c) with SPI DMA and UART telemetry. For the standalone polling bench program, open [maglev_spi_nov18.emProject](../mcu/maglev_spi_nov18.emProject) to build [main_nov18.c](../mcu/src/main_nov18.c). Each project selects its own application main.
+The full [finalprojectsp.emProject](../mcu/finalprojectsp.emProject) application builds [main.c](../mcu/src/main.c) with SPI and USART TX DMA. For the standalone polling bench program, open [maglev_spi_nov18.emProject](../mcu/maglev_spi_nov18.emProject) to build [main_nov18.c](../mcu/src/main_nov18.c).
 
-DMA1 channel 3 sends a zero halfword over SPI1 to generate 16 clocks. Channel 2 copies the FPGA reply into RAM. The firmware starts one read every 25 ms and can service the ESP8266 while the transfer runs. It releases PA11 after both DMA channels complete and SPI finishes. A transfer error or timeout increments `spi_failures` and the next read can retry.
+The STM32 samples at 40 Hz over 125 kHz, mode-0 SPI. DMA1 channel 3 sends a zero halfword to generate the 16 clocks. Channel 2 copies the response into RAM. The STM32 releases PA11 once both channels complete and SPI finishes. DMA1 channel 4 sends the UART reply to the ESP8266, while a USART1 interrupt receives short requests. The browser asks for a new sample 100 ms after the previous response.
 
-Use the SPI and UART wiring above. For Watch or JS Scope, `fpga_word` retains the raw bits, `fpga_average` holds the signed moving average in 10 µm units, and `read_count` advances after a completed transfer. The position conversion treats the FPGA word as signed. The dashboard's raw view shows the original unsigned bits. Set `PRINT_TO_SEGGER` to 1 for RTT output in `main.c`. The standalone program enables RTT output by default.
+For Watch or JS Scope, `fpga_word` is the last received word, `fpga_average` averages the last ten accepted duty counts, and `read_count` counts completed reads. The high byte should be zero. Words with a nonzero high byte increment `rejected_count` and invalidate the display until a valid word arrives. A timeout increments `spi_failures`. Set `PRINT_TO_SEGGER` to 1 in `main.c` for optional RTT output.
 
-For the bench check, verify that each PA11 low pulse encloses 16 clocks at 125 kHz. Observe `read_count` advancing, `spi_failures` staying at zero, and the dashboard updating when the magnet moves.
+For the bench check, verify that each PA11 low pulse encloses 16 clocks and that `spi_failures` and `rejected_count` stay at zero. Compare the displayed duty with a scope on FPGA PWM pad **48** for the current bitstream.
 
-## Position and PID
+## What the FPGA exports
 
-The FPGA sets its own ADC timing. The browser polls 100 ms after each response and plots new sequence numbers. CSV includes the displayed history.
+[top.sv](../fpga/pwm_sweeper/top.sv) passes the PID's 8-bit PWM duty to the 16-bit SPI transmitter. The duty percentage is 100 × duty / 256, based on the PWM counter. The displayed Kp, Ki, and Kd are the integer defaults in [pipelined_pid_controller.sv](../fpga/pwm_sweeper/pipelined_pid_controller.sv). The link provides no live gain readback or write channel.
 
-The default position conversion is **40 µm per FPGA word**, matching the bench calculation. The dashboard labels it as provisional. Compare readings against known gaps, then set the scale and offset in `main.c` and set `MAGLEV_POSITION_CALIBRATED` to 1 after validating the result. The dashboard uses the latest SPI reading. `rejected_count` counts readings excluded from the 10-reading debugger average.
-
-The current bench FPGA sweeps PWM and the STM32 has no active PID loop. The dashboard shows **PID not connected** until a controller publishes its actual gains. In the foreground, copy a coherent snapshot of those gains into the monitor:
-
-```c
-maglev_gains_t live = { kp_milli, ki_milli, kd_milli };
-maglev_monitor_pid(&monitor, &live, apply_actual_pid, controller_context);
-```
-
-Gains are in thousandths of the actual controller units (1234 means 1.234). Pass a null callback for readback only. The callback has signature `bool apply_actual_pid(void *context, const maglev_gains_t *requested)`. Apply the entire tuple at a control update boundary and return true only upon commitment. Enforce the controller's measured limits before applying changes. An FPGA PID needs a gain-write command and acknowledgement over its own control link. The current SPI sender provides position readout. Change the ESP Wi-Fi password before enabling gain writes on an active controller.
+The [proposal's](../docs/proposal.md) position graph, commanded gap changes, coil current, controller faults, and gain tuning need additional FPGA or sensor interfaces. The position estimate and swept setpoint remain inside the FPGA. PWM duty alone cannot identify either value or measured coil current. The dashboard reports SPI and UART errors separately from controller faults.
 
 ## HTTP and UART
 
 | Browser request | Example UART message | Response |
 |---|---|---|
 | `GET /` | — | Dashboard HTML from ESP flash |
-| `GET /api/status` | `@M1 42 GET\n` | Latest telemetry and PID state as JSON |
-| `POST /api/pid` | `@M1 43 PID 0.500 0.125 0.010 7\n` | Controller result and current values as JSON |
+| `GET /api/status` | `@M1 42 GET\n` | PWM telemetry and source gain defaults as JSON |
+| `POST /api/pid` | None | HTTP 403, FPGA gains are fixed in RTL |
 
-The PID POST carries form fields `kp`, `ki`, `kd`, and `revision` plus the `X-Maglev-Command: 1` header. The last UART field is the gain revision. The MCU replies with the same request ID followed by one JSON line, for example `@M1 42 {"result":"ok",…}\n`. The ESP waits up to 180 ms and ignores responses with a different ID. A stale gain revision returns a conflict. After a timeout on a gain write, check the live values before retrying.
+The STM32 echoes the request ID and returns one JSON line with schema `pwm-duty-v1`. The ESP waits up to 180 ms and accepts replies with the current ID. Flash the matching versions of both firmwares so the dashboard reads the correct schema.
 
 ## Verification
 
-STM32 Debug and Release builds passed in SEGGER Embedded Studio 8.30a. The C protocol tests passed in the ARM simulator and the JavaScript dashboard tests passed under Node. A simulator check also connected the ESP request handlers to the STM32 protocol using simulated Arduino I/O. The ESP8266 board package could not be downloaded here. The Arduino target build and physical UART/Wi-Fi exchange still need verification.
+STM32 Debug and Release builds passed in SEGGER Embedded Studio 8.30a. The ARM simulator checks exercise SPI DMA and USART TX DMA using simulated registers. The Node tests check the displayed gain defaults against the FPGA source and verify parsing and plotting. The ESP8266 toolchain and board are needed to verify the Arduino target build and physical link.
 
 ```powershell
 node web_monitor/build_dashboard.mjs --check
