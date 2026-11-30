@@ -15,6 +15,17 @@ project:
     - /fpga/constraints/**
     - /fpga/pwm_sweeper/*.sv
     - /fpga/pwm_sweeper/*.pcf
+    - /fpga/pwm_sweeper/field_to_position_parameters.py
+    - /mcu/src/main.c
+    - /mcu/src/main_nov18.c
+    - /mcu/finalprojectsp.emProject
+    - /mcu/maglev_web.emProject
+    - /mcu/maglev_spi_nov18.emProject
+    - /web_monitor/README.md
+    - /web_monitor/esp8266/MaglevWeb/*.ino
+    - /web_monitor/esp8266/MaglevWeb/*.cpp
+    - /web_monitor/esp8266/MaglevWeb/*.h
+    - /Magnetic_Levitation_Midpoint_Report.docx
     - /data/results/**
     - /tools/calibrate.py
     - /tests/**
@@ -38,8 +49,8 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: progress.qmd
-        text: Progress Report
+      - href: updates.qmd
+        text: Updates
       - text: Design
         menu:
           - href: design.qmd
@@ -50,6 +61,8 @@ website:
             text: FPGA Design
           - href: hardware.qmd
             text: Hardware
+          - href: web.qmd
+            text: Web Monitor
       - href: documentation.qmd
         text: Documentation
       - href: results.qmd

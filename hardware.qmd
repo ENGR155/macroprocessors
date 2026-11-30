@@ -1,6 +1,6 @@
 ---
 title: "Hardware"
-description: "Printed test setup, received components, Hall wiring, and tested electromagnet drive."
+description: "Printed levitation setup, Hall/ADC wiring, coil revisions, MOSFET discussion, and current FPGA pads."
 ---
 
 ## Assembled test setup
@@ -13,22 +13,28 @@ The CAD incorporates the D68-N52 moving magnet and DC1 helper disks. The final h
 
 | Function | Current hardware | Evidence and next check |
 |---|---|---|
-| MCU readout | STM32L432KC | Fixed-byte reception reported; 16-bit live readout in progress |
-| ADC interface and PWM | UPduino v3.1 | Connected to ADC and MOSFET test circuit |
+| MCU monitoring | STM32L432KC | SPI RX/TX DMA and USART TX DMA for duty telemetry |
+| Acquisition and feedback | UPduino v3.1 | ADC, pipelined position conversion, PID, and PWM; stable levitation reported |
 | Hall sensing | Two DRV5056-family devices | Wired and tested at different magnet positions; installed A3/A4 positions to be recorded |
 | Analog conversion | MCP3204 | Hall outputs connected to CH0/CH1; read by FPGA |
-| Electromagnet | Heyiarbeit JF-XP2520-12V, nominal 25 mm × 20 mm | Received and tested with MOSFET/PWM; force and thermal characterization pending |
-| Low-side switch | 2N7000 used in the small-electromagnet test | AO3400A selected for a larger coil; identify the installed device for each run |
-| Gate network and flyback | Latest drawing: 1 kΩ series, 47 kΩ gate-to-source, diode across coil | Circuit tested; final diode part number and switching measurements to be recorded |
+| Earlier electromagnet | Heyiarbeit JF-XP2520-12V, nominal 25 mm × 20 mm | Received and used in the midpoint PWM tests |
+| Later wound coil | Approximately 350 turns, 28-AWG wire, reported resistance 7.3 ohm | Discussed during oscillation/levitation tests; record geometry and temperature |
+| Low-side switch | 2N7000 in the small-electromagnet test; AO3400A discussed for larger coil | Later IRLZ44N replacement discussed; latest installed device still needs recording |
+| Gate network and flyback | Midpoint drawing: 1 kΩ series, 47 kΩ gate-to-source, diode across coil | Confirm installed network, diode part, and switching behaviour for the later coil |
+| Web interface | ESP8266 | Duty dashboard implemented; physical UART/ESP validation pending |
 | Structure | Printed frame, head, cassette, and sensor mounts | Physical setup assembled and CAD iterated |
 
 The DRV5056 identification and FPGA-owned ADC connection supersede the DRV5055/MCU-ADC descriptions on earlier pages. The latest schematic does not establish an installed INA240 current sensor, shunt, separate gate driver, or overcurrent comparator. Those proposal components should not be assumed present.
 
-## Current schematic
+## Wiring revisions
 
-![Current low-side electromagnet switching schematic.](assets/progress-report/maglev_schematic_2_power.svg){fig-alt="Low-side MOSFET electromagnet switching circuit driven by FPGA pad 10 with a flyback diode."}
+The current [constraints](fpga/pwm_sweeper/pins.pcf) put **PWM on pad 48**, active-low reset on pad 43 with a pull-up, ADC SCK/CS/MOSI/MISO on 44/13/18/9, and MCU SCK/CS/MISO on 21/20/12. The diagram below is the **November 15 power-stage drawing**, whose PWM pad 10 is historical. Earlier pad-36 tests are another revision. Match the physical wiring to the programmed bitstream.
 
-The coil uses a 12 V supply; FPGA logic and supply share ground. The flyback diode cathode is on +12 V and its anode is at the MOSFET drain. The gate is driven from FPGA pad 10 through the series resistor. Earlier pad-36 experiments used a different test build.
+![Midpoint low-side switching schematic. Its pad-10 label predates the current pad-48 constraints.](assets/progress-report/maglev_schematic_2_power.svg){fig-alt="Historical low-side MOSFET power stage with a flyback diode; current FPGA PWM pad is 48."}
+
+The midpoint circuit uses a 12 V coil rail and common logic/power ground. The flyback diode cathode connects to the positive coil rail and its anode to the MOSFET drain; the gate is driven through the series resistor. The November 20–21 tuning discussion instead reported a 3.5 V supply setting for an initially damped but ultimately oscillating run. Those observations describe different test conditions, not a validated single operating point.
+
+The [web-monitor wiring table](web.qmd#connections) adds USART1 PA9/PA10 and the ESP's regulated 3.3 V supply. Changing a MOSFET package requires checking its own lead assignments and gate-drive suitability; the replacement discussion is not evidence of an updated as-built schematic.
 
 See the [sensing sheet and ADC pin map](progress.qmd#two-spi-interfaces), download the [editable schematic document](assets/progress-report/maglev_schematic.docx), or open the [diagram bundle](assets/progress-report/maglev_diagrams.zip).
 

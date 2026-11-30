@@ -8,22 +8,24 @@ We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENG
 
 ## Introduction
 
-Our target is a **10 g total suspended mass**, including magnet, carrier, and object, moving between **10 and 20 mm surface gaps** below a 12 V electromagnet. We have built a printed test setup, connected two Hall sensors to an ADC read by the FPGA, and tested the electromagnet with a MOSFET and sweeping PWM. The MCU receives data over a separate SPI link; reliable acquisition and feedback integration are in progress.
+Our target is a **10 g total suspended mass**, including magnet, carrier, and object, moving between **10 and 20 mm surface gaps** below an electromagnet. The printed setup now supports Hall sensing, FPGA acquisition and position conversion, and FPGA PID control. The team reports stable levitation with the latest pipelined controller. The target mass, physical gap range, and full motion demonstration still need measured acceptance evidence.
 
-The hardware webpage will graph requested and estimated gap in real time, display current and faults, accept PI gain changes, and provide Stop. This report website describes that interface; the hardware control page is served separately.
+The separate [ESP8266 web monitor](web.qmd) displays PWM duty through STM32 SPI/UART DMA. The proposal's live gap graph, remote target and gain changes, coil current, and controller fault display require additional interfaces.
 
-## Project Status - November 15, 2026
+## Project Status - November 30, 2026
 
-Since the proposal, we have drafted and iterated CAD, printed and assembled the structure, received parts, tested Hall-sensor responses through the ADC, and exercised the MOSFET power stage with a PWM sweep. MCU and FPGA bring-up code, a basic design-review presentation, block diagrams, and an updated two-sheet schematic are also prepared.
+Since the midpoint, increased ADC sampling time improved position-readout stability, and the new pipelined conversion/PID batch achieved stable levitation according to the latest project tests. The current FPGA sweeps an internal position setpoint from 260 to 312 counts and exports its 8-bit PID duty over a 16-bit SPI link. PWM now uses FPGA pad 48.
 
-**[Read the new progress report](progress.qmd)** for the build, tests, CAD iterations, schematics, source files, and next steps. The current wiring places ADC acquisition in the FPGA. Live 16-bit SPI readout is being debugged; calibrated position sensing and closed-loop levitation remain to be demonstrated.
+**[Read the latest project update](updates.qmd)** for the controller, coil experiments, DMA monitor, and remaining work. The [November 15 midpoint report](progress.qmd) preserves the earlier CAD, schematic, and subsystem tests. Stable suspension is reported separately from independent gap accuracy, long-duration operation, and completion of the proposal's web-controlled demonstration.
 
 ## Documentation
 
-- [Progress Report](progress.qmd): work completed since the proposal, with current diagrams and schematics.
-- [System Design](design.qmd): current signal paths and planned feedback integration.
-- [MCU Design](mcu.qmd): 16-bit SPI reception and planned hardware webpage.
-- [FPGA Design](fpga.qmd): ADC interface, two-channel readout, SPI sender, and PWM.
+- [Latest Updates](updates.qmd): stable levitation, pipelined control, DMA, and monitoring.
+- [Midpoint Report](progress.qmd): dated CAD, wiring, and subsystem development record.
+- [System Design](design.qmd): FPGA feedback loop and separate telemetry path.
+- [MCU Design](mcu.qmd): 16-bit SPI DMA and UART telemetry.
+- [FPGA Design](fpga.qmd): ADC timing, position conversion, PID, and current pins.
+- [Web Monitor](web.qmd): ESP8266 setup, PWM dashboard, and interface limits.
 - [Hardware](hardware.qmd): assembled parts, printed structure, and remaining characterization.
 - [Proposal and Specifications](docs/proposal.qmd): commitments and proposal downloads.
 - [Documentation](documentation.qmd): current sources and earlier engineering guides.

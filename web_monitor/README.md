@@ -16,8 +16,8 @@ Power down before moving wires. Use **125000 baud, 8 data bits, no parity, 1 sto
 
 | STM32 / supply | ESP8266 endpoint | Purpose |
 |---|---|---|
-| **PA9 / D1, USART1 TX** | **RX / RXD / GPIO3** | Measurements and PID replies |
-| **PA10 / D0, USART1 RX** | **TX / TXD / GPIO1** | Telemetry queries and PID commands |
+| **PA9 / D1, USART1 TX** | **RX / RXD / GPIO3** | Duty telemetry replies |
+| **PA10 / D0, USART1 RX** | **TX / TXD / GPIO1** | Read-only telemetry queries |
 | Regulated **3.3 V** | **3V3 / VCC** | Power |
 | **GND** | **GND** | Common logic reference |
 

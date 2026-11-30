@@ -2,11 +2,11 @@
 title: "Midpoint report"
 ---
 
-## Current progress report — November 15, 2026
+## Midpoint progress report — November 15, 2026
 
 The **[progress report](../progress.qmd)** documents CAD and printed assembly, received components, Hall-sensor and ADC testing, 16-bit MCU–FPGA SPI development, MOSFET/PWM testing, and design-review preparation. It includes the updated schematics and block diagrams.
 
-The current bench setup puts ADC acquisition in the FPGA and uses a separate MCU SPI readout link. The older framework below records an earlier architecture.
+That bench setup put ADC acquisition in the FPGA and used a separate MCU SPI readout link. The [November 30 update](../updates.qmd) records the later pipelined PID and stable-levitation report, DMA telemetry, and duty dashboard. The older framework below records an earlier architecture. The separate [midpoint Word report](../Magnetic_Levitation_Midpoint_Report.docx) remains a dated document.
 
 ## Earlier planning framework
 

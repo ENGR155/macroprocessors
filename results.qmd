@@ -1,21 +1,27 @@
 ---
 title: "Results"
-description: "Current assembly and bench progress, SPI development, historical checks, and remaining measurements."
+description: "Stable-levitation report, sensing improvements, DMA/web software evidence, and remaining acceptance measurements."
 ---
 
-## Status - November 15, 2026
+## Status - November 30, 2026
 
-The printed setup is assembled, components have been received, Hall sensors are wired to the ADC and tested, and the electromagnet has been exercised with MOSFET-driven sweeping PWM. The current wiring puts ADC acquisition in the FPGA, with a separate MCU–FPGA SPI readout. The [progress report](progress.qmd) includes the CAD iterations, code links, diagrams, and updated schematic.
+The team reports **proper PID operation and stable levitation** using the current pipelined FPGA conversion/controller batch. Longer ADC sampling had previously improved position-readout stability. A STM32 DMA application and ESP8266 PWM dashboard are now implemented. See the [latest update](updates.qmd), [FPGA implementation](fpga.qmd), and [web monitor](web.qmd).
 
-| Work | Reported result | Scope |
+| Evidence | Reported result | Scope |
 |---|---|---|
-| CAD and fabrication | Structure and mounts drafted, revised, printed, and assembled | Physical test setup; CAD views included in the report |
-| Hall sensors and ADC | Sensor responses read at different magnet positions and data widths | Raw magnetic-field-dependent readings; calibrated field/distance not established |
-| Two-channel readout | FPGA ADC/subtraction and MCU 16-bit reception code written | End-to-end repeatability and representation still being debugged |
-| MOSFET/PWM | Electromagnet exercised with an up/down duty sweep, diode, and gate components | Approximate supply-current maximum around 28 mA and power around 0.34 W reported during the sweep |
-| Design review | Basic presentation and revised block diagrams/schematic prepared | Documents the current setup and intended integration |
+| November 17 sensing update | Increasing sample time stabilized position readout; design-review graphs added | Readout improvement, not yet the later stable-levitation result |
+| November 20–21 coil experiment | Approximately 350 turns, 28 AWG, 7.3 ohm; initial damping at a reported 3.5 V setting followed by growing oscillations | Earlier transient suspension; sustained stability not established by that run |
+| November 30 controller update | Team identifies pipelined conversion/PID batch as working, with stable levitation | User-reported hardware result; duration, mass, physical gap, and disturbance data not supplied |
+| DMA monitor update | STM32 Debug/Release builds, simulator DMA checks, and dashboard tests reported passing | Recorded software checks; not rerun for this documentation edit |
+| Web interface source | Duty graph, CSV export, sample age, source PID defaults, communication error counters | ESP target build and physical STM32–ESP link still need confirmation |
 
-The supply observations are approximate bench reports, not rated coil measurements. Recent no-magnet ADC output varied substantially, so stable readout, framing, and noise remain active work. Stable levitation, measured position accuracy, continuous thermal performance, and shutdown latency have not yet been demonstrated.
+Stable levitation is progress beyond the midpoint. It does not establish calibrated position accuracy, the proposal's full motion range, continuous thermal operation, or independent shutdown latency. The current FPGA exports duty rather than position. A smooth duty plot cannot substitute for an independent gap measurement.
+
+## Midpoint and tuning history
+
+The [November 15 report](progress.qmd) records CAD iterations, the assembled printed setup, Hall/ADC wiring, design-review preparation, and the earlier open-loop MOSFET/PWM experiment. Approximate current peaks around 28 mA and power around 0.34 W belong to that small-electromagnet sweep. They are not measurements of the later 350-turn coil's operating current or power.
+
+The later tuning discussion proposed zero-integral/static-bias testing, a different setpoint region, and bang-bang control. No result in the reviewed chats establishes those proposals as the selected implementation. The latest working version is the pipelined PID batch with source coefficients 1200/30/11042.
 
 ## SPI Bring-up — November 7
 
@@ -46,10 +52,10 @@ The proposal's air-core sizing example cannot support 10 g at 20 mm center dista
 |---|---|
 | Five 20-to-10 mm round trips without contact | Video, ruler reference, moving mass, and actual gaps |
 | ±5 mm endpoint position band | Independent position readings alongside the estimate |
-| Requested/estimated gap graph, current, and faults | Hardware webpage demonstration and display latency |
-| PI constants changed from webpage | Accepted gains, application boundary, and resulting response |
+| Requested/estimated gap graph, current, and faults | Additional FPGA/sensor telemetry, hardware webpage demonstration, and measured latency; current dashboard shows duty only |
+| Controller constants changed from webpage | FPGA command path, accepted coefficients, update boundary, and resulting response; current gain writes are disabled |
 | Position resolution | Local voltage slope, noise, repeatability, and holdout errors |
 | Timing and independent shutdown | Scope/logic-analyzer captures under web traffic |
 | Continuous operation | Temperature/current logs through thermal equilibrium |
 
-CAD illustrations and current wiring drawings are now included in the [progress report](progress.qmd). A levitation demonstration video, calibrated traces, and a populated [measurement log](data/results/measurements.csv) remain to be added. See the [checkoff record](docs/checkoff.qmd).
+The [midpoint drawings](progress.qmd) remain a dated wiring record; PWM has since moved to pad 48. Archive the working bitstream and source revision, add timed levitation video and calibrated traces, confirm the physical monitor link, and populate the [measurement log](data/results/measurements.csv). See the [checkoff record](docs/checkoff.qmd).

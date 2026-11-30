@@ -6,7 +6,7 @@ body-classes: guide-page
 ::: {.callout-note}
 ## Earlier implementation reference
 
-This guide records the earlier MCU-position/FPGA-current design or its planning and tests. The revised proposal puts position PI in the FPGA and ADC/DMA in the MCU. See [current system design](../design.qmd) and [current status](../results.qmd). Historical checks do not verify the revised controller.
+This guide preserves an earlier MCU-position/FPGA-current implementation or its planning and tests. The current build puts ADC acquisition, pipelined position conversion, PID, and PWM in the FPGA; the STM32 uses SPI/UART DMA for duty telemetry. See [latest updates](../updates.qmd), [current system design](../design.qmd), and [web monitor](../web.qmd). These historical procedures and checks do not validate the current controller.
 :::
 
 

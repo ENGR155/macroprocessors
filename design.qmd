@@ -1,24 +1,27 @@
 ---
 title: "System Design"
-description: "Current FPGA ADC acquisition, MCU SPI readout, PWM drive, and feedback integration."
+description: "FPGA acquisition, pipelined position conversion and PID, with a separate DMA telemetry path."
 ---
 
 ## Current Architecture
 
-The November 15 bench setup uses **two DRV5056 Hall sensors connected to an MCP3204 ADC, with ADC acquisition in the FPGA**. The FPGA also generates a sweeping PWM signal for the electromagnet power stage. The STM32 reads the FPGA over a second SPI interface. The printed frame and mounts are assembled, and sensing and actuation have been tested as subsystems. See the [progress report](progress.qmd) for the work since the proposal.
+The current build uses **two DRV5056 Hall sensors connected to an MCP3204 ADC, with acquisition, position conversion, PID control, and PWM in the FPGA**. The team reports stable levitation with the latest pipelined modules. The STM32 and ESP8266 form a separate monitoring path. See the [November 30 update](updates.qmd) for the changes since the midpoint.
 
-This supersedes the earlier MCU ADC/DMA architecture. The next integration step is reliable live readout followed by calibrated position estimation and feedback control. The final control law and operating rates still need validation on the assembled plant.
+The current top exports the PID's duty output to the MCU, rather than exporting position or the ADC difference. STM32 DMA handles this SPI readout and UART replies to the ESP8266. Browser activity does not schedule the FPGA feedback loop. ADC ownership therefore differs from the proposal's MCU ADC/DMA architecture.
 
 ```{mermaid}
 flowchart TD
   H["Two DRV5056 Hall sensors"] -->|"CH0 and CH1"| ADC["MCP3204 ADC"]
   subgraph FPGA["UPduino FPGA"]
-    ACQ["ADC SPI master and channel subtraction"] --> TX["Measurement word sender"]
-    SWEEP["Duty sweep"] --> PWM["PWM generator"]
-    ACQ -. "Feedback integration in progress" .-> PWM
+    ACQ["ADC SPI and channel difference"] --> POS["Pipelined position conversion"]
+    POS --> PID["Pipelined PID"]
+    TARGET["Internal setpoint sweep"] --> PID
+    PID --> PWM["PWM generator"]
+    PID --> TX["Duty word sender"]
   end
   ADC <-->|"ADC SPI interface"| ACQ
-  MCU["STM32 SPI master and debug readout"] <-->|"Separate SPI interface"| TX
+  TX -->|"Separate SPI link"| MCU["STM32 SPI DMA and UART telemetry"]
+  MCU <-->|"UART"| ESP["ESP8266 duty dashboard"]
   PWM --> POWER["MOSFET and flyback diode"]
   POWER --> EM["12 V electromagnet"]
   EM -. "Magnetic field" .-> H
@@ -26,18 +29,19 @@ flowchart TD
 
 | Function | Current owner | Status |
 |---|---|---|
-| Two Hall-channel conversions | FPGA ADC SPI master | Wired and under readout testing |
-| Channel subtraction | FPGA | Written; representation and repeatability need checking |
-| FPGA measurement reception | MCU SPI1 master | 16-bit, mode 0, nominal 125 kHz test code |
-| Open-loop duty sweep and PWM | FPGA | Used for electromagnet/MOSFET testing |
-| Calibrated position and feedback | Integration work | Not yet demonstrated |
-| Hardware webpage and shutdown behavior | Later system integration | Hardware validation pending |
+| Two Hall-channel conversions and subtraction | FPGA ADC SPI master | Longer sampling interval improved readout stability |
+| Position conversion and PID | FPGA pipelined modules | Stable levitation reported; independent position accuracy pending |
+| Target generation | FPGA | Internal sweep, 260–312 position counts |
+| PWM | FPGA | PID duty drives pad 48 in current constraints |
+| Duty telemetry | MCU SPI1 DMA | 16-bit, mode 0, nominal 125 kHz; read every 25 ms |
+| Web monitor | MCU UART DMA and ESP8266 | Duty dashboard implemented; physical link confirmation pending |
+| Gap/gain commands and independent shutdown | Further integration | Not established by the read-only telemetry path |
 
-The proposal's 5 kHz MCU acquisition and 1 kHz feedback figures are historical targets rather than rates measured on this wiring. Rebuild the timing budget around the FPGA ADC transactions, coherent measurement handoff, MCU exchange, and selected control update interval.
+The proposal's 5 kHz acquisition and 1 kHz feedback figures remain historical targets rather than measured rates for this build. The 40 Hz MCU readout is a monitoring rate. Current ADC timing parameters are 9600 sampling counts and 24 transaction counts; actual controller cadence and end-to-end latency still need a timing capture.
 
 ## Gap and Position Control
 
-The definitions and PI equation below record the proposal baseline. They describe a control approach to evaluate rather than a completed controller in the current sweep test.
+The definitions and PI equation below preserve the proposal baseline. The working implementation now uses the [pipelined PID controller](fpga.qmd#pipelined-position-and-pid), whose integer coefficients and arithmetic scaling differ from this illustrative continuous-time equation.
 
 Surface gap $d$ runs downward from the electromagnet's bottom face to the suspended magnet's top face. The proposal commits to 10–20 mm motion with a 10 g total moving mass. The force-model distance $z$ runs from the coil plane to the magnet center: $z=d+\Delta_g$, where the offset depends on actual geometry.
 
@@ -49,7 +53,7 @@ A positive error increases attraction. Duty limits, integrator anti-windup, rang
 
 ## Resolution and Calibration
 
-Both Hall sensors see the electromagnet, fixed helper magnet, and moving payload. The current acquisition uses separate ADC channels and forms a difference in the FPGA. Two sensors alone do not guarantee coil-field cancellation. Record their individual responses and sensitivities before choosing the final estimator; no installed current-sense channel is established by the latest schematic.
+Both Hall sensors see the electromagnet, fixed helper magnet, and moving payload. The current acquisition uses separate ADC channels and forms a difference in the FPGA, followed by the reciprocal conversion described on the [FPGA page](fpga.qmd). Two sensors alone do not guarantee coil-field cancellation. Record their individual responses, fitted geometry, physical scale, and independent errors; no installed current-sense channel is established by the midpoint schematic.
 
 For calibrated differential voltage $V_\Delta(d)$, the local quantization estimate is
 
@@ -67,11 +71,11 @@ $$mLs^4+(mR+cL)s^3+(cR-k_xL+k_f^2)s^2+(k_fV_sK_p-k_xR)s+k_fV_sK_i=0.$$
 
 The illustrative air-core model at **10 mm center distance**, with 10 g mass, 500 turns, 10 mm coil radius, $R=8\,\Omega$, $L=10$ mH, and negligible passive damping, has a negative $s^2$ coefficient. No PI gains make that assumed continuous model strictly stable. The sampled example is also unstable. These calculations do not validate gains for the selected iron-core electromagnet.
 
-Measure holding current, hot resistance, inductance, and local force slopes using the final payload and helper magnet. Check continuous and sampled stability, including acquisition and communication delay, before free suspension. Stable poles and position tolerance are separate checks; the proposal's endpoint demonstration band is ±5 mm.
+Measure holding current, hot resistance, inductance, and local force slopes using the final payload and helper magnet. The later report of stable suspension uses a different plant and a PID implementation; it does not validate this earlier PI model or establish the proposal's endpoint position band of ±5 mm.
 
 ## Implementation Status
 
-The current [bench top](fpga/pwm_sweeper/top.sv) connects ADC acquisition, measurement-word transmission, the duty sweep, and PWM. Written connections in RTL do not establish repeatable acquisition or closed-loop control. The [MCU test](simple_byte/main.c) reads 16-bit words for inspection.
+The current [top](fpga/pwm_sweeper/top.sv) connects ADC acquisition, pipelined conversion, an internal position-target sweep, PID, PWM, and a duty-word transmitter. The [MCU application](mcu/src/main.c) monitors that duty using DMA; the [standalone polling test](mcu/src/main_nov18.c) remains separate. [Web interface limits](web.qmd) explain why the browser cannot yet read or command gap.
 
 The older full-application sources and [October 26 verification](docs/verification.qmd) cover MCU position control with FPGA current PI. They are retained as earlier evidence. Their packet contract, simulation results, and resource counts do not validate the current bench setup.
 

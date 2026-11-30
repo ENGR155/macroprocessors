@@ -6,6 +6,12 @@ date: 2026-11-15
 date-format: "MMMM D, YYYY"
 ---
 
+::: {.callout-note}
+## Midpoint record — November 15, 2026
+
+This report preserves the build and test status at the midpoint. The [November 30 update](updates.qmd) records the later pipelined PID controller and stable-levitation report, STM32 DMA, and ESP8266 duty monitor. Current [constraints](fpga/pwm_sweeper/pins.pcf) use PWM pad 48; the pad-10 diagrams and pin table below describe the earlier wiring. The current SPI word carries duty rather than the ADC difference.
+:::
+
 Since submitting the proposal, we have moved from selecting an architecture to building and testing its main subsystems. We drafted and iterated the mechanical CAD, printed and assembled a test setup, received components, wired and tested the Hall sensors and ADC, and exercised the electromagnet with a MOSFET and a sweeping PWM signal. We have also written MCU and FPGA code, prepared a basic design-review presentation, and updated the schematic to match the bench setup.
 
 The current focus is connecting reliable sensor acquisition to the MCU–FPGA link and then integrating feedback control. The sensing and actuation experiments establish useful subsystem progress; stable free levitation remains the next system-level objective.

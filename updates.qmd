@@ -1,0 +1,69 @@
+---
+title: "Project Updates"
+subtitle: "Pipelined feedback control and a DMA-based web monitor"
+description: "Progress since the midpoint: stable levitation, longer ADC sampling, FPGA PID, revised wiring, STM32 DMA, and ESP8266 telemetry."
+date: 2026-11-30
+date-format: "MMMM D, YYYY"
+---
+
+The latest project tests have progressed from separate sensing and actuation experiments to **working FPGA PID control and stable levitation**, as reported by the team on November 30. The current controller uses the pipelined position-conversion and PID modules. A separate STM32/ESP8266 application now provides a web monitor without moving the feedback loop out of the FPGA.
+
+The web interface currently displays **PWM duty**, not the internal position estimate or a measured gap. Its gain values describe the FPGA source defaults; they are not live gain readback, and gain writes are disabled. These distinctions matter when comparing the current build with the proposal's requested position graph and web controls.
+
+## Changes since the midpoint
+
+| Area | November 15 report | Latest update |
+|---|---|---|
+| Sensing | Hall channels and ADC connected; noisy readout under investigation | Increased ADC sampling time stabilized the position readout; current RTL separates sampling and serial transaction timing |
+| Feedback | Open-loop PWM tests; feedback integration pending | Team reports proper PID operation and stable levitation with the pipelined conversion/controller batch |
+| Setpoint | Sweep varied duty for power-stage tests | Sweep now supplies a 0–52-count offset to an internal position setpoint of 260–312 counts |
+| MCU | Standalone 16-bit polling test | Full application uses SPI RX/TX DMA and USART TX DMA; standalone polling source is retained separately |
+| Web interface | Planned | ESP8266 dashboard, JSON telemetry, sample age, error counters, 60-second plot, and CSV export implemented |
+| Telemetry | ADC-derived readout experiments | Current FPGA top exports the PID's 8-bit duty in a 16-bit SPI word |
+| Wiring | Midpoint PWM drawing used pad 10 | Current constraints put PWM on pad 48 and active-low reset on pad 43 |
+
+## Sensing and position conversion
+
+Two DRV5056-family Hall sensors feed MCP3204 CH0 and CH1. The FPGA owns the ADC SPI interface and forms a 12-bit channel difference. The MCU has a separate SPI connection to the FPGA; it does not acquire the ADC in this revision.
+
+Early 16-bit experiments produced zeros, changing high bits, and intermittent large spikes. Increasing sampling time improved the stability of the position readout, as reported in the November 17 design-review update. That sensing improvement preceded the later report of working closed-loop levitation.
+
+The current [ADC interface](fpga/pwm_sweeper/adc_spi.sv) has `SAMPLING_COUNTS = 9600` and `TRANSACTION_COUNTS = 24`. These are FPGA clock-count parameters, not measured sample rates. The [pipelined converter](fpga/pwm_sweeper/pipelined_conversion.sv) implements the integer reciprocal relation
+
+$$p=\left\lfloor\frac{511630}{v_{\mathrm{diff}}+433}\right\rfloor.$$
+
+Here $p$ is the internal position representation. Its physical scale, zero, usable range, and independent accuracy still need an assembly-specific calibration record. A smooth estimate or stable suspension does not by itself establish millimetre accuracy. The [parameter-fitting script](fpga/pwm_sweeper/field_to_position_parameters.py) records model-development assumptions; it is not a measured validation dataset.
+
+## Working FPGA controller
+
+The [current top module](fpga/pwm_sweeper/top.sv) connects acquisition, pipelined position conversion, the [pipelined PID controller](fpga/pwm_sweeper/pipelined_pid_controller.sv), and PWM. The controller uses the FPGA DSP arithmetic blocks and produces an 8-bit duty output. Its source defaults are `KP = 1200`, `KI = 30`, and `KD = 11042`.
+
+Those values are integer RTL coefficients. Their meaning depends on the arithmetic scaling and update cadence; they should not be relabelled as continuous-time gains in physical units or as the milli-unit values used by an older monitor draft. The output logic clamps negative results to zero and large positive results to 255. This does not establish a measured independent shutdown or integrator anti-windup guarantee.
+
+The sweep remains in the top module, but its role has changed: it generates `setpoint_offset`, with `setpoint = 260 + setpoint_offset`. The default offset range is 0–52, giving an internal target range of 260–312 counts. This is not a browser-commanded 10–20 mm demonstration.
+
+## Coil and tuning experiments
+
+The November 20–21 bench discussion described a hand-wound electromagnet of approximately **350 turns of 28-AWG wire**, with **7.3 ohm** resistance. In that earlier run, the magnet initially levitated with strong damping at a reported 3.5 V supply setting, then developed growing oscillations and fell after a few seconds.
+
+Follow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These were proposed experiments, not the selected final controller. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. No measured hold duration or full performance dataset accompanied that report.
+
+The initial small-electromagnet tests used a 2N7000, and AO3400A was discussed for a larger coil. A later discussion requested an IRLZ44N replacement. The website records that change discussion without assuming which transistor is installed in the latest run. Record the coil, MOSFET, supply setting, sensor geometry, and bitstream together for reproducible results.
+
+## STM32 DMA and ESP8266 monitor
+
+The full SEGGER project [finalprojectsp.emProject](mcu/finalprojectsp.emProject) selects [mcu/src/main.c](mcu/src/main.c). The separate [main_nov18.c](mcu/src/main_nov18.c) remains the standalone polling experiment, selected by [maglev_spi_nov18.emProject](mcu/maglev_spi_nov18.emProject).
+
+The full application requests one FPGA word every **25 ms**. DMA1 channel 3 transmits a dummy SPI halfword to generate clocks, channel 2 receives the 16-bit response, and channel 4 transmits USART1 replies. UART reception uses an interrupt and a ring buffer. The SPI link remains mode 0, MSB first, nominally 125 kHz; the ESP UART runs at 125000 baud, 8N1. The 40 Hz monitor sampling rate is separate from FPGA acquisition and feedback timing.
+
+The FPGA exports duty counts from 0 to 255 with a zero high byte. The MCU rejects words outside that range and maintains a ten-sample duty average. This check detects malformed high bytes; it cannot prove that every in-range word is correct. The dashboard reports duty percentage as $100\,u/256$, plots a rolling 60-second window, shows sample age and communication errors, and exports CSV.
+
+See the [web-monitor guide](web.qmd) for wiring, network details, source downloads, and the `pwm-duty-v1` protocol. A browser request cannot currently change the FPGA gains or setpoint. Position, commanded position, coil current, and controller faults need additional telemetry or hardware interfaces before the corresponding proposal features can be demonstrated.
+
+## Evidence and remaining work
+
+The latest project chat reports passing STM32 Debug/Release builds, DMA simulator checks, and dashboard tests. Those are recorded software checks from the monitor update, not checks rerun for this website edit. The ESP8266 target build and physical STM32–ESP link still need bench confirmation. Stable levitation is attributed to the team's hardware report, rather than inferred from those software tests.
+
+Remaining evidence includes independently measured gap and moving mass, continuous hold duration, repeatable commanded motion, position accuracy, thermal behaviour, controller timing, and shutdown response. Preserve the working levitation build while evaluating the monitoring path. [Results](results.qmd) and the [checkoff record](docs/checkoff.qmd) separate this progress from the proposal's acceptance criteria.
+
+The [November 15 midpoint report](progress.qmd) and [design-review slides](https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit) remain available as dated development records.

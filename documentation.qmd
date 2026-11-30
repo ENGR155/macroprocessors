@@ -1,32 +1,38 @@
 ---
 title: "Documentation"
-description: "Current progress report, schematics, bench sources, and proposal history."
+description: "Latest stable-levitation update, pipelined FPGA and DMA monitor sources, midpoint reports, and proposal history."
 ---
 
 ## Current build and progress
 
-The **[November 15 progress report](progress.qmd)** covers the printed setup, CAD iterations, received parts, Hall/ADC tests, MCU–FPGA SPI work, electromagnet PWM tests, and design-review preparation.
+Start with the **[November 30 project update](updates.qmd)**. It covers the stable-levitation report, longer ADC sampling, pipelined position conversion and PID, revised PWM pin, wound-coil experiments, and DMA-based ESP8266 monitor. The [November 15 midpoint report](progress.qmd) preserves the earlier assembly, schematic, and subsystem tests.
 
 | Document | Contents |
 |---|---|
-| [Progress report](progress.qmd) | Work since the proposal, results, and next integration steps |
-| [System design](design.qmd) | FPGA ADC acquisition, separate MCU SPI readout, and PWM signal paths |
+| [Latest updates](updates.qmd) | Changes since the midpoint, evidence, and remaining integration |
+| [Midpoint report](progress.qmd) | November 15 assembly and subsystem-test history |
+| [System design](design.qmd) | FPGA acquisition/conversion/PID/PWM and separate telemetry path |
 | [MCU](mcu.qmd) / [FPGA](fpga.qmd) / [Hardware](hardware.qmd) | Current subsystem implementation and remaining checks |
-| [Updated schematic](assets/progress-report/maglev_schematic.docx) | Hall/ADC wiring and electromagnet drive, dated November 15 |
+| [Web monitor](web.qmd) | Duty dashboard, DMA, wiring, setup, and protocol limits |
+| [Midpoint schematic](assets/progress-report/maglev_schematic.docx) | November 15 wiring record; current PWM is on pad 48 |
 | [Diagram bundle](assets/progress-report/maglev_diagrams.zip) | System and internal diagrams, schematic sheets, and editable SVGs |
 | [Results](results.qmd) | Dated bench observations and earlier software evidence |
 
-The latest schematic and bench sources supersede proposal assumptions about MCU-owned ADC/DMA acquisition and installed support hardware.
+Current source and [pin constraints](fpga/pwm_sweeper/pins.pcf) supersede the midpoint PWM-pad assignment and the proposal's MCU-owned ADC/DMA acquisition. The current monitoring word carries duty; gap telemetry and remote commands are still separate work.
 
-## Current bench source
+## Current controller and monitor source
 
-- [MCU 16-bit SPI receiver](simple_byte/main.c)
+- [STM32 DMA application](mcu/src/main.c) and [SEGGER project](mcu/finalprojectsp.emProject)
+- [Standalone polling main_nov18.c](mcu/src/main_nov18.c) and [its SEGGER project](mcu/maglev_spi_nov18.emProject)
 - [FPGA top](fpga/pwm_sweeper/top.sv) and [pin constraints](fpga/pwm_sweeper/pins.pcf)
 - [ADC SPI interface](fpga/pwm_sweeper/adc_spi.sv)
-- [16-bit word sender](fpga/pwm_sweeper/spi_byte_tx.sv)
-- [Duty sweep](fpga/pwm_sweeper/sweep_8bit.sv), [PWM](fpga/pwm_sweeper/pwm.sv), and [counter](fpga/pwm_sweeper/counter.sv)
+- [Pipelined position conversion](fpga/pwm_sweeper/pipelined_conversion.sv) and [PID controller](fpga/pwm_sweeper/pipelined_pid_controller.sv)
+- [16-bit duty sender](fpga/pwm_sweeper/spi_word_tx.sv)
+- [Setpoint sweep](fpga/pwm_sweeper/sweep_8bit.sv), [PWM](fpga/pwm_sweeper/pwm.sv), and [counter](fpga/pwm_sweeper/counter.sv)
+- [ESP8266 entry sketch](web_monitor/esp8266/MaglevWeb/MaglevWeb.ino), [server](web_monitor/esp8266/MaglevWeb/web_server.cpp), and [dashboard header](web_monitor/esp8266/MaglevWeb/dashboard.h)
+- [Detailed monitor setup and recorded checks](web_monitor/README.md)
 
-The [one-byte test guide](simple_byte/README.md), [original FPGA sender](simple_byte/spi_byte.sv), and [testbench](simple_byte/tb_spi_byte.sv) preserve the earlier fixed-pattern experiment. The guide's embedded MCU listing is 8-bit; the current downloadable MCU source is the later 16-bit experiment.
+The [one-byte test guide](simple_byte/README.md), [earlier receive program](simple_byte/main.c), [original FPGA sender](simple_byte/spi_byte.sv), and [testbench](simple_byte/tb_spi_byte.sv) preserve earlier bring-up experiments. Use matching source revisions; raw-field experiments and current duty telemetry have different meanings even though both can use 16-bit frames. SEGGER project files require the full checkout's supporting headers, startup code, and linker files.
 
 ## Proposal baseline and review material
 
@@ -37,9 +43,11 @@ The [one-byte test guide](simple_byte/README.md), [original FPGA sender](simple_
 | [Calculation PDF](overleaf_10mm/calculation_summary.pdf) / [LaTeX](overleaf_10mm/calculation_summary.tex) | Illustrative lift and stability models |
 | [Overleaf ZIP](Magnetic_Levitation_Overleaf_10mm.zip) | Editable proposal, calculations, and figures |
 | [Checkoff record](docs/checkoff.qmd) | Demonstration commitments and evidence |
-| [Midpoint report](docs/midpoint.qmd) | Entry point to the current report and earlier framework |
+| [Midpoint report](docs/midpoint.qmd) | Dated report and earlier planning framework |
+| [Midpoint Word report](Magnetic_Levitation_Midpoint_Report.docx) | Editable midpoint report with the later sensing update |
+| [Design-review slides](https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit) | Review presentation and later sensing graphs |
 
-A basic design-review presentation has been prepared. Current diagrams and schematics are available above; proposal calculations remain a design record rather than measurements of the assembled plant.
+The design review includes later sensing graphs following the sampling-time change. Proposal calculations and midpoint diagrams remain development records rather than measurements of the latest controller's performance.
 
 ## Earlier implementation guides
 
