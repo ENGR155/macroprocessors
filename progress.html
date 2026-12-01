@@ -101,8 +101,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./progress.html" aria-current="page"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="./updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -124,6 +124,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -202,6 +206,19 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Midpoint record — November 15, 2026
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This report preserves the build and test status at the midpoint. The <a href="./updates.html">November 30 update</a> records the later pipelined PID controller and stable-levitation report, STM32 DMA, and ESP8266 duty monitor. Current <a href="fpga/pwm_sweeper/pins.pcf">constraints</a> use PWM pad 48; the pad-10 diagrams and pin table below describe the earlier wiring. The current SPI word carries duty rather than the ADC difference.</p>
+</div>
+</div>
 <p>Since submitting the proposal, we have moved from selecting an architecture to building and testing its main subsystems. We drafted and iterated the mechanical CAD, printed and assembled a test setup, received components, wired and tested the Hall sensors and ADC, and exercised the electromagnet with a MOSFET and a sweeping PWM signal. We have also written MCU and FPGA code, prepared a basic design-review presentation, and updated the schematic to match the bench setup.</p>
 <p>The current focus is connecting reliable sensor acquisition to the MCU–FPGA link and then integrating feedback control. The sensing and actuation experiments establish useful subsystem progress; stable free levitation remains the next system-level objective.</p>
 <section id="progress-since-the-proposal" class="level2">

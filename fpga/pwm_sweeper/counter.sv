@@ -1,6 +1,7 @@
 module counter #(
-parameter MAX_COUNT = 200_000,
-parameter COUNTER_WIDTH = 25
+parameter COUNTS = 200_000,
+parameter COUNTER_WIDTH =
+        (COUNTS <= 1) ? 1 : $clog2(COUNTS)
 ) (input logic clk, n_reset, enable,
 output logic[COUNTER_WIDTH-1:0] counter);
 	
@@ -11,7 +12,7 @@ output logic[COUNTER_WIDTH-1:0] counter);
 			counter <=0;
     else if(enable ==1)
     begin
-      if(counter == MAX_COUNT-1) 
+      if(counter == COUNTS-1) 
         counter <= 0;
       else
         counter <= counter+1'b1;

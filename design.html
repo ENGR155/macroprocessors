@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Current FPGA ADC acquisition, MCU SPI readout, PWM drive, and feedback integration.">
+<meta name="description" content="FPGA acquisition, pipelined position conversion and PID, with a separate DMA telemetry path.">
 
 <title>System Design – E155 Magnetic Levitation</title>
 <style>
@@ -103,8 +103,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./progress.html"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="./updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -126,6 +126,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -177,7 +181,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Current FPGA ADC acquisition, MCU SPI readout, PWM drive, and feedback integration.
+    FPGA acquisition, pipelined position conversion and PID, with a separate DMA telemetry path.
   </div>
 </div>
 
@@ -196,8 +200,8 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="current-architecture" class="level2">
 <h2 class="anchored" data-anchor-id="current-architecture">Current Architecture</h2>
-<p>The November 15 bench setup uses <strong>two DRV5056 Hall sensors connected to an MCP3204 ADC, with ADC acquisition in the FPGA</strong>. The FPGA also generates a sweeping PWM signal for the electromagnet power stage. The STM32 reads the FPGA over a second SPI interface. The printed frame and mounts are assembled, and sensing and actuation have been tested as subsystems. See the <a href="./progress.html">progress report</a> for the work since the proposal.</p>
-<p>This supersedes the earlier MCU ADC/DMA architecture. The next integration step is reliable live readout followed by calibrated position estimation and feedback control. The final control law and operating rates still need validation on the assembled plant.</p>
+<p>The current build uses <strong>two DRV5056 Hall sensors connected to an MCP3204 ADC, with acquisition, position conversion, PID control, and PWM in the FPGA</strong>. The team reports stable levitation with the latest pipelined modules. The STM32 and ESP8266 form a separate monitoring path. See the <a href="./updates.html">November 30 update</a> for the changes since the midpoint.</p>
+<p>The current top exports the PID’s duty output to the MCU, rather than exporting position or the ADC difference. STM32 DMA handles this SPI readout and UART replies to the ESP8266. Browser activity does not schedule the FPGA feedback loop. ADC ownership therefore differs from the proposal’s MCU ADC/DMA architecture.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -206,12 +210,15 @@ ul.task-list li input[type="checkbox"] {
 <pre class="mermaid mermaid-js">flowchart TD
   H["Two DRV5056 Hall sensors"] --&gt;|"CH0 and CH1"| ADC["MCP3204 ADC"]
   subgraph FPGA["UPduino FPGA"]
-    ACQ["ADC SPI master and channel subtraction"] --&gt; TX["Measurement word sender"]
-    SWEEP["Duty sweep"] --&gt; PWM["PWM generator"]
-    ACQ -. "Feedback integration in progress" .-&gt; PWM
+    ACQ["ADC SPI and channel difference"] --&gt; POS["Pipelined position conversion"]
+    POS --&gt; PID["Pipelined PID"]
+    TARGET["Internal setpoint sweep"] --&gt; PID
+    PID --&gt; PWM["PWM generator"]
+    PID --&gt; TX["Duty word sender"]
   end
   ADC &lt;--&gt;|"ADC SPI interface"| ACQ
-  MCU["STM32 SPI master and debug readout"] &lt;--&gt;|"Separate SPI interface"| TX
+  TX --&gt;|"Separate SPI link"| MCU["STM32 SPI DMA and UART telemetry"]
+  MCU &lt;--&gt;|"UART"| ESP["ESP8266 duty dashboard"]
   PWM --&gt; POWER["MOSFET and flyback diode"]
   POWER --&gt; EM["12 V electromagnet"]
   EM -. "Magnetic field" .-&gt; H
@@ -236,42 +243,47 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>Two Hall-channel conversions</td>
+<td>Two Hall-channel conversions and subtraction</td>
 <td>FPGA ADC SPI master</td>
-<td>Wired and under readout testing</td>
+<td>Longer sampling interval improved readout stability</td>
 </tr>
 <tr class="even">
-<td>Channel subtraction</td>
-<td>FPGA</td>
-<td>Written; representation and repeatability need checking</td>
+<td>Position conversion and PID</td>
+<td>FPGA pipelined modules</td>
+<td>Stable levitation reported; independent position accuracy pending</td>
 </tr>
 <tr class="odd">
-<td>FPGA measurement reception</td>
-<td>MCU SPI1 master</td>
-<td>16-bit, mode 0, nominal 125 kHz test code</td>
+<td>Target generation</td>
+<td>FPGA</td>
+<td>Internal sweep, 260–312 position counts</td>
 </tr>
 <tr class="even">
-<td>Open-loop duty sweep and PWM</td>
+<td>PWM</td>
 <td>FPGA</td>
-<td>Used for electromagnet/MOSFET testing</td>
+<td>PID duty drives pad 48 in current constraints</td>
 </tr>
 <tr class="odd">
-<td>Calibrated position and feedback</td>
-<td>Integration work</td>
-<td>Not yet demonstrated</td>
+<td>Duty telemetry</td>
+<td>MCU SPI1 DMA</td>
+<td>16-bit, mode 0, nominal 125 kHz; read every 25 ms</td>
 </tr>
 <tr class="even">
-<td>Hardware webpage and shutdown behavior</td>
-<td>Later system integration</td>
-<td>Hardware validation pending</td>
+<td>Web monitor</td>
+<td>MCU UART DMA and ESP8266</td>
+<td>Duty dashboard implemented; physical link confirmation pending</td>
+</tr>
+<tr class="odd">
+<td>Gap/gain commands and independent shutdown</td>
+<td>Further integration</td>
+<td>Not established by the read-only telemetry path</td>
 </tr>
 </tbody>
 </table>
-<p>The proposal’s 5 kHz MCU acquisition and 1 kHz feedback figures are historical targets rather than rates measured on this wiring. Rebuild the timing budget around the FPGA ADC transactions, coherent measurement handoff, MCU exchange, and selected control update interval.</p>
+<p>The proposal’s 5 kHz acquisition and 1 kHz feedback figures remain historical targets rather than measured rates for this build. The 40 Hz MCU readout is a monitoring rate. Current ADC timing parameters are 9600 sampling counts and 24 transaction counts; actual controller cadence and end-to-end latency still need a timing capture.</p>
 </section>
 <section id="gap-and-position-control" class="level2">
 <h2 class="anchored" data-anchor-id="gap-and-position-control">Gap and Position Control</h2>
-<p>The definitions and PI equation below record the proposal baseline. They describe a control approach to evaluate rather than a completed controller in the current sweep test.</p>
+<p>The definitions and PI equation below preserve the proposal baseline. The working implementation now uses the <a href="./fpga.html#pipelined-position-and-pid">pipelined PID controller</a>, whose integer coefficients and arithmetic scaling differ from this illustrative continuous-time equation.</p>
 <p>Surface gap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> runs downward from the electromagnet’s bottom face to the suspended magnet’s top face. The proposal commits to 10–20 mm motion with a 10 g total moving mass. The force-model distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> runs from the coil plane to the magnet center: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>d</mi><mo>+</mo><msub><mi mathvariant="normal">Δ</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">z=d+\Delta_g</annotation></semantics></math>, where the offset depends on actual geometry.</p>
 <p>For downward displacement, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mover><mi>d</mi><mo accent="true">̈</mo></mover><mo>=</mo><mi>m</mi><mi>g</mi><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m\ddot d=mg-F(d,i)</annotation></semantics></math>. Define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mover><mi>d</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">e=\hat d-r</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> is requested gap. The proposed controller is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mrow><mi mathvariant="normal">clamp</mi><mo>⁡</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mn>0</mn></msub><mo>+</mo><msub><mi>K</mi><mi>p</mi></msub><mi>e</mi><mo>+</mo><msub><mi>K</mi><mi>i</mi></msub><mo>∫</mo><mi>e</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>u</mi><mi mathvariant="normal">max</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">u=\operatorname{clamp}\left(u_0+K_pe+K_i\int e\,dt,\;0,\;u_{\max}\right).</annotation></semantics></math></p>
@@ -279,7 +291,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="resolution-and-calibration" class="level2">
 <h2 class="anchored" data-anchor-id="resolution-and-calibration">Resolution and Calibration</h2>
-<p>Both Hall sensors see the electromagnet, fixed helper magnet, and moving payload. The current acquisition uses separate ADC channels and forms a difference in the FPGA. Two sensors alone do not guarantee coil-field cancellation. Record their individual responses and sensitivities before choosing the final estimator; no installed current-sense channel is established by the latest schematic.</p>
+<p>Both Hall sensors see the electromagnet, fixed helper magnet, and moving payload. The current acquisition uses separate ADC channels and forms a difference in the FPGA, followed by the reciprocal conversion described on the <a href="./fpga.html">FPGA page</a>. Two sensors alone do not guarantee coil-field cancellation. Record their individual responses, fitted geometry, physical scale, and independent errors; no installed current-sense channel is established by the midpoint schematic.</p>
 <p>For calibrated differential voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_\Delta(d)</annotation></semantics></math>, the local quantization estimate is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>d</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">B</mi></mrow></msub><mo>≈</mo><mfrac><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mi>/</mi><mn>4096</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>d</mi><msub><mi>V</mi><mi mathvariant="normal">Δ</mi></msub><mi>/</mi><mi>d</mi><mi>d</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta d_{\mathrm{LSB}}\approx\frac{V_{\mathrm{ref}}/4096}{|dV_\Delta/dd|}.</annotation></semantics></math></p>
 <p>At the proposed 3.3 V reference, one count is approximately 0.806 mV. Measure the voltage slope across the operating range. Noise, channel skew, alignment, and calibration also limit usable resolution and accuracy. The separate November sensing notes used a 5 V ADC example; their numerical position increments do not establish performance for this 3.3 V design.</p>
@@ -290,11 +302,11 @@ ul.task-list li input[type="checkbox"] {
 <p>The <a href="overleaf_10mm/calculation_summary.pdf">calculation summary</a> develops the local model around equilibrium. Define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>d</mi><mo>−</mo><msub><mi>d</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x=d-d_0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>i</mi><mo>−</mo><msub><mi>i</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">j=i-i_0</annotation></semantics></math>, and upward force <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≃</mo><mi>m</mi><mi>g</mi><mo>−</mo><msub><mi>k</mi><mi>x</mi></msub><mi>x</mi><mo>+</mo><msub><mi>k</mi><mi>f</mi></msub><mi>j</mi></mrow><annotation encoding="application/x-tex">F\simeq mg-k_xx+k_fj</annotation></semantics></math>. With resistance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>, inductance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>, passive damping <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>, and supply <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>s</mi></msub><annotation encoding="application/x-tex">V_s</annotation></semantics></math>, position PI gives</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>L</mi><msup><mi>s</mi><mn>4</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mi>R</mi><mo>+</mo><mi>c</mi><mi>L</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>s</mi><mn>3</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mi>R</mi><mo>−</mo><msub><mi>k</mi><mi>x</mi></msub><mi>L</mi><mo>+</mo><msubsup><mi>k</mi><mi>f</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mi>f</mi></msub><msub><mi>V</mi><mi>s</mi></msub><msub><mi>K</mi><mi>p</mi></msub><mo>−</mo><msub><mi>k</mi><mi>x</mi></msub><mi>R</mi><mo stretchy="false" form="postfix">)</mo><mi>s</mi><mo>+</mo><msub><mi>k</mi><mi>f</mi></msub><msub><mi>V</mi><mi>s</mi></msub><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">mLs^4+(mR+cL)s^3+(cR-k_xL+k_f^2)s^2+(k_fV_sK_p-k_xR)s+k_fV_sK_i=0.</annotation></semantics></math></p>
 <p>The illustrative air-core model at <strong>10 mm center distance</strong>, with 10 g mass, 500 turns, 10 mm coil radius, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>8</mn><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi></mrow><annotation encoding="application/x-tex">R=8\,\Omega</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">L=10</annotation></semantics></math> mH, and negligible passive damping, has a negative <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math> coefficient. No PI gains make that assumed continuous model strictly stable. The sampled example is also unstable. These calculations do not validate gains for the selected iron-core electromagnet.</p>
-<p>Measure holding current, hot resistance, inductance, and local force slopes using the final payload and helper magnet. Check continuous and sampled stability, including acquisition and communication delay, before free suspension. Stable poles and position tolerance are separate checks; the proposal’s endpoint demonstration band is ±5 mm.</p>
+<p>Measure holding current, hot resistance, inductance, and local force slopes using the final payload and helper magnet. The later report of stable suspension uses a different plant and a PID implementation; it does not validate this earlier PI model or establish the proposal’s endpoint position band of ±5 mm.</p>
 </section>
 <section id="implementation-status" class="level2">
 <h2 class="anchored" data-anchor-id="implementation-status">Implementation Status</h2>
-<p>The current <a href="fpga/pwm_sweeper/top.sv">bench top</a> connects ADC acquisition, measurement-word transmission, the duty sweep, and PWM. Written connections in RTL do not establish repeatable acquisition or closed-loop control. The <a href="simple_byte/main.c">MCU test</a> reads 16-bit words for inspection.</p>
+<p>The current <a href="fpga/pwm_sweeper/top.sv">top</a> connects ADC acquisition, pipelined conversion, an internal position-target sweep, PID, PWM, and a duty-word transmitter. The <a href="mcu/src/main.c">MCU application</a> monitors that duty using DMA; the <a href="mcu/src/main_nov18.c">standalone polling test</a> remains separate. <a href="./web.html">Web interface limits</a> explain why the browser cannot yet read or command gap.</p>
 <p>The older full-application sources and <a href="./docs/verification.html">October 26 verification</a> cover MCU position control with FPGA current PI. They are retained as earlier evidence. Their packet contract, simulation results, and resource counts do not validate the current bench setup.</p>
 <p><a href="./docs/proposal.html">Proposal and specifications</a> | <a href="./results.html">Results</a></p>
 

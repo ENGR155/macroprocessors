@@ -99,8 +99,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../progress.html"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="../updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -122,6 +122,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="../hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -184,7 +188,7 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="../documentation.html">Documentation</a> / Technical guide</p>
 <section id="current-specification-and-evidence-record" class="level1">
 <h1>Current specification and evidence record</h1>
-<p>Updated November 10, 2026 from the revised LaTeX proposal and project discussions. All levitation and revised-controller acceptance checks remain pending.</p>
+<p>Updated November 30, 2026. The team reports stable levitation with the pipelined FPGA PID controller. The listed proposal acceptance tests still need their specific measured evidence; a stable hold alone does not establish web-commanded motion, physical gap accuracy, or remote tuning.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -217,13 +221,13 @@ ul.task-list li input[type="checkbox"] {
 <td>P2</td>
 <td>Real-time requested/estimated gap graph, current, and fault state; no visible latency</td>
 <td>Webpage and physical motion shown together; measured latency</td>
-<td>Not demonstrated</td>
+<td>Duty-only dashboard implemented; required telemetry and physical link confirmation pending</td>
 </tr>
 <tr class="even">
 <td>P3</td>
 <td>Update position PI constants from the webpage</td>
 <td>Accepted gains and coordinated application at update boundary</td>
-<td>Not demonstrated</td>
+<td>Current FPGA gains are fixed; web gain writes disabled</td>
 </tr>
 <tr class="odd">
 <td>E2</td>
@@ -234,7 +238,7 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>Excellence includes proficiency. These reproduce the <a href="../docs/proposal.html">current proposal</a>, rather than the earlier shared-control implementation criteria.</p>
-<p>Additional engineering validation covers sensor resolution and independent holdout accuracy, 5 kHz acquisition/1 kHz estimation and control/20 kHz PWM, current and thermal limits, and direct E-stop/overcurrent shutdown. Verify the proposed 50 ms valid-command watchdog separately from current decay. The simple SPI byte reception is progress on communication, not acceptance of the complete controller.</p>
+<p>Additional engineering validation covers sensor resolution and independent holdout accuracy, actual FPGA acquisition/control/PWM timing, current and thermal limits, and independent shutdown. The proposal’s 5 kHz acquisition, 1 kHz feedback, 20 kHz PWM, and 50 ms command watchdog are historical targets, not measurements or established guarantees of the current controller. The MCU’s 40 Hz DMA monitor is separate from feedback timing, and its error counters do not establish a controller shutdown path.</p>
 <p>Keep the wiring revision, firmware/HDL version, configuration, conditions, instrument uncertainty, and raw data with each result. See <a href="../results.html">Results</a> and the <a href="verification.html">earlier application verification</a>.</p>
 
 

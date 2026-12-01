@@ -99,8 +99,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../progress.html"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="../updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -122,6 +122,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="../hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -194,7 +198,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This guide records the earlier MCU-position/FPGA-current design or its planning and tests. The revised proposal puts position PI in the FPGA and ADC/DMA in the MCU. See <a href="../design.html">current system design</a> and <a href="../results.html">current status</a>. Historical checks do not verify the revised controller.</p>
+<p>This guide preserves an earlier MCU-position/FPGA-current implementation or its planning and tests. The current build puts ADC acquisition, pipelined position conversion, PID, and PWM in the FPGA; the STM32 uses SPI/UART DMA for duty telemetry. See <a href="../updates.html">latest updates</a>, <a href="../design.html">current system design</a>, and <a href="../web.html">web monitor</a>. These historical procedures and checks do not validate the current controller.</p>
 </div>
 </div>
 <p><a href="../documentation.html">Documentation</a> / Technical guide</p>

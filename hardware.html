@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Printed test setup, received components, Hall wiring, and tested electromagnet drive.">
+<meta name="description" content="Printed levitation setup, Hall/ADC wiring, coil revisions, MOSFET discussion, and current FPGA pads.">
 
 <title>Hardware – E155 Magnetic Levitation</title>
 <style>
@@ -100,8 +100,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./progress.html"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="./updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -123,6 +123,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -156,7 +160,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#assembled-test-setup" id="toc-assembled-test-setup" class="nav-link active" data-scroll-target="#assembled-test-setup">Assembled test setup</a></li>
   <li><a href="#components-in-the-current-work" id="toc-components-in-the-current-work" class="nav-link" data-scroll-target="#components-in-the-current-work">Components in the current work</a></li>
-  <li><a href="#current-schematic" id="toc-current-schematic" class="nav-link" data-scroll-target="#current-schematic">Current schematic</a></li>
+  <li><a href="#wiring-revisions" id="toc-wiring-revisions" class="nav-link" data-scroll-target="#wiring-revisions">Wiring revisions</a></li>
   <li><a href="#characterization-still-required" id="toc-characterization-still-required" class="nav-link" data-scroll-target="#characterization-still-required">Characterization still required</a></li>
   </ul>
 </nav>
@@ -173,7 +177,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Printed test setup, received components, Hall wiring, and tested electromagnet drive.
+    Printed levitation setup, Hall/ADC wiring, coil revisions, MOSFET discussion, and current FPGA pads.
   </div>
 </div>
 
@@ -212,14 +216,14 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>MCU readout</td>
+<td>MCU monitoring</td>
 <td>STM32L432KC</td>
-<td>Fixed-byte reception reported; 16-bit live readout in progress</td>
+<td>SPI RX/TX DMA and USART TX DMA for duty telemetry</td>
 </tr>
 <tr class="even">
-<td>ADC interface and PWM</td>
+<td>Acquisition and feedback</td>
 <td>UPduino v3.1</td>
-<td>Connected to ADC and MOSFET test circuit</td>
+<td>ADC, pipelined position conversion, PID, and PWM; stable levitation reported</td>
 </tr>
 <tr class="odd">
 <td>Hall sensing</td>
@@ -232,19 +236,29 @@ ul.task-list li input[type="checkbox"] {
 <td>Hall outputs connected to CH0/CH1; read by FPGA</td>
 </tr>
 <tr class="odd">
-<td>Electromagnet</td>
+<td>Earlier electromagnet</td>
 <td>Heyiarbeit JF-XP2520-12V, nominal 25 mm × 20 mm</td>
-<td>Received and tested with MOSFET/PWM; force and thermal characterization pending</td>
+<td>Received and used in the midpoint PWM tests</td>
 </tr>
 <tr class="even">
-<td>Low-side switch</td>
-<td>2N7000 used in the small-electromagnet test</td>
-<td>AO3400A selected for a larger coil; identify the installed device for each run</td>
+<td>Later wound coil</td>
+<td>Approximately 350 turns, 28-AWG wire, reported resistance 7.3 ohm</td>
+<td>Discussed during oscillation/levitation tests; record geometry and temperature</td>
 </tr>
 <tr class="odd">
+<td>Low-side switch</td>
+<td>2N7000 in the small-electromagnet test; AO3400A discussed for larger coil</td>
+<td>Later IRLZ44N replacement discussed; latest installed device still needs recording</td>
+</tr>
+<tr class="even">
 <td>Gate network and flyback</td>
-<td>Latest drawing: 1 kΩ series, 47 kΩ gate-to-source, diode across coil</td>
-<td>Circuit tested; final diode part number and switching measurements to be recorded</td>
+<td>Midpoint drawing: 1 kΩ series, 47 kΩ gate-to-source, diode across coil</td>
+<td>Confirm installed network, diode part, and switching behaviour for the later coil</td>
+</tr>
+<tr class="odd">
+<td>Web interface</td>
+<td>ESP8266</td>
+<td>Duty dashboard implemented; physical UART/ESP validation pending</td>
 </tr>
 <tr class="even">
 <td>Structure</td>
@@ -255,15 +269,17 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>The DRV5056 identification and FPGA-owned ADC connection supersede the DRV5055/MCU-ADC descriptions on earlier pages. The latest schematic does not establish an installed INA240 current sensor, shunt, separate gate driver, or overcurrent comparator. Those proposal components should not be assumed present.</p>
 </section>
-<section id="current-schematic" class="level2">
-<h2 class="anchored" data-anchor-id="current-schematic">Current schematic</h2>
+<section id="wiring-revisions" class="level2">
+<h2 class="anchored" data-anchor-id="wiring-revisions">Wiring revisions</h2>
+<p>The current <a href="fpga/pwm_sweeper/pins.pcf">constraints</a> put <strong>PWM on pad 48</strong>, active-low reset on pad 43 with a pull-up, ADC SCK/CS/MOSI/MISO on 44/13/18/9, and MCU SCK/CS/MISO on 21/20/12. The diagram below is the <strong>November 15 power-stage drawing</strong>, whose PWM pad 10 is historical. Earlier pad-36 tests are another revision. Match the physical wiring to the programmed bitstream.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/progress-report/maglev_schematic_2_power.svg" class="img-fluid figure-img" alt="Low-side MOSFET electromagnet switching circuit driven by FPGA pad 10 with a flyback diode."></p>
-<figcaption>Current low-side electromagnet switching schematic.</figcaption>
+<p><img src="assets/progress-report/maglev_schematic_2_power.svg" class="img-fluid figure-img" alt="Historical low-side MOSFET power stage with a flyback diode; current FPGA PWM pad is 48."></p>
+<figcaption>Midpoint low-side switching schematic. Its pad-10 label predates the current pad-48 constraints.</figcaption>
 </figure>
 </div>
-<p>The coil uses a 12 V supply; FPGA logic and supply share ground. The flyback diode cathode is on +12 V and its anode is at the MOSFET drain. The gate is driven from FPGA pad 10 through the series resistor. Earlier pad-36 experiments used a different test build.</p>
+<p>The midpoint circuit uses a 12 V coil rail and common logic/power ground. The flyback diode cathode connects to the positive coil rail and its anode to the MOSFET drain; the gate is driven through the series resistor. The November 20–21 tuning discussion instead reported a 3.5 V supply setting for an initially damped but ultimately oscillating run. Those observations describe different test conditions, not a validated single operating point.</p>
+<p>The <a href="./web.html#connections">web-monitor wiring table</a> adds USART1 PA9/PA10 and the ESP’s regulated 3.3 V supply. Changing a MOSFET package requires checking its own lead assignments and gate-drive suitability; the replacement discussion is not evidence of an updated as-built schematic.</p>
 <p>See the <a href="./progress.html#two-spi-interfaces">sensing sheet and ADC pin map</a>, download the <a href="assets/progress-report/maglev_schematic.docx">editable schematic document</a>, or open the <a href="assets/progress-report/maglev_diagrams.zip">diagram bundle</a>.</p>
 </section>
 <section id="characterization-still-required" class="level2">

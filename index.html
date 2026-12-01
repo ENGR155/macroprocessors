@@ -100,8 +100,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./progress.html"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="./updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -123,6 +123,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -182,21 +186,23 @@ ul.task-list li input[type="checkbox"] {
 <p>We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses an STM32L432KC MCU and UPduino FPGA to control a suspended magnet and payload.</p>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Our target is a <strong>10 g total suspended mass</strong>, including magnet, carrier, and object, moving between <strong>10 and 20 mm surface gaps</strong> below a 12 V electromagnet. We have built a printed test setup, connected two Hall sensors to an ADC read by the FPGA, and tested the electromagnet with a MOSFET and sweeping PWM. The MCU receives data over a separate SPI link; reliable acquisition and feedback integration are in progress.</p>
-<p>The hardware webpage will graph requested and estimated gap in real time, display current and faults, accept PI gain changes, and provide Stop. This report website describes that interface; the hardware control page is served separately.</p>
+<p>Our target is a <strong>10 g total suspended mass</strong>, including magnet, carrier, and object, moving between <strong>10 and 20 mm surface gaps</strong> below an electromagnet. The printed setup now supports Hall sensing, FPGA acquisition and position conversion, and FPGA PID control. The team reports stable levitation with the latest pipelined controller. The target mass, physical gap range, and full motion demonstration still need measured acceptance evidence.</p>
+<p>The separate <a href="./web.html">ESP8266 web monitor</a> displays PWM duty through STM32 SPI/UART DMA. The proposal’s live gap graph, remote target and gain changes, coil current, and controller fault display require additional interfaces.</p>
 </section>
-<section id="project-status---november-15-2026" class="level2">
-<h2 class="anchored" data-anchor-id="project-status---november-15-2026">Project Status - November 15, 2026</h2>
-<p>Since the proposal, we have drafted and iterated CAD, printed and assembled the structure, received parts, tested Hall-sensor responses through the ADC, and exercised the MOSFET power stage with a PWM sweep. MCU and FPGA bring-up code, a basic design-review presentation, block diagrams, and an updated two-sheet schematic are also prepared.</p>
-<p><strong><a href="./progress.html">Read the new progress report</a></strong> for the build, tests, CAD iterations, schematics, source files, and next steps. The current wiring places ADC acquisition in the FPGA. Live 16-bit SPI readout is being debugged; calibrated position sensing and closed-loop levitation remain to be demonstrated.</p>
+<section id="project-status---november-30-2026" class="level2">
+<h2 class="anchored" data-anchor-id="project-status---november-30-2026">Project Status - November 30, 2026</h2>
+<p>Since the midpoint, increased ADC sampling time improved position-readout stability, and the new pipelined conversion/PID batch achieved stable levitation according to the latest project tests. The current FPGA sweeps an internal position setpoint from 260 to 312 counts and exports its 8-bit PID duty over a 16-bit SPI link. PWM now uses FPGA pad 48.</p>
+<p><strong><a href="./updates.html">Read the latest project update</a></strong> for the controller, coil experiments, DMA monitor, and remaining work. The <a href="./progress.html">November 15 midpoint report</a> preserves the earlier CAD, schematic, and subsystem tests. Stable suspension is reported separately from independent gap accuracy, long-duration operation, and completion of the proposal’s web-controlled demonstration.</p>
 </section>
 <section id="documentation" class="level2">
 <h2 class="anchored" data-anchor-id="documentation">Documentation</h2>
 <ul>
-<li><a href="./progress.html">Progress Report</a>: work completed since the proposal, with current diagrams and schematics.</li>
-<li><a href="./design.html">System Design</a>: current signal paths and planned feedback integration.</li>
-<li><a href="./mcu.html">MCU Design</a>: 16-bit SPI reception and planned hardware webpage.</li>
-<li><a href="./fpga.html">FPGA Design</a>: ADC interface, two-channel readout, SPI sender, and PWM.</li>
+<li><a href="./updates.html">Latest Updates</a>: stable levitation, pipelined control, DMA, and monitoring.</li>
+<li><a href="./progress.html">Midpoint Report</a>: dated CAD, wiring, and subsystem development record.</li>
+<li><a href="./design.html">System Design</a>: FPGA feedback loop and separate telemetry path.</li>
+<li><a href="./mcu.html">MCU Design</a>: 16-bit SPI DMA and UART telemetry.</li>
+<li><a href="./fpga.html">FPGA Design</a>: ADC timing, position conversion, PID, and current pins.</li>
+<li><a href="./web.html">Web Monitor</a>: ESP8266 setup, PWM dashboard, and interface limits.</li>
 <li><a href="./hardware.html">Hardware</a>: assembled parts, printed structure, and remaining characterization.</li>
 <li><a href="./docs/proposal.html">Proposal and Specifications</a>: commitments and proposal downloads.</li>
 <li><a href="./documentation.html">Documentation</a>: current sources and earlier engineering guides.</li>

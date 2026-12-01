@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Current assembly and bench progress, SPI development, historical checks, and remaining measurements.">
+<meta name="description" content="Stable-levitation report, sensing improvements, DMA/web software evidence, and remaining acceptance measurements.">
 
 <title>Results – E155 Magnetic Levitation</title>
 <style>
@@ -100,8 +100,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./progress.html"> 
-<span class="menu-text">Progress Report</span></a>
+    <a class="nav-link" href="./updates.html"> 
+<span class="menu-text">Updates</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -123,6 +123,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./hardware.html">
  <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./web.html">
+ <span class="dropdown-text">Web Monitor</span></a>
   </li>  
     </ul>
   </li>
@@ -154,7 +158,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#status---november-15-2026" id="toc-status---november-15-2026" class="nav-link active" data-scroll-target="#status---november-15-2026">Status - November 15, 2026</a></li>
+  <li><a href="#status---november-30-2026" id="toc-status---november-30-2026" class="nav-link active" data-scroll-target="#status---november-30-2026">Status - November 30, 2026</a></li>
+  <li><a href="#midpoint-and-tuning-history" id="toc-midpoint-and-tuning-history" class="nav-link" data-scroll-target="#midpoint-and-tuning-history">Midpoint and tuning history</a></li>
   <li><a href="#spi-bring-up-november-7" id="toc-spi-bring-up-november-7" class="nav-link" data-scroll-target="#spi-bring-up-november-7">SPI Bring-up — November 7</a></li>
   <li><a href="#earlier-application-verification-october-26" id="toc-earlier-application-verification-october-26" class="nav-link" data-scroll-target="#earlier-application-verification-october-26">Earlier Application Verification — October 26</a></li>
   <li><a href="#calculations-and-measurements" id="toc-calculations-and-measurements" class="nav-link" data-scroll-target="#calculations-and-measurements">Calculations and Measurements</a></li>
@@ -173,7 +178,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Current assembly and bench progress, SPI development, historical checks, and remaining measurements.
+    Stable-levitation report, sensing improvements, DMA/web software evidence, and remaining acceptance measurements.
   </div>
 </div>
 
@@ -190,9 +195,9 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="status---november-15-2026" class="level2">
-<h2 class="anchored" data-anchor-id="status---november-15-2026">Status - November 15, 2026</h2>
-<p>The printed setup is assembled, components have been received, Hall sensors are wired to the ADC and tested, and the electromagnet has been exercised with MOSFET-driven sweeping PWM. The current wiring puts ADC acquisition in the FPGA, with a separate MCU–FPGA SPI readout. The <a href="./progress.html">progress report</a> includes the CAD iterations, code links, diagrams, and updated schematic.</p>
+<section id="status---november-30-2026" class="level2">
+<h2 class="anchored" data-anchor-id="status---november-30-2026">Status - November 30, 2026</h2>
+<p>The team reports <strong>proper PID operation and stable levitation</strong> using the current pipelined FPGA conversion/controller batch. Longer ADC sampling had previously improved position-readout stability. A STM32 DMA application and ESP8266 PWM dashboard are now implemented. See the <a href="./updates.html">latest update</a>, <a href="./fpga.html">FPGA implementation</a>, and <a href="./web.html">web monitor</a>.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -201,40 +206,45 @@ ul.task-list li input[type="checkbox"] {
 </colgroup>
 <thead>
 <tr class="header">
-<th>Work</th>
+<th>Evidence</th>
 <th>Reported result</th>
 <th>Scope</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>CAD and fabrication</td>
-<td>Structure and mounts drafted, revised, printed, and assembled</td>
-<td>Physical test setup; CAD views included in the report</td>
+<td>November 17 sensing update</td>
+<td>Increasing sample time stabilized position readout; design-review graphs added</td>
+<td>Readout improvement, not yet the later stable-levitation result</td>
 </tr>
 <tr class="even">
-<td>Hall sensors and ADC</td>
-<td>Sensor responses read at different magnet positions and data widths</td>
-<td>Raw magnetic-field-dependent readings; calibrated field/distance not established</td>
+<td>November 20–21 coil experiment</td>
+<td>Approximately 350 turns, 28 AWG, 7.3 ohm; initial damping at a reported 3.5 V setting followed by growing oscillations</td>
+<td>Earlier transient suspension; sustained stability not established by that run</td>
 </tr>
 <tr class="odd">
-<td>Two-channel readout</td>
-<td>FPGA ADC/subtraction and MCU 16-bit reception code written</td>
-<td>End-to-end repeatability and representation still being debugged</td>
+<td>November 30 controller update</td>
+<td>Team identifies pipelined conversion/PID batch as working, with stable levitation</td>
+<td>User-reported hardware result; duration, mass, physical gap, and disturbance data not supplied</td>
 </tr>
 <tr class="even">
-<td>MOSFET/PWM</td>
-<td>Electromagnet exercised with an up/down duty sweep, diode, and gate components</td>
-<td>Approximate supply-current maximum around 28 mA and power around 0.34 W reported during the sweep</td>
+<td>DMA monitor update</td>
+<td>STM32 Debug/Release builds, simulator DMA checks, and dashboard tests reported passing</td>
+<td>Recorded software checks; not rerun for this documentation edit</td>
 </tr>
 <tr class="odd">
-<td>Design review</td>
-<td>Basic presentation and revised block diagrams/schematic prepared</td>
-<td>Documents the current setup and intended integration</td>
+<td>Web interface source</td>
+<td>Duty graph, CSV export, sample age, source PID defaults, communication error counters</td>
+<td>ESP target build and physical STM32–ESP link still need confirmation</td>
 </tr>
 </tbody>
 </table>
-<p>The supply observations are approximate bench reports, not rated coil measurements. Recent no-magnet ADC output varied substantially, so stable readout, framing, and noise remain active work. Stable levitation, measured position accuracy, continuous thermal performance, and shutdown latency have not yet been demonstrated.</p>
+<p>Stable levitation is progress beyond the midpoint. It does not establish calibrated position accuracy, the proposal’s full motion range, continuous thermal operation, or independent shutdown latency. The current FPGA exports duty rather than position. A smooth duty plot cannot substitute for an independent gap measurement.</p>
+</section>
+<section id="midpoint-and-tuning-history" class="level2">
+<h2 class="anchored" data-anchor-id="midpoint-and-tuning-history">Midpoint and tuning history</h2>
+<p>The <a href="./progress.html">November 15 report</a> records CAD iterations, the assembled printed setup, Hall/ADC wiring, design-review preparation, and the earlier open-loop MOSFET/PWM experiment. Approximate current peaks around 28 mA and power around 0.34 W belong to that small-electromagnet sweep. They are not measurements of the later 350-turn coil’s operating current or power.</p>
+<p>The later tuning discussion proposed zero-integral/static-bias testing, a different setpoint region, and bang-bang control. No result in the reviewed chats establishes those proposals as the selected implementation. The latest working version is the pipelined PID batch with source coefficients 1200/30/11042.</p>
 </section>
 <section id="spi-bring-up-november-7" class="level2">
 <h2 class="anchored" data-anchor-id="spi-bring-up-november-7">SPI Bring-up — November 7</h2>
@@ -309,11 +319,11 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td>Requested/estimated gap graph, current, and faults</td>
-<td>Hardware webpage demonstration and display latency</td>
+<td>Additional FPGA/sensor telemetry, hardware webpage demonstration, and measured latency; current dashboard shows duty only</td>
 </tr>
 <tr class="even">
-<td>PI constants changed from webpage</td>
-<td>Accepted gains, application boundary, and resulting response</td>
+<td>Controller constants changed from webpage</td>
+<td>FPGA command path, accepted coefficients, update boundary, and resulting response; current gain writes are disabled</td>
 </tr>
 <tr class="odd">
 <td>Position resolution</td>
@@ -329,7 +339,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>CAD illustrations and current wiring drawings are now included in the <a href="./progress.html">progress report</a>. A levitation demonstration video, calibrated traces, and a populated <a href="data/results/measurements.csv">measurement log</a> remain to be added. See the <a href="./docs/checkoff.html">checkoff record</a>.</p>
+<p>The <a href="./progress.html">midpoint drawings</a> remain a dated wiring record; PWM has since moved to pad 48. Archive the working bitstream and source revision, add timed levitation video and calibrated traces, confirm the physical monitor link, and populate the <a href="data/results/measurements.csv">measurement log</a>. See the <a href="./docs/checkoff.html">checkoff record</a>.</p>
 
 
 </section>

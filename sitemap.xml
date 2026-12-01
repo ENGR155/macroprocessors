@@ -2,31 +2,35 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/verification.html</loc>
-    <lastmod>2026-11-16T01:44:45.141Z</lastmod>
+    <lastmod>2026-11-30T15:58:55.212Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/protocol.html</loc>
-    <lastmod>2026-11-16T01:44:45.137Z</lastmod>
+    <lastmod>2026-11-30T15:58:54.539Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/midpoint.html</loc>
-    <lastmod>2026-11-16T01:44:45.135Z</lastmod>
+    <lastmod>2026-11-30T15:59:33.823Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/design.html</loc>
-    <lastmod>2026-11-16T01:44:45.133Z</lastmod>
+    <lastmod>2026-11-30T15:58:50.844Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/course.html</loc>
-    <lastmod>2026-11-16T01:44:45.131Z</lastmod>
+    <lastmod>2026-11-30T15:58:56.800Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/calibration.html</loc>
-    <lastmod>2026-11-16T01:44:45.129Z</lastmod>
+    <lastmod>2026-11-30T15:58:52.234Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/bringup.html</loc>
-    <lastmod>2026-11-16T01:44:45.127Z</lastmod>
+    <lastmod>2026-11-30T15:58:53.060Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ENGR155.github.io/macroprocessors/updates.html</loc>
+    <lastmod>2026-11-30T15:55:19.224Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/references.html</loc>
@@ -34,19 +38,19 @@
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/mcu.html</loc>
-    <lastmod>2026-11-16T01:44:45.162Z</lastmod>
+    <lastmod>2026-11-30T15:57:05.308Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/hardware.html</loc>
-    <lastmod>2026-11-16T01:44:45.161Z</lastmod>
+    <lastmod>2026-11-30T15:58:29.052Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/documentation.html</loc>
-    <lastmod>2026-11-16T01:44:45.141Z</lastmod>
+    <lastmod>2026-11-30T16:00:54.129Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/ai.html</loc>
-    <lastmod>2026-11-16T01:44:44.400Z</lastmod>
+    <lastmod>2026-11-30T15:59:35.714Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/about.html</loc>
@@ -54,27 +58,31 @@
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/design.html</loc>
-    <lastmod>2026-11-16T01:44:45.126Z</lastmod>
+    <lastmod>2026-11-30T15:57:03.697Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/fpga.html</loc>
-    <lastmod>2026-11-16T01:44:45.149Z</lastmod>
+    <lastmod>2026-11-30T15:57:04.501Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/index.html</loc>
-    <lastmod>2026-11-16T01:44:45.161Z</lastmod>
+    <lastmod>2026-11-30T15:55:20.961Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/progress.html</loc>
-    <lastmod>2026-11-16T01:44:45.227Z</lastmod>
+    <lastmod>2026-11-30T15:59:33.187Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/results.html</loc>
-    <lastmod>2026-11-16T01:44:45.228Z</lastmod>
+    <lastmod>2026-11-30T15:58:29.693Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ENGR155.github.io/macroprocessors/web.html</loc>
+    <lastmod>2026-11-30T15:55:20.228Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/build.html</loc>
-    <lastmod>2026-11-16T01:44:45.128Z</lastmod>
+    <lastmod>2026-11-30T15:58:51.450Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/checkoff.html</loc>
@@ -82,15 +90,15 @@
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/design-review.html</loc>
-    <lastmod>2026-11-16T01:44:45.132Z</lastmod>
+    <lastmod>2026-11-30T15:58:56.165Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/hardware.html</loc>
-    <lastmod>2026-11-16T01:44:45.135Z</lastmod>
+    <lastmod>2026-11-30T15:58:53.744Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/proposal.html</loc>
-    <lastmod>2026-11-16T01:44:45.136Z</lastmod>
+    <lastmod>2026-11-30T15:59:34.442Z</lastmod>
   </url>
   <url>
     <loc>https://ENGR155.github.io/macroprocessors/docs/references.html</loc>
