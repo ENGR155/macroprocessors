@@ -1,7 +1,7 @@
 module pipelined_pid_controller #(
-    parameter logic signed [15:0] KP = 1200, //1200
-    parameter logic signed [15:0] KI = 50, //30
-    parameter logic signed [15:0] KD = 11042 //10000
+    parameter logic signed [15:0] KP = 2000, //1200
+    parameter logic signed [15:0] KI = 100, //30
+    parameter logic signed [15:0] KD = 14000 //10000
     ) (
     input  logic        clk,
     input  logic        n_reset,
@@ -49,6 +49,10 @@ module pipelined_pid_controller #(
         last_state1<=error;
         last_state2<=error;
         last_state3<=error;
+        // last_state0<=current_state;
+        // last_state1<=current_state;
+        // last_state2<=current_state;
+        // last_state3<=current_state;
         counter<='0;
     
     end

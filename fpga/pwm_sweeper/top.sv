@@ -39,6 +39,6 @@ pipelined_conversion conversion (
 	adc_spi adc(int_osc, 1'b1, adc_miso, adc_mosi, adc_cs, adc_clk, v_diff, n_readings_updated);
 	// pipelined_conversion conversion(int_osc, n_readings_updated, v_diff, conversion_stable,pos );
 	pipelined_pid_controller pid(int_osc, n_reset, conversion_stable,setpoint, pos, debug_data, duty);
-	spi_word_tx send_word(mcu_clk, mcu_cs,duty,1'b1, mcu_miso);
+	spi_word_tx send_word(mcu_clk, mcu_cs,pos,conversion_stable, mcu_miso);
 
 endmodule
