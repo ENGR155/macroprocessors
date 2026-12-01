@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroPEs | Final Test 1</title>
+<style>
+:root { font: 16px system-ui, sans-serif; color: #142f3e; background: #edf2f4; }
+* { box-sizing: border-box; }
+body { max-width: 1040px; margin: auto; padding: 28px 20px; }
+header, .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 1.65rem; margin: 0 0 8px; }
+h2 { margin: 0; font-size: 1rem; }
+p, small, label, footer { color: #506777; }
+p { margin: 8px 0 0; }
+.badge { border-radius: 24px; padding: 7px 12px; background: #fff0cc; font-size: .85rem; }
+.live { background: #d4f1df; color: #145b35; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.card, .panel { background: white; border: 1px solid #d6e0e6; border-radius: 12px; padding: 16px; }
+.panel { margin-top: 14px; }
+.value { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin: 6px 0; }
+canvas { display: block; width: 100%; height: 300px; margin-top: 12px; }
+button, input { font: inherit; padding: 7px 10px; color: #173d53; background: white; border: 1px solid #b3c5d0; border-radius: 6px; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+footer { font-size: .8rem; margin-top: 16px; }
+@media (max-width: 600px) { body { padding: 18px 12px; } .card, .panel { padding: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>MicroPEs</h1><p>Final Test 1 · Position control</p></div>
+  <span id="connection" class="badge" role="status">Connecting</span>
+</header>
+<div class="cards">
+  <section class="card"><small>Estimated position</small><div class="value" id="position">--</div></section>
+  <section class="card"><small>Active target</small><div class="value" id="active-target">--</div></section>
+  <section class="card"><small>PWM duty</small><div class="value" id="duty">--</div></section>
+</div>
+<section class="panel">
+  <div class="toolbar">
+    <h2>Position target</h2>
+    <span id="mode" class="badge">Waiting for FPGA</span>
+  </div>
+  <form id="target-form">
+    <p><label for="target">Target in FPGA counts</label></p>
+    <input id="target" name="target" type="number" min="240" max="325" step="1" value="286" required>
+    <button id="apply" type="submit" disabled>Set and hold</button>
+  </form>
+  <p id="goal"></p>
+  <p id="command-message" role="status"></p>
+</section>
+<section class="panel">
+  <div class="toolbar">
+    <h2>Estimated position and active target</h2>
+    <button id="export" disabled>Export CSV</button>
+  </div>
+  <p><span style="color:#087d92">● Estimated position</span> · <span style="color:#aa542f">● Active target</span> · FPGA counts over the last 60 s</p>
+  <canvas id="position-plot" aria-label="Estimated position and target in FPGA counts"></canvas>
+  <p id="link-message" role="status"></p>
+</section>
+<section class="panel">
+  <h2>PWM duty over time</h2>
+  <canvas id="plot" aria-label="PWM duty plot for the last 60 seconds"></canvas>
+</section>
+<section class="panel">
+  <h2>FPGA PID source defaults</h2>
+  <div class="cards">
+    <div><small>Kp</small><div id="livekp" class="value">--</div></div>
+    <div><small>Ki</small><div id="liveki" class="value">--</div></div>
+    <div><small>Kd</small><div id="livekd" class="value">--</div></div>
+  </div>
+  <p>The position estimate uses FPGA counts. Measure the physical gap to calibrate millimetres.</p>
+</section>
+<footer id="diagnostics"></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const targetInput = el('target');
+const targetMin = Number(targetInput.min), targetMax = Number(targetInput.max);
+const targetRange = targetMin + '–' + targetMax + ' counts';
+const targetError = 'Enter a whole number from ' + targetMin + ' to ' + targetMax + '.';
+el('goal').textContent = 'Accepted range: ' + targetRange + '.';
+const historyMs = 60000, pollMs = 100, staleMs = 1500;
+const demo = new URLSearchParams(location.search).get('demo') === '1';
+const demoStart = Date.now();
+let history = [], previousStatus = null, lastContact = 0;
+let deviceReady = false, queuedTarget = null, settingTarget = false;
+
+function dutyPercent(sample) {
+  return 100 * sample.duty_count / sample.period_counts;
+}
+
+function drawPlot(canvas, series, min, max, unit) {
+  const ctx = canvas.getContext('2d');
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.scale(ratio, ratio);
+  const left = 46, right = width - 18, top = 20, bottom = height - 34;
+  ctx.font = '12px system-ui';
+  ctx.fillStyle = '#506777';
+  ctx.strokeStyle = '#e4ebef';
+  for (let i = 0; i <= 4; i++) {
+    const y = top + (bottom - top) * i / 4;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    ctx.fillText(String(Math.round(max - (max - min) * i / 4)), 4, y + 4);
+  }
+  ctx.fillText(unit, 4, 12);
+  for (const seconds of [-60, -40, -20, 0]) {
+    ctx.fillText(seconds + 's', left + (seconds + 60) / 60 * (right - left) - 10, height - 10);
+  }
+  if (!history.length) {
+    ctx.fillText('Waiting for live samples', left + 12, top + 26);
+    return;
+  }
+  const latest = history.at(-1).sample_ms;
+  for (const {color, value} of series) {
+    let previous = null, lastX, lastY;
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    for (const sample of history) {
+      const reading = value(sample);
+      if (reading === null) { previous = null; continue; }
+      const delta = (latest - sample.sample_ms) >>> 0;
+      lastX = right - delta / historyMs * (right - left);
+      lastY = bottom - (reading - min) / (max - min) * (bottom - top);
+      if (!previous || ((sample.sample_ms - previous.sample_ms) >>> 0) > 500) ctx.moveTo(lastX, lastY);
+      else ctx.lineTo(lastX, lastY);
+      previous = sample;
+    }
+    ctx.stroke();
+    if (previous) {
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 3, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+  }
+}
+
+function draw() {
+  const values = [targetMin, targetMax];
+  for (const sample of history) {
+    values.push(sample.active_target);
+    if (sample.position_valid) values.push(sample.position_count);
+  }
+  const min = Math.floor(Math.min(...values) / 10) * 10;
+  const max = Math.ceil(Math.max(...values) / 10) * 10;
+  drawPlot(el('position-plot'), [
+    {color: '#087d92', value: p => p.position_valid ? p.position_count : null},
+    {color: '#aa542f', value: p => p.active_target},
+  ], min, max, 'counts');
+  drawPlot(el('plot'), [{color: '#087d92', value: dutyPercent}], 0, 100, '%');
+}
+
+function updateControls() {
+  el('apply').disabled = demo || !deviceReady || settingTarget;
+}
+
+function setLink(label, live) {
+  el('connection').textContent = label;
+  el('connection').className = live ? 'badge live' : 'badge';
+}
+
+function render(data) {
+  if (previousStatus && data.ms < previousStatus.ms && data.seq < previousStatus.seq) {
+    history = [];
+    draw();
+  }
+  previousStatus = data;
+  lastContact = Date.now();
+  const fresh = data.valid && data.age_ms <= staleMs;
+  deviceReady = fresh && data.position_valid;
+  updateControls();
+  setLink(demo ? 'Demo / simulated' : fresh ? 'Live' : 'Waiting for FPGA data', fresh && !demo);
+  el('duty').textContent = fresh ? dutyPercent(data).toFixed(1) + '%' : '--';
+  el('position').textContent = deviceReady ? data.position_count + ' counts' : '--';
+  el('active-target').textContent = fresh ? data.active_target + ' counts' : '--';
+  el('mode').textContent = !fresh ? 'Waiting for FPGA' :
+    !data.manual ? 'Automatic sweep' : data.active_target === data.target_goal ? 'Holding target' : 'Ramping';
+  el('goal').textContent = fresh && data.manual ? 'Requested goal: ' + data.target_goal + ' counts.' :
+    'Accepted range: ' + targetRange + '.';
+  el('link-message').textContent = fresh ? '' : 'Check FPGA power and SPI if readings do not resume.';
+  for (const gain of ['kp', 'ki', 'kd']) {
+    el('live' + gain).textContent = data.pid_defaults ? String(data.pid_defaults[gain]) : '--';
+  }
+  el('diagnostics').textContent = 'SPI failures: ' + data.spi_failures +
+    ' | Invalid SPI words: ' + data.invalid_words + ' | UART errors: ' + data.uart_errors;
+  if (fresh && history.at(-1)?.seq !== data.seq) {
+    history.push(data);
+    history = history.filter(sample => ((data.sample_ms - sample.sample_ms) >>> 0) <= historyMs).slice(-600);
+    draw();
+  }
+  el('export').disabled = !history.length;
+}
+
+function showDisconnected(message) {
+  setLink('Disconnected', false);
+  for (const id of ['duty', 'position', 'active-target']) el(id).textContent = '--';
+  el('mode').textContent = 'Disconnected';
+  deviceReady = false;
+  updateControls();
+  el('link-message').textContent = message;
+}
+
+function sampleDemo() {
+  const ms = Date.now() - demoStart;
+  return {ms, sample_ms: ms, seq: Math.floor(ms / pollMs) + 1, valid: true, age_ms: 0,
+    duty_count: Math.round(80 + 15 * Math.sin(ms / 1300)), period_counts: 256,
+    position_valid: true, position_count: Math.round(286 + 24 * Math.sin((ms - 150) / 1000)),
+    active_target: Math.round(286 + 25 * Math.sin(ms / 1000)), target_goal: 286, manual: false,
+    spi_failures: 0, invalid_words: 0, uart_errors: 0};
+}
+
+async function poll() {
+  const target = queuedTarget;
+  queuedTarget = null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  try {
+    if (demo) {
+      render(sampleDemo());
+    } else {
+      const options = {cache: 'no-store', signal: controller.signal};
+      if (target !== null) {
+        options.method = 'POST';
+        options.headers = {'X-Maglev-Command': '1'};
+        options.body = new URLSearchParams({target: String(target)});
+      }
+      const response = await fetch(target === null ? '/api/status' : '/api/target', options);
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || 'HTTP ' + response.status);
+      if (data.schema !== 'maglev-gap-v1') throw Error('Flash the matching Final Test 1 STM32 firmware.');
+      if (data.period_counts !== 256 ||
+          !Number.isInteger(data.duty_count) || data.duty_count < 0 || data.duty_count >= data.period_counts ||
+          !Number.isInteger(data.seq) || !Number.isInteger(data.sample_ms) || !Number.isInteger(data.ms) ||
+          !Number.isInteger(data.position_count) || !Number.isInteger(data.active_target) ||
+          !Number.isInteger(data.target_goal) || typeof data.position_valid !== 'boolean' ||
+          !Number.isInteger(data.age_ms) || typeof data.valid !== 'boolean') throw Error('Invalid telemetry.');
+      render(data);
+      if (target !== null) {
+        const messages = {
+          accepted: 'FPGA accepted ' + target + ' counts.',
+          no_fpga: 'Wait for a valid FPGA position sample.',
+          bad_target: targetError,
+          unconfirmed: 'No FPGA acknowledgment. Check the reported goal before trying again.'
+        };
+        el('command-message').textContent = messages[data.result] ?? 'Target request failed.';
+      }
+    }
+  } catch (error) {
+    showDisconnected(error.message);
+    if (target !== null) el('command-message').textContent = 'Target not confirmed. Check the reported goal.';
+  } finally {
+    clearTimeout(timeout);
+    if (target !== null) {
+      settingTarget = false;
+      updateControls();
+    }
+    setTimeout(poll, pollMs);
+  }
+}
+
+el('target-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!deviceReady || settingTarget || demo) return;
+  const input = targetInput.value.trim();
+  const target = Number(input);
+  if (!/^\d{3}$/.test(input) || target < targetMin || target > targetMax) {
+    el('command-message').textContent = targetError;
+    return;
+  }
+  queuedTarget = target;
+  settingTarget = true;
+  updateControls();
+  el('command-message').textContent = 'Waiting for FPGA acknowledgment…';
+});
+window.addEventListener('resize', draw);
+el('export').addEventListener('click', () => {
+  if (!history.length) return;
+  const rows = history.map(sample => [
+    sample.sample_ms, sample.seq, sample.position_valid ? sample.position_count : '',
+    sample.active_target, sample.target_goal, sample.duty_count, dutyPercent(sample).toFixed(4)
+  ].join(','));
+  const csv = ['sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent', ...rows].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'maglev-final-test1.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+setInterval(() => {
+  if (lastContact && Date.now() - lastContact > 2000) {
+    showDisconnected('Waiting for a reply from the STM32.');
+    lastContact = 0;
+  }
+}, 500);
+draw();
+poll();
+</script>
+</body>
+</html>
