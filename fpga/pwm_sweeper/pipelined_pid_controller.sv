@@ -1,7 +1,7 @@
 module pipelined_pid_controller #(
-    parameter logic signed [15:0] KP = 2000, //1200
+    parameter logic signed [15:0] KP = 2200, //1200
     parameter logic signed [15:0] KI = 100, //30
-    parameter logic signed [15:0] KD = 14000 //10000
+    parameter logic signed [15:0] KD = 12000 //10000
     ) (
     input  logic        clk,
     input  logic        n_reset,

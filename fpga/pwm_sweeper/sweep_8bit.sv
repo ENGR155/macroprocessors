@@ -1,4 +1,4 @@
-module sweep_8bit #(parameter MAX_COUNT = 85)(
+module sweep_8bit #(parameter MAX_COUNT = 104)(
   input  logic clk,
   input  logic n_reset,
   output logic [7:0] out 
