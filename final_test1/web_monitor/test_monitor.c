@@ -165,7 +165,7 @@ int main(void) {
     record_fpga_reading(&m, frame, 975);
     CHECK(strstr(request("@M1 42 GET\n"), "\"age_ms\":25"));
     CHECK(strstr(output, "\"duty_count\":128,\"period_counts\":256"));
-    CHECK(strstr(output, "\"pid_defaults\":{\"kp\":2000,\"ki\":100,\"kd\":14000}"));
+    CHECK(!strstr(output, "\"pid_defaults\""));
     CHECK(strstr(output, "\"min_target\":240,\"max_target\":325"));
     CHECK(strstr(output, "\"position_valid\":true,\"position_count\":282"));
     CHECK(fpga_word == 128 && fpga_average == 128 && read_count == 1);

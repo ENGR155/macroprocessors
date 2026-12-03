@@ -1,5 +1,9 @@
 // Compile-time regression checks for the actual ESP reply validator (C++14+).
+#if defined(MAGLEV_TEST_ESP32)
+#include "esp32/MaglevWebESP32/json_reply.h"
+#else
 #include "esp8266/MaglevWeb/json_reply.h"
+#endif
 
 template <size_t N> constexpr bool valid(const char (&text)[N]) {
     return maglev::JsonReply::validObject(text, N - 1);
