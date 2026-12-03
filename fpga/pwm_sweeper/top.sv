@@ -1,5 +1,5 @@
 module top(input logic adc_miso, input logic n_reset,
-	output 	logic pwm, output logic adc_clk, output logic adc_mosi, output logic adc_cs, input logic mcu_clk, input logic mcu_cs, output logic mcu_miso
+	output 	logic pwm, output logic adc_clk, output logic adc_mosi, output logic adc_cs, input logic mcu_clk, input logic mcu_cs, input logic mcu_mosi, output logic mcu_miso
 );
 	logic n_readings_updated;
 	logic int_osc;
@@ -7,8 +7,8 @@ module top(input logic adc_miso, input logic n_reset,
 	logic[11:0] v_diff;
 	logic [15:0] setpoint;// = 16'd320;
 	logic [15:0] debug_data;
-	logic[7:0] setpoint_offset;
-	assign setpoint =setpoint_offset+16'd240;
+	// logic[8:0] setpoint_offset;
+	// assign setpoint =setpoint_offset+16'd170;
 	// logic conversion_stable;
 	// logic[7:0] trunc_v_diff;
 	// assign trunc_v_diff = v_diff[11:4];
@@ -16,7 +16,7 @@ module top(input logic adc_miso, input logic n_reset,
 	// field_to_position f_to_p(v_diff, pos_mm);
 
 	HSOSC hf_osc (.CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(int_osc));
-	sweep_8bit sweep(int_osc,1'b1, setpoint_offset );
+	// sweep_8bit sweep(int_osc,1'b1, setpoint_offset );
   // pwm pwm_gen(int_osc, 1'b1, duty, pwm);
 	pwm pwm_gen(int_osc, 1'b1, duty, pwm);
 	// assign pwm=1;
@@ -39,6 +39,6 @@ pipelined_conversion conversion (
 	adc_spi adc(int_osc, 1'b1, adc_miso, adc_mosi, adc_cs, adc_clk, v_diff, n_readings_updated);
 	// pipelined_conversion conversion(int_osc, n_readings_updated, v_diff, conversion_stable,pos );
 	pipelined_pid_controller pid(int_osc, n_reset, conversion_stable,setpoint, pos, debug_data, duty);
-	spi_word_tx send_word(mcu_clk, mcu_cs,pos,conversion_stable, mcu_miso);
+	mcu_interface mcu(mcu_clk, mcu_cs,pos,duty,mcu_mosi, mcu_miso, setpoint);
 
 endmodule
