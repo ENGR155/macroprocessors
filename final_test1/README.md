@@ -1,12 +1,60 @@
-# Final Test 1 · Web-controlled levitation target
+# Final Test 1 - ESP32 web-controlled levitation target
 
-This folder contains the FPGA, STM32, and ESP8266 sources for a separate build. The FPGA uses the updated ADC sample pulse, position converter, and PID controller. The PID gains are `KP=2000`, `KI=100`, and `KD=14000`, with the derivative computed from position error. The automatic sweep runs from 240 to 325 counts. The first accepted web command switches to a manual target starting at the current setpoint, then moves one count at a time toward the request. The FPGA holds the last requested target when Wi-Fi disconnects. FPGA reset restores the sweep.
+This folder contains the copied FPGA and STM32 runtime plus the ESP32 web monitor. The ESP8266 implementation remains in `web_monitor/esp8266/MaglevWeb/` for reference. All commands below run from **this `final_test1` folder**.
 
-The page plots estimated position and active target together, with a separate PWM graph and 60-second CSV export. The target is a whole number from **240 to 325 in FPGA counts**. Calibrate against the physical gap before using millimetres. **Holding target** means the active controller setpoint has reached the requested count. Check the estimated-position trace to see how closely the magnet follows it.
+The FPGA PID gains remain `KP=2000`, `KI=100`, `KD=14000`, with derivative from position error. Reset starts the automatic 240-325-count sweep. The first accepted web command selects a manual goal; the active target ramps one count at a time toward it. Wi-Fi loss leaves the FPGA holding its last goal. The dashboard plots estimated position, active target, and PWM duty, and exports the last 60 seconds as CSV. Targets are **integer FPGA counts, 240-325**, not calibrated millimetres. **Holding target** describes the controller setpoint; use the position trace to assess the magnet itself.
 
-## Connections
+The dashboard does not display or require PID constants, and STM32 status replies omit `pid_defaults`. After this update, reflash the ESP32 for the revised page and `mcu/finalprojectsp.emProject` for the smaller telemetry replies. The revised page also works with older MCU firmware that still sends the unused PID field. The FPGA gains and control behavior are unchanged.
 
-Keep the working ADC, PWM, FPGA reset, and **STM32 PB5 → FPGA P26** MOSI wiring. Move the FPGA chip-select connection to **STM32 PA12 → FPGA P20**. On the E155 v4 carrier, jumper **J6 pin 20 → J6 pin 40**, open **SW7 switch 5**, and remove any separate `PA11`–`P20` jumper. This leaves `PA11` available to the socketed Click's enable input. Keep SW7 switches 1 and 2 open to isolate UART from the FPGA. [E155 carrier schematic](https://hmc-e155.github.io/assets/doc/E155%20Development%20Board%20Schematic.pdf)
+## Identify the pictured board
+
+The supplied front photo shows a **30-pin classic ESP32 DevKit-style USB-C board**, a **WCH CH340C USB-to-UART bridge**, EN and BOOT buttons, and exposed header labels **D16** and **D17**. The module shield says ESP-32 / WiFi+BT SoC Inside / ISM2.4G 802.11 b/g/n. This identifies the board family and USB bridge sufficiently to use the generic **ESP32 Dev Module** target; it does not establish the board manufacturer or an exact WROOM module revision.
+
+This port uses **GPIO16 (D16) for ESP RX** and **GPIO17 (D17) for ESP TX**. With the antenna at the top and USB-C at the bottom as in the photo, both are on the right header: D17 immediately above D16, between D5 and D4. Follow the printed labels. **RX0/TX0 are USB programming/diagnostic pins; leave them out of the STM32 connection.**
+
+These defaults are for the pictured classic ESP32 without PSRAM. Do not reuse them blindly on another board: ESP32-WROVER reserves GPIO16/17 for PSRAM, and S2/S3/C3 and other families require their own verified pinout and board setting. The sketch rejects non-classic ESP32 targets at compile time. The uploader should identify a classic ESP32 chip; if it identifies another family, stop and check the exact module before wiring.
+
+## Flash directly over USB-C (primary workflow)
+
+1. **Disconnect coil power and leave the STM32 UART wires disconnected.** Connect the ESP32 directly to the Windows PC with a USB-C **data** cable. The onboard CH340C handles programming; no external UART adapter or Nucleo flashing bridge is needed.
+2. In Arduino IDE Preferences, add Espressif's stable Boards Manager URL: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`. Install **esp32 by Espressif Systems**, version **3.3.0**, in Boards Manager. This is the pinned verification target, not a claim that the current restricted environment compiled it.
+3. Open `web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino`. Arduino also compiles the adjacent `web_server.cpp`. Use these Tools options for the pictured classic board:
+
+   | Setting | Value |
+   |---|---|
+   | Board | **ESP32 Dev Module** (`esp32:esp32:esp32`) |
+   | Upload speed | **115200** |
+   | CPU frequency | **240 MHz (WiFi/BT)** |
+   | Flash frequency / mode | **40 MHz / DIO** |
+   | Flash size | **4 MB (32 Mb)**, confirm against uploader/board specification |
+   | Partition scheme | **Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)** |
+   | PSRAM | **Disabled** |
+   | Core debug level | **None** |
+   | Serial Monitor | **115200 baud** (USB diagnostics) |
+
+4. Identify **the ESP32's own COM port**: open Windows Device Manager > Ports (COM & LPT), unplug/replug only the ESP32, and select the port that disappears/reappears, normally `USB-SERIAL CH340 (COMx)`. Its hardware ID is commonly `VID_1A86&PID_7523`. If no port appears, try a known data cable/USB port and install the CH340 driver from [WCH](https://www.wch-ic.com/downloads/CH341SER_EXE.html). A driver name or COM number alone does not identify the ESP32 module variant.
+5. Close serial monitors, click **Verify**, then **Upload**. Keep the STM32 wires disconnected for this first upload. The Nucleo bridge and **COM3 belonged to the old ESP8266 attempt**; do not use them to program the ESP32. Leave `finalprojectsp` as the Nucleo runtime.
+6. If automatic upload stays at `Connecting...`, use the pictured buttons: hold **BOOT**, press and release **EN** while BOOT stays held, start/retry Upload, and release BOOT once chip detection or writing begins. If already at `Connecting...`, hold BOOT and tap EN, then release BOOT when writing begins. After completion, release BOOT and tap EN to boot normally. No Click P0 jumper is involved. If uploading is still unreliable, keep 115200 upload speed and check the data cable, CH340 port, and driver.
+7. Open Serial Monitor at **115200** and tap EN. The sketch prints the chip family, ESP-IDF version, runtime UART settings, and dashboard address. USB uses UART0 through CH340C. The dedicated STM32 **HardwareSerial UART1** uses **125000 baud, 8N1**, explicitly mapped to RX16/TX17. USB log text never enters that UART.
+8. Join **MicroPEs-FinalTest1**, initial password **MicroPEs155**, and open [http://192.168.4.1/](http://192.168.4.1/). Set a lab-specific password in `web_server.cpp` before operating the command interface. This is an access point; internet is not required. Keep the PC on this Wi-Fi even if Windows reports no internet.
+
+Reference: [Espressif Arduino installation](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html), [UART API](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/serial.html), [ESP32 boot-mode selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html), and [classic ESP32 GPIO16/17 restrictions](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html). The official DevKitC page documents the chip/module restrictions, not the exact USB-C clone shown here.
+
+## Three-wire runtime connection
+
+Wire with both boards unplugged and **coil power off**. Remove the old ESP8266 Click from the UART path. Power the **Nucleo from its own USB** and the **ESP32 from its own USB-C** connection. Use **3.3 V UART logic** and exactly these three inter-board wires:
+
+| From | To |
+|---|---|
+| Nucleo **D1 (PA9, TX)** | ESP32 **D16 (GPIO16, RX)** |
+| ESP32 **D17 (GPIO17, TX)** | Nucleo **D0 (PA10, RX)** |
+| Nucleo **GND** | ESP32 **GND** |
+
+Leave both boards' **3V3, VIN and 5V power headers unconnected to each other**. Do not put a 5 V signal or the old level divider in this 3.3 V UART path. Leave ESP32 RX0/TX0 free for USB diagnostics. If the Nucleo is still on the E155 carrier, keep SW7 switches 1 and 2 open to isolate the FPGA from the UART.
+
+## Existing FPGA and STM32 setup
+
+Keep the working ADC, PWM, FPGA reset, and **STM32 PB5 -> FPGA P26** MOSI wiring. Chip select remains **STM32 PA12 -> FPGA P20**. On the E155 v4 carrier, the existing **J6 pin 20 -> J6 pin 40** jumper, open **SW7 switch 5**, and removal of a separate PA11-P20 jumper remain applicable. The replacement ESP32 uses the three wires above, outside the Click socket.
 
 | Signal | From | To |
 |---|---|---|
@@ -14,66 +62,56 @@ Keep the working ADC, PWM, FPGA reset, and **STM32 PB5 → FPGA P26** MOSI wirin
 | SPI select | STM32 PA12 | FPGA P20 |
 | SPI MISO | FPGA P12 | STM32 PB4 |
 | SPI MOSI | STM32 PB5 | FPGA P26 |
-| UART to ESP | STM32 PA9 | ESP8266 RX |
-| UART from ESP | ESP8266 TX | STM32 PA10 |
 
-FPGA PWM is on **P48** and active-low reset is on **P43**. UART is 125000 baud, 8N1. Keep the ESP8266 powered from its usual 3.3 V supply.
+FPGA PWM remains **P48**, active-low reset **P43**. Build the existing FPGA with `fpga/build.ps1` and OSS CAD Suite on PATH; it targets UPduino v3.1 / iCE40UP5K-SG48 and writes `fpga/build/top.bin`. In SEGGER, build/download **`mcu/finalprojectsp.emProject` inside this folder**, not `esp8266_flash_bridge.emProject`. Its Debug configuration prints position, target, PWM and SPI diagnostics over RTT about four times per second. The ESP32 port does not change the STM32 DMA, FPGA SPI framing, PID, sweep, or ramp timing.
 
-### WiFi ESP Click on the E155 v4 carrier
+## Bench checklist - keep coil power OFF throughout
 
-With the updated `PA12` chip-select wiring, the Click can stay in the mikroBUS socket for flashing and normal operation. Set **J2 to pins 1–2** (center to `+3.3V`) to pull the Click's reset high. Keep the `PA12` side of J2 open so SPI does not pulse the Click's reset. The socket provides UART, 3.3 V and ground. [E155 carrier schematic](https://hmc-e155.github.io/assets/doc/E155%20Development%20Board%20Schematic.pdf) · [WiFi ESP Click schematic](https://download.mikroe.com/documents/add-on-boards/click/wifi-esp/wifi-esp-click-schematic-v100.pdf)
+1. **ESP32 alone:** leave all runtime wires disconnected, flash over its USB-C connection, and check the 115200-baud USB startup diagnostics. Join the AP and load the dashboard at `http://192.168.4.1/`. Also open `http://192.168.4.1/api/health`; expect HTTP 200 with `ok:true`, `uart_baud:125000`, uptime and AP IP. `/api/health` does not contact the STM32. Live telemetry is unavailable at this stage; `/api/status` should return HTTP 504 after the 360 ms UART reply window, with diagnostic counters. This is expected without the Nucleo.
+2. **Prepare the Nucleo and FPGA:** with the coil supply disconnected, load `mcu/finalprojectsp.emProject` and the matching existing FPGA build. Power logic only. Unplug both development boards, make the three runtime connections above, then reconnect each board's own USB power. No 3V3/VIN/5V connection between boards.
+3. **Check the runtime link:** `GET /api/status` should now return HTTP 200 with `schema:"maglev-gap-v1"`. Confirm `valid:true`, fresh `age_ms`, advancing `seq`, and `position_valid:true` before sending a target. The dashboard should show live position/target/PWM and the reset sweep. If valid telemetry is absent, inspect UART/SPI diagnostics and wiring before proceeding. PA12 should have **112 SPI clocks per assertion**. Do not energize the coil to troubleshoot communications.
+4. **Request 286:** use the dashboard's **Set and hold** button. Expect **FPGA accepted 286 counts**, `result:"accepted"`, `target_goal:286`, and manual mode. The active-target trace should ramp toward 286, reach 286 and show **Holding target**. The position trace still reflects the actual sensor with coil power off; it is not expected to follow the target physically. Export CSV and confirm the target values are present.
+5. **Check command guard and range:** the PowerShell examples below send a valid request, reject a missing command header (403), and reject out-of-range 326 (400). A timeout or `result:"unconfirmed"` is not an acknowledgment; inspect the reported goal before trying again. Reset the FPGA to restore sweep mode before any later powered test.
 
-For an off-socket setup, use these four connections.
+~~~powershell
+Invoke-RestMethod http://192.168.4.1/api/health
+Invoke-RestMethod http://192.168.4.1/api/status
+Invoke-RestMethod -Method Post -Uri http://192.168.4.1/api/target -Headers @{"X-Maglev-Command"="1"} -ContentType "application/x-www-form-urlencoded" -Body "target=286"
+# Expected HTTP 403 (no command header):
+Invoke-WebRequest -Method Post -Uri http://192.168.4.1/api/target -Body "target=286"
+# Expected HTTP 400 (out of range):
+Invoke-WebRequest -Method Post -Uri http://192.168.4.1/api/target -Headers @{"X-Maglev-Command"="1"} -Body "target=326"
+~~~
 
-| E155 carrier J6 | Click pin |
-|---|---|
-| 22 (`PA9`, STM32 TX) | `RX` |
-| 21 (`PA10`, STM32 RX) | `TX` |
-| 4 (regulated 3.3 V) | `3V3` |
-| 2 or 5 (ground) | `GND` |
+The available routes remain `GET /`, `GET /api/health`, `GET /api/status`, and `POST /api/target`. Target POSTs require `X-Maglev-Command: 1`. UART requests/replies retain `@M1 <requestId> ...`; each HTTP exchange accepts only matching request IDs and syntactically valid JSON objects within 360 ms. The existing timeout response reports rejected/mismatched/overflow frames and received-byte previews.
 
-Verify 3.3 V at J6 before connecting the Click. The carrier's 3.3 V regulator is fed from `VIN`. [E155 carrier power guide](https://hmc-e155.github.io/tutorials/tutorial-posts/dev-board-assembly/#powering-the-board)
+## Build and software checks
 
-### Direct wiring on a breadboard
+`dashboard.html` is the single dashboard source. Regenerate **both** sketches' embedded copies before compiling either sketch:
 
-Power the Nucleo-L432KC from USB and the WiFi ESP Click from a separate regulated 3.3 V supply rated for at least 500 mA. Wire with power off. Share ground between the boards and the supply. Use the labels on the two boards.
+~~~powershell
+node web_monitor/build_dashboard.mjs
+node web_monitor/build_dashboard.mjs --check
+node web_monitor/test_dashboard.mjs
+~~~
 
-| From | To |
-|---|---|
-| Nucleo `D1` (`PA9`, TX) | Click `RX` |
-| Nucleo `D0` (`PA10`, RX) | Click `TX` |
-| Nucleo `GND` and supply negative | Click `GND` via the breadboard ground rail |
-| Regulated 3.3 V supply positive | Click `3.3V` |
+For a reproducible full build with Arduino CLI on PATH (or use the bundled `arduino-cli.exe` inside Arduino IDE's `resources/app/lib/backend/resources` directory):
 
-The Click supplies pull-ups for `EN` and `RST`. Use `P0` and `RST` for manual flashing as described below. [Nucleo-32 user manual](https://www.st.com/resource/en/user_manual/dm00231744-stm32-nucleo32-boards-mb1180-stmicroelectronics.pdf) · [WiFi ESP Click schematic](https://download.mikroe.com/documents/add-on-boards/click/wifi-esp/wifi-esp-click-schematic-v100.pdf)
+~~~powershell
+arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core install esp32:esp32@3.3.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli compile --fqbn "esp32:esp32:esp32:UploadSpeed=115200,CPUFreq=240,FlashFreq=40,FlashMode=dio,FlashSize=4M,PartitionScheme=default,PSRAM=disabled,DebugLevel=none" web_monitor/esp32/MaglevWebESP32
+~~~
 
-To flash the Click, disconnect it from the STM32 and connect a 3.3 V USB-to-UART adapter to the Click's `TX`, `RX`, and `GND`. Cross TX and RX, leave the adapter's power pin open, and power the Click from a regulated 3.3 V source with a shared ground. Jumper `P0` to the adjacent `GND` and momentarily pull the Click's `RST` to ground, then release `RST`. Upload in Arduino IDE using **Generic ESP8266 Module**, 2 MB flash, DIO, and 115200 upload speed. After upload, remove the `P0` jumper and reset the Click again. [ESP8266 boot modes](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html)
+**Verification status (2026-12-03, after removing PID telemetry):** dashboard freshness checks and Node regressions passed for both ports without PID fields, including acknowledgment and the 286 target plot data. The STM32 runtime Debug build passed, along with the protocol simulator (98 assertions) and simulated SPI/UART DMA checks (133 assertions). An ESP32 compile was attempted with the now-installed **Arduino-ESP32 4.0.0** and **ESP32 Dev Module** settings above, but this environment could not launch `xtensa-esp32-elf-g++.exe` because Windows reported **Illegal System DLL Relocation**. The ESP32 build remains **unverified here**; **3.3.0 remains the specified reproducible target**, and no ESP32 core version has been successfully built by this environment. Build/upload the updated sketch in Arduino IDE. These software checks do not replace the physical-board checklist.
 
-### Flash through the Nucleo USB port
+`web_monitor/test_json_reply.cpp` also contains C++14 compile-time parser regressions. Compile once normally for ESP8266 and once with `-DMAGLEV_TEST_ESP32` for the ESP32 header. Both variants passed the clangd 14 C++14 frontend check here, using the installed toolchain's standard include directory; this checks the parser assertions, not ESP32 code generation or linking. SEGGER protocol/simulated-DMA checks remain in `mcu/maglev_web_tests.emProject`, configurations `Debug` and `Debug DMA`. USB upload/reset, Wi-Fi, electrical UART at 125000, STM32/FPGA acknowledgment and live hardware plots require the bench checklist. Physical levitation still requires a separate powered test after communications checks pass.
 
-With coil power disconnected, open [esp8266_flash_bridge.emProject](mcu/esp8266_flash_bridge.emProject) in SEGGER Embedded Studio. Build and download the bridge to the STM32 and leave it running. The bridge passes bytes in both directions between the onboard virtual COM port (USART2) and the Click (USART1) at 115200 baud, 8N1. The onboard COM port uses the default Nucleo solder bridges SB2 and SB3. [STM32 Nucleo-32 user manual](https://www.st.com/resource/en/user_manual/dm00231744-stm32-nucleo32-boards-mb1180-stmicroelectronics.pdf)
+## Legacy ESP8266 reference
 
-The Click can stay in the mikroBUS socket while the bridge is running. The bridge leaves `PA11` undriven and the Click pulls `EN` high. Set J2 to pins 1–2 (center pin to the end labeled `+3.3V`) and verify 3.3 V at the Click. The socket supplies UART and ground. If you use carrier `VIN` for socket power while the Nucleo is powered from USB, leave J4 (`MCU_+5V`) open. [E155 carrier schematic](https://hmc-e155.github.io/assets/doc/E155%20Development%20Board%20Schematic.pdf)
+The old sketch and parser are preserved under `web_monitor/esp8266/MaglevWeb/`. [Legacy Click wiring and Nucleo bridge instructions](web_monitor/esp8266/README.md) are retained separately; they are not the ESP32 USB-C workflow.
 
-Ground `P0`, pulse the Click's `RST` low, and upload `MaglevWeb.ino` with the same Arduino settings above. In Arduino IDE, select the Nucleo's COM port and choose **no dtr** for the reset method if available. Close any serial monitor before uploading. [ESP8266 Arduino IDE options](https://arduino-esp8266.readthedocs.io/en/latest/ideoptions.html#reset-method)
 
-Select **Generic ESP8266 Module** in Arduino IDE and use the Nucleo's USB connection. Open SEGGER's **Debug Terminal** while running the bridge's **Debug** configuration to see a startup message and byte counts for both UART directions. It reports UART errors and dropped bytes during gaps in traffic. The Nucleo COM port carries the raw upload data.
-
-If the upload stops at `Connecting...`, open SW7 switches **1, 2, and 5** during flashing. These switches connect the FPGA to the Click's UART and enable lines through the carrier. If the error persists, select the **Boot Log** configuration of the same SEGGER project, download it, and let it run. Open the Nucleo COM port in Arduino Serial Monitor at **115200** and send `?`. The STM32 returns a confirmation. With the monitor still open, ground `P0` and briefly ground and release the Click's `RST`. The bridge reads the ESP8266 ROM log at 74880 baud and forwards it at 115200. [ESP8266 boot log](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html#boot-log)
-
-An ESP log starting with `boot mode:(1,` confirms UART download mode. A log starting with `boot mode:(3,` means the ESP booted from flash, so check that `P0` is near 0 V when releasing `RST`. If the STM32 confirmation is visible and the ESP prints nothing, check `RST`, `EN`, 3.3 V, and the Click TX connection to STM32 `PA10`. To upload after testing, load the bridge's **Release** or **Debug** configuration again, close Serial Monitor, and reset the Click with `P0` still grounded.
-
-After upload, remove the `P0` jumper and reset the Click. Reflash [finalprojectsp.emProject](mcu/finalprojectsp.emProject) onto the STM32 with the new `PA12` chip-select wiring in place to restore FPGA reads and the 125000-baud web UART.
-
-For FPGA readings in SEGGER's **Debug Terminal**, build and run **Debug** in `finalprojectsp.emProject`. It prints FPGA position, target, PWM duty, and SPI diagnostics over RTT about four times a second. The ESP8266 bridge's **Boot Log** configuration displays the decoded ESP boot text in SEGGER's **Debug Terminal** and also forwards the original boot text to the Nucleo COM port at **115200**.
-
-## Build and bring up
-
-1. With coil power disconnected, build the copied FPGA sources using `fpga/build.ps1` with OSS CAD Suite on PATH. It targets UPduino v3.1, iCE40UP5K-SG48, and builds `fpga/build/top.bin`. In your existing FPGA project, keep the oscillator configuration and import the copied sources and `pins.pcf`. Use the active source list from the build script. The older SPI transmitters are included as reference sources.
-2. Open the copied `web_monitor/esp8266/MaglevWeb/MaglevWeb.ino` in Arduino IDE and upload with the ESP8266 board package. Follow the manual boot steps above for a WiFi ESP Click. `web_server.cpp` contains the access-point name and password. Set a lab-specific password before running the command interface.
-3. Open `mcu/finalprojectsp.emProject` **inside this folder** in SEGGER and build/download it to the STM32. This replaces the temporary USB flashing bridge if you used it in step 2.
-4. Join **MicroPEs-FinalTest1** (initial password **MicroPEs155**), then open **[http://192.168.4.1/](http://192.168.4.1/)**. Flash the three copied builds together so FPGA SPI framing and dashboard limits match.
-5. With power still off to the coil, check that SPI has **112 clocks** per PA12 pulse and that the active-target trace sweeps. Send 286 and confirm the goal becomes 286 while the active target ramps. Reset the FPGA to start in sweep mode again before the powered test. Verify that the control trace tracks the chosen target during the bench test.
 
 ## Link and checks
 
@@ -90,8 +128,6 @@ SPI remains mode 0, MSB first, and nominally 125 kHz. STM32 DMA1 channels 2 and 
 | 6 | XOR of words 0–5 | Trailer `0xc35a` |
 
 The MCU requires an FPGA acknowledgment matching both ID and requested goal. A timeout leaves the outcome unconfirmed. Check the displayed goal before sending another command. Polling never changes the setpoint. The ramp counter uses the same clock interval as the original sweep, about 32 ms at 48 MHz per count.
-
-From this folder, run `node web_monitor/build_dashboard.mjs` to embed dashboard edits before rebuilding the ESP8266. The dashboard test runs with `node web_monitor/test_dashboard.mjs`. SEGGER protocol and simulated DMA checks use `mcu/maglev_web_tests.emProject` with the `Debug` and `Debug DMA` configurations.
 
 ## FPGA simulation
 

@@ -1,6 +1,6 @@
 /* MicroPEs STM32L432KC application.
  * Exchanges position, duty and setpoint frames with the FPGA using SPI DMA.
- * DMA1 also sends telemetry over USART1 to the ESP8266.
+ * DMA1 also sends telemetry over USART1 to the ESP web monitor.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -29,10 +29,6 @@
 #define TARGET_MIN 240u
 #define TARGET_MAX 325u
 #define SET_TIMEOUT_MS 100u
-/* Default integer gains in pipelined_pid_controller.sv. */
-#define FPGA_KP 2000
-#define FPGA_KI 100
-#define FPGA_KD 14000
 
 /* Debugger/JS Scope variables. The average is in PWM counts. */
 volatile uint16_t fpga_word;
@@ -119,7 +115,6 @@ static void format_status(maglev_monitor_t *m, uint32_t id, uint32_t now_ms, con
         "\"position_valid\":%s,\"position_count\":%u,"
         "\"active_target\":%u,\"target_goal\":%u,\"manual\":%s,"
         "\"min_target\":%u,\"max_target\":%u,"
-        "\"pid_defaults\":{\"kp\":%d,\"ki\":%d,\"kd\":%d},"
         "\"spi_failures\":%lu,\"invalid_words\":%lu,\"uart_errors\":%lu,\"bad_requests\":%lu}\n",
         (unsigned long)id, result, (unsigned long)now_ms,
         (unsigned long)m->sample_ms, (unsigned long)m->sequence,
@@ -128,7 +123,7 @@ static void format_status(maglev_monitor_t *m, uint32_t id, uint32_t now_ms, con
         (unsigned)m->duty, PWM_PERIOD_COUNTS,
         m->valid && m->position_valid ? "true" : "false", (unsigned)m->position,
         (unsigned)m->active_target, (unsigned)m->target_goal, m->manual ? "true" : "false",
-        TARGET_MIN, TARGET_MAX, FPGA_KP, FPGA_KI, FPGA_KD,
+        TARGET_MIN, TARGET_MAX,
         (unsigned long)m->failures, (unsigned long)m->invalid_words, (unsigned long)m->uart_errors,
         (unsigned long)m->rejected_requests);
     m->tx_size = n >= 0 && (size_t)n < sizeof(m->reply) ? (size_t)n : 0;

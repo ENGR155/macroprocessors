@@ -58,19 +58,11 @@ footer { font-size: .8rem; margin-top: 16px; }
   <p><span style="color:#087d92">● Estimated position</span> · <span style="color:#aa542f">● Active target</span> · FPGA counts over the last 60 s</p>
   <canvas id="position-plot" aria-label="Estimated position and target in FPGA counts"></canvas>
   <p id="link-message" role="status"></p>
+  <p>The position estimate uses FPGA counts. Measure the physical gap to calibrate millimetres.</p>
 </section>
 <section class="panel">
   <h2>PWM duty over time</h2>
   <canvas id="plot" aria-label="PWM duty plot for the last 60 seconds"></canvas>
-</section>
-<section class="panel">
-  <h2>FPGA PID source defaults</h2>
-  <div class="cards">
-    <div><small>Kp</small><div id="livekp" class="value">--</div></div>
-    <div><small>Ki</small><div id="liveki" class="value">--</div></div>
-    <div><small>Kd</small><div id="livekd" class="value">--</div></div>
-  </div>
-  <p>The position estimate uses FPGA counts. Measure the physical gap to calibrate millimetres.</p>
 </section>
 <footer id="diagnostics"></footer>
 <script>
@@ -187,9 +179,6 @@ function render(data) {
   el('goal').textContent = fresh && data.manual ? 'Requested goal: ' + data.target_goal + ' counts.' :
     'Accepted range: ' + targetRange + '.';
   el('link-message').textContent = fresh ? '' : 'Check FPGA power and SPI if readings do not resume.';
-  for (const gain of ['kp', 'ki', 'kd']) {
-    el('live' + gain).textContent = data.pid_defaults ? String(data.pid_defaults[gain]) : '--';
-  }
   el('diagnostics').textContent = 'SPI failures: ' + data.spi_failures +
     ' | Invalid SPI words: ' + data.invalid_words + ' | UART errors: ' + data.uart_errors;
   if (fresh && history.at(-1)?.seq !== data.seq) {
