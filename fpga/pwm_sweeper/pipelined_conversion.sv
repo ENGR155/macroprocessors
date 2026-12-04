@@ -7,6 +7,7 @@ module pipelined_conversion #(parameter NUMERATOR = 19'd511630, parameter WIDTH 
   output logic [15:0] position
   );
   // logic [WIDTH-1:0] quotient;
+  logic [15:0] quotient =15'd0;
   logic [WIDTH-1:0] numerator;
   logic [$clog2(WIDTH)-1:0] index;
   logic [12:0] remainder;
@@ -27,7 +28,7 @@ module pipelined_conversion #(parameter NUMERATOR = 19'd511630, parameter WIDTH 
         index <= WIDTH;
         remainder   <= '0;
         denominator <=  V_OFFSET+v_diff;
-        position    <= '0;
+        quotient    <= '0;
         numerator   <= '0;
         numerator <= NUMERATOR;
         // captured_v_diff<=v_diff;
@@ -37,9 +38,13 @@ module pipelined_conversion #(parameter NUMERATOR = 19'd511630, parameter WIDTH 
           
           
           if(index==0)
+          begin
             conversion_stable <=1;
+            // position<=quotient;
+          end
           else
           begin
+            
             index <= index-1;
             
            
@@ -47,12 +52,16 @@ module pipelined_conversion #(parameter NUMERATOR = 19'd511630, parameter WIDTH 
             if(difference[14])
             begin
               // remainder <= ((remainder-divisor)<<1)|DIVIDEND[index-1];
-              position<={position,1'b0};
+              if(index==1)
+              position<={quotient, 1'b0};
+              quotient<={quotient,1'b0};
               remainder<=temp_remainder;
             end
             else
             begin
-              position<={position, 1'b1};
+              quotient<={quotient, 1'b1};
+               if(index==1)
+              position<={quotient, 1'b1};
               remainder<=difference;
             end
           
