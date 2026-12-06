@@ -13,6 +13,7 @@ module pipelined_conversion #(parameter NUMERATOR = 19'd511630, parameter WIDTH 
   logic[12:0] denominator;
   logic [13:0] temp_remainder;
   logic [14:0] difference;
+  // logic [11:0] captured_v_diff;
   // assign 
 
   assign temp_remainder  = {remainder, numerator[WIDTH-1]};
@@ -29,6 +30,7 @@ module pipelined_conversion #(parameter NUMERATOR = 19'd511630, parameter WIDTH 
         position    <= '0;
         numerator   <= '0;
         numerator <= NUMERATOR;
+        // captured_v_diff<=v_diff;
         end
         else
         begin

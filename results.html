@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Stable-levitation report, sensing improvements, DMA/web software evidence, and remaining acceptance measurements.">
+<meta name="description" content="Final levitation and website acceptance, implementation parameters, and evidence boundaries.">
 
 <title>Results – E155 Magnetic Levitation</title>
 <style>
@@ -100,6 +100,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -126,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -158,11 +162,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#status---november-30-2026" id="toc-status---november-30-2026" class="nav-link active" data-scroll-target="#status---november-30-2026">Status - November 30, 2026</a></li>
-  <li><a href="#midpoint-and-tuning-history" id="toc-midpoint-and-tuning-history" class="nav-link" data-scroll-target="#midpoint-and-tuning-history">Midpoint and tuning history</a></li>
-  <li><a href="#spi-bring-up-november-7" id="toc-spi-bring-up-november-7" class="nav-link" data-scroll-target="#spi-bring-up-november-7">SPI Bring-up — November 7</a></li>
-  <li><a href="#earlier-application-verification-october-26" id="toc-earlier-application-verification-october-26" class="nav-link" data-scroll-target="#earlier-application-verification-october-26">Earlier Application Verification — October 26</a></li>
-  <li><a href="#calculations-and-measurements" id="toc-calculations-and-measurements" class="nav-link" data-scroll-target="#calculations-and-measurements">Calculations and Measurements</a></li>
+  <li><a href="#final-outcome" id="toc-final-outcome" class="nav-link active" data-scroll-target="#final-outcome">Final outcome</a></li>
+  <li><a href="#implementation-parameters" id="toc-implementation-parameters" class="nav-link" data-scroll-target="#implementation-parameters">Implementation parameters</a></li>
+  <li><a href="#specification-record" id="toc-specification-record" class="nav-link" data-scroll-target="#specification-record">Specification record</a></li>
+  <li><a href="#development-evidence" id="toc-development-evidence" class="nav-link" data-scroll-target="#development-evidence">Development evidence</a></li>
+  <li><a href="#reproducibility-and-further-characterization" id="toc-reproducibility-and-further-characterization" class="nav-link" data-scroll-target="#reproducibility-and-further-characterization">Reproducibility and further characterization</a></li>
   </ul>
 </nav>
     </div>
@@ -178,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Stable-levitation report, sensing improvements, DMA/web software evidence, and remaining acceptance measurements.
+    Final levitation and website acceptance, implementation parameters, and evidence boundaries.
   </div>
 </div>
 
@@ -195,9 +199,9 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="status---november-30-2026" class="level2">
-<h2 class="anchored" data-anchor-id="status---november-30-2026">Status - November 30, 2026</h2>
-<p>The team reports <strong>proper PID operation and stable levitation</strong> using the current pipelined FPGA conversion/controller batch. Longer ADC sampling had previously improved position-readout stability. A STM32 DMA application and ESP8266 PWM dashboard are now implemented. See the <a href="./updates.html">latest update</a>, <a href="./fpga.html">FPGA implementation</a>, and <a href="./web.html">web monitor</a>.</p>
+<section id="final-outcome" class="level2">
+<h2 class="anchored" data-anchor-id="final-outcome">Final outcome</h2>
+<p><strong>Physical levitation works, and the website passes all website specifications</strong>, as confirmed by the team for the completed project. The final system integrates Hall sensing, FPGA feedback and PWM, STM32 communication, and the ESP32 dashboard. The <a href="./final-report.html">final report</a> describes its operation and design decisions.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -206,140 +210,177 @@ ul.task-list li input[type="checkbox"] {
 </colgroup>
 <thead>
 <tr class="header">
+<th>Result</th>
+<th>Final status</th>
 <th>Evidence</th>
-<th>Reported result</th>
-<th>Scope</th>
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td>Actual levitation</td>
+<td>Working</td>
+<td>Team’s final hardware confirmation</td>
+</tr>
+<tr class="even">
+<td>Website specifications</td>
+<td>All pass</td>
+<td>Team’s final acceptance confirmation</td>
+</tr>
+<tr class="odd">
+<td>Position control interface</td>
+<td>Implemented</td>
+<td>Target input and HTTP/UART SET path</td>
+</tr>
+<tr class="even">
+<td>Live plots and export</td>
+<td>Implemented</td>
+<td>Position/target/PWM traces and rolling CSV</td>
+</tr>
+<tr class="odd">
+<td>PID controls/display</td>
+<td>Removed from final dashboard</td>
+<td>Dashboard source</td>
+</tr>
+</tbody>
+</table>
+<p>This final update supersedes earlier statements that web control and physical telemetry integration were still pending. It does not introduce a new measured mass, gap, hold-duration, latency, current, or thermal dataset.</p>
+</section>
+<section id="implementation-parameters" class="level2">
+<h2 class="anchored" data-anchor-id="implementation-parameters">Implementation parameters</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Value</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>User target range</td>
+<td>240–325 counts, inclusive</td>
+<td>Internal controller units</td>
+</tr>
+<tr class="even">
+<td>ADC width</td>
+<td>12 bits</td>
+<td>4096 possible ADC codes</td>
+</tr>
+<tr class="odd">
+<td>Position field</td>
+<td>16 bits</td>
+<td>Wider representation; not increased ADC resolution</td>
+</tr>
+<tr class="even">
+<td>PWM levels</td>
+<td>256</td>
+<td>Duty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">u/256</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>PWM period</td>
+<td>2304 FPGA clocks</td>
+<td>About 20.8 kHz at assumed 48 MHz; calculated</td>
+</tr>
+<tr class="even">
+<td>MCU polling</td>
+<td>25 ms</td>
+<td>Nominally 40 Hz</td>
+</tr>
+<tr class="odd">
+<td>SPI clock</td>
+<td>125 kHz nominal</td>
+<td>MCU source configuration</td>
+</tr>
+<tr class="even">
+<td>ESP runtime UART</td>
+<td>125000 baud, 8N1</td>
+<td>Separate from USB diagnostics</td>
+</tr>
+<tr class="odd">
+<td>Browser polling delay</td>
+<td>100 ms after response</td>
+<td>Not the feedback period</td>
+</tr>
+<tr class="even">
+<td>Plot / CSV window</td>
+<td>60 s</td>
+<td>Rolling dashboard history</td>
+</tr>
+<tr class="odd">
+<td>ESP reply timeout</td>
+<td>360 ms</td>
+<td>Communication deadline</td>
+</tr>
+<tr class="even">
+<td>Checked-in PID gains</td>
+<td>2000 / 100 / 14000</td>
+<td>Integer RTL parameters</td>
+</tr>
+</tbody>
+</table>
+<p>These values come from source rather than new scope or physical measurements.</p>
+</section>
+<section id="specification-record" class="level2">
+<h2 class="anchored" data-anchor-id="specification-record">Specification record</h2>
+<p>The <a href="./docs/checkoff.html">checkoff record</a> records the final website acceptance and preserves the original proposal separately. Original commitments included 10 g, 10–20 mm movement, current/fault plots, and web gain changes. The final dashboard uses internal counts and omits PID controls. The final statement that website specifications pass does not independently document the original physical endpoint tests or removed features.</p>
+</section>
+<section id="development-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="development-evidence">Development evidence</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Observation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>November 7 SPI bring-up</td>
+<td>Team received 165 (<code>0xA5</code>) in the standalone byte test</td>
+</tr>
+<tr class="even">
+<td>November 15 midpoint</td>
+<td>Printed assembly, Hall/ADC wiring, MOSFET/PWM experiments, and diagrams</td>
+</tr>
 <tr class="odd">
 <td>November 17 sensing update</td>
-<td>Increasing sample time stabilized position readout; design-review graphs added</td>
-<td>Readout improvement, not yet the later stable-levitation result</td>
+<td>Longer sampling stabilized position readout</td>
 </tr>
 <tr class="even">
-<td>November 20–21 coil experiment</td>
-<td>Approximately 350 turns, 28 AWG, 7.3 ohm; initial damping at a reported 3.5 V setting followed by growing oscillations</td>
-<td>Earlier transient suspension; sustained stability not established by that run</td>
+<td>November 20–21 coil tuning</td>
+<td>Approximately 350 turns, 28 AWG, 7.3 Ω; early damping followed by growing oscillation</td>
 </tr>
 <tr class="odd">
-<td>November 30 controller update</td>
-<td>Team identifies pipelined conversion/PID batch as working, with stable levitation</td>
-<td>User-reported hardware result; duration, mass, physical gap, and disturbance data not supplied</td>
+<td>November 30 control update</td>
+<td>Team reported stable levitation with pipelined conversion/PID</td>
 </tr>
 <tr class="even">
-<td>DMA monitor update</td>
-<td>STM32 Debug/Release builds, simulator DMA checks, and dashboard tests reported passing</td>
-<td>Recorded software checks; not rerun for this documentation edit</td>
+<td>December 3 interface work</td>
+<td>ESP32 port and position dashboard; PID controls/display removed</td>
 </tr>
 <tr class="odd">
-<td>Web interface source</td>
-<td>Duty graph, CSV export, sample age, source PID defaults, communication error counters</td>
-<td>ESP target build and physical STM32–ESP link still need confirmation</td>
+<td>Final confirmation</td>
+<td>Levitation works; website passes all website specifications</td>
 </tr>
 </tbody>
 </table>
-<p>Stable levitation is progress beyond the midpoint. It does not establish calibrated position accuracy, the proposal’s full motion range, continuous thermal operation, or independent shutdown latency. The current FPGA exports duty rather than position. A smooth duty plot cannot substitute for an independent gap measurement.</p>
+<p>The earlier approximately 28 mA / 0.34 W sweep used the small electromagnet and does not measure the later coil’s operating power. Older <a href="./docs/verification.html">October verification</a> and recorded simulator results remain evidence for their respective source revisions.</p>
 </section>
-<section id="midpoint-and-tuning-history" class="level2">
-<h2 class="anchored" data-anchor-id="midpoint-and-tuning-history">Midpoint and tuning history</h2>
-<p>The <a href="./progress.html">November 15 report</a> records CAD iterations, the assembled printed setup, Hall/ADC wiring, design-review preparation, and the earlier open-loop MOSFET/PWM experiment. Approximate current peaks around 28 mA and power around 0.34 W belong to that small-electromagnet sweep. They are not measurements of the later 350-turn coil’s operating current or power.</p>
-<p>The later tuning discussion proposed zero-integral/static-bias testing, a different setpoint region, and bang-bang control. No result in the reviewed chats establishes those proposals as the selected implementation. The latest working version is the pipelined PID batch with source coefficients 1200/30/11042.</p>
-</section>
-<section id="spi-bring-up-november-7" class="level2">
-<h2 class="anchored" data-anchor-id="spi-bring-up-november-7">SPI Bring-up — November 7</h2>
-<p>The project chat reported a received MCU value of <strong>165</strong>, which equals <strong>0xA5</strong>. This supports reception of the expected byte in the standalone FPGA-to-MCU test. The proposed second pattern, <code>0x3B</code> (59), was a follow-up check; success has not been recorded.</p>
-<p>The <a href="simple_byte/README.md">standalone guide</a> records HDL simulation across all 256 bytes, MISO release on deselection, partial-byte restart, synthesis/routing using 8 logic cells, and Cortex-M4 compilation in Watch-only mode. These are recorded checks, not rerun measurements. They do not establish MOSI command reception, ADC sampling, DMA execution, the full application link, or levitation.</p>
-</section>
-<section id="earlier-application-verification-october-26" class="level2">
-<h2 class="anchored" data-anchor-id="earlier-application-verification-october-26">Earlier Application Verification — October 26</h2>
-<p>The <a href="./docs/verification.html">verification record</a> covers MCU position control and FPGA current PI. It supersedes the site’s former October 15 figures, but it does not validate the later FPGA-position design.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Check</th>
-<th>Recorded result and scope</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Firmware behavior</td>
-<td>Passed host checks for packets, scheduling, bounds, faults, and web handling</td>
-</tr>
-<tr class="even">
-<td>MCU source compilation</td>
-<td>Eight C translation units; full executable link and programming unverified</td>
-</tr>
-<tr class="odd">
-<td>HDL tests</td>
-<td>Shared-bus integration and current-PI arithmetic simulations passed</td>
-</tr>
-<tr class="even">
-<td>Calibration</td>
-<td>Five algorithm tests passed; no measured calibration dataset</td>
-</tr>
-<tr class="odd">
-<td>Enabled FPGA build</td>
-<td>1099/5280 logic cells; 2/8 DSP blocks; 46.59 MHz routed estimate</td>
-</tr>
-<tr class="even">
-<td>Disabled FPGA build</td>
-<td>644/5280 logic cells; 0/8 DSP blocks; 52.99 MHz routed estimate</td>
-</tr>
-</tbody>
-</table>
-<p>The required clock was 24 MHz. Tool timing is an estimate. The enabled build used nonzero test gains; shipped commissioning defaults remained disabled.</p>
-</section>
-<section id="calculations-and-measurements" class="level2">
-<h2 class="anchored" data-anchor-id="calculations-and-measurements">Calculations and Measurements</h2>
-<p>The proposal’s air-core sizing example cannot support 10 g at 20 mm center distance from a 12 V, 8 ohm coil. Its illustrative 10 mm position-PI model is unstable under the assumed inductance and damping. Neither calculation characterizes the selected electromagnet. See <a href="./design.html#stability-calculation">System Design</a>.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Demonstration test</th>
-<th>Evidence still needed</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Five 20-to-10 mm round trips without contact</td>
-<td>Video, ruler reference, moving mass, and actual gaps</td>
-</tr>
-<tr class="even">
-<td>±5 mm endpoint position band</td>
-<td>Independent position readings alongside the estimate</td>
-</tr>
-<tr class="odd">
-<td>Requested/estimated gap graph, current, and faults</td>
-<td>Additional FPGA/sensor telemetry, hardware webpage demonstration, and measured latency; current dashboard shows duty only</td>
-</tr>
-<tr class="even">
-<td>Controller constants changed from webpage</td>
-<td>FPGA command path, accepted coefficients, update boundary, and resulting response; current gain writes are disabled</td>
-</tr>
-<tr class="odd">
-<td>Position resolution</td>
-<td>Local voltage slope, noise, repeatability, and holdout errors</td>
-</tr>
-<tr class="even">
-<td>Timing and independent shutdown</td>
-<td>Scope/logic-analyzer captures under web traffic</td>
-</tr>
-<tr class="odd">
-<td>Continuous operation</td>
-<td>Temperature/current logs through thermal equilibrium</td>
-</tr>
-</tbody>
-</table>
-<p>The <a href="./progress.html">midpoint drawings</a> remain a dated wiring record; PWM has since moved to pad 48. Archive the working bitstream and source revision, add timed levitation video and calibrated traces, confirm the physical monitor link, and populate the <a href="data/results/measurements.csv">measurement log</a>. See the <a href="./docs/checkoff.html">checkoff record</a>.</p>
+<section id="reproducibility-and-further-characterization" class="level2">
+<h2 class="anchored" data-anchor-id="reproducibility-and-further-characterization">Reproducibility and further characterization</h2>
+<p>Documentation checks were run for this revision. The Quarto render completed, and the embedded dashboard freshness check passed. The existing dashboard regression stopped at its assertion that MCU telemetry must omit PID constants: the local MCU still contains the legacy field. This is a source regression finding, separate from the team’s final website acceptance. The working firmware and HDL were not changed to make this documentation check pass.</p>
+<p>The current local MCU uses <strong>24-bit SPI</strong>, while the saved FPGA link and its tests use <strong>112-bit SPI</strong>. The final report <a href="./final-report.html#source-reproducibility">identifies the mismatch</a>; this edit preserves the working firmware and HDL. Source-only regression results must be interpreted for the revision they test.</p>
+<p>Independent calibration traces, actual hold duration, final mass, temperature/current logs, final assembly photos, and a demonstration video were not supplied for this revision. These would make the final performance record more quantitative without changing the team’s confirmed operating outcome.</p>
+<p><a href="./final-report.html">Final report</a> | <a href="./hardware.html">Hardware</a> | <a href="./documentation.html">Documentation</a></p>
 
 
 </section>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Printed levitation setup, Hall/ADC wiring, coil revisions, MOSFET discussion, and current FPGA pads.">
+<meta name="description" content="Final levitation assembly, sensing, power switching, ESP32 wiring, and component inventory.">
 
 <title>Hardware – E155 Magnetic Levitation</title>
 <style>
@@ -100,6 +100,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -126,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -158,10 +162,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#assembled-test-setup" id="toc-assembled-test-setup" class="nav-link active" data-scroll-target="#assembled-test-setup">Assembled test setup</a></li>
-  <li><a href="#components-in-the-current-work" id="toc-components-in-the-current-work" class="nav-link" data-scroll-target="#components-in-the-current-work">Components in the current work</a></li>
+  <li><a href="#final-assembly-and-new-hardware" id="toc-final-assembly-and-new-hardware" class="nav-link active" data-scroll-target="#final-assembly-and-new-hardware">Final assembly and new hardware</a></li>
+  <li><a href="#component-inventory" id="toc-component-inventory" class="nav-link" data-scroll-target="#component-inventory">Component inventory</a></li>
   <li><a href="#wiring-revisions" id="toc-wiring-revisions" class="nav-link" data-scroll-target="#wiring-revisions">Wiring revisions</a></li>
-  <li><a href="#characterization-still-required" id="toc-characterization-still-required" class="nav-link" data-scroll-target="#characterization-still-required">Characterization still required</a></li>
+  <li><a href="#power-stage-and-drawings" id="toc-power-stage-and-drawings" class="nav-link" data-scroll-target="#power-stage-and-drawings">Power stage and drawings</a></li>
+  <li><a href="#characterization-record" id="toc-characterization-record" class="nav-link" data-scroll-target="#characterization-record">Characterization record</a></li>
   </ul>
 </nav>
     </div>
@@ -177,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Printed levitation setup, Hall/ADC wiring, coil revisions, MOSFET discussion, and current FPGA pads.
+    Final levitation assembly, sensing, power switching, ESP32 wiring, and component inventory.
   </div>
 </div>
 
@@ -194,13 +199,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="assembled-test-setup" class="level2">
-<h2 class="anchored" data-anchor-id="assembled-test-setup">Assembled test setup</h2>
-<p>CAD parts have been drafted, iterated, printed, and assembled to hold the electromagnet and sensors in a testable setup. Revisions address actual component fit, sensor position adjustment, soldered-wire access, and mounting hardware. The <a href="./progress.html#mechanical-design-and-fabrication">progress report</a> shows CAD views of the adjustable-holder and front common-rod iterations.</p>
-<p>The CAD incorporates the D68-N52 moving magnet and DC1 helper disks. The final helper arrangement, moving mass, sensor positions, and polarity must be recorded with the calibration. The proposal’s 10 g mass and 10–20 mm gap remain demonstration targets.</p>
+<section id="final-assembly-and-new-hardware" class="level2">
+<h2 class="anchored" data-anchor-id="final-assembly-and-new-hardware">Final assembly and new hardware</h2>
+<p>The completed project levitates successfully, as confirmed by the team. A printed stand holds the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved component fit, sensor adjustment, and access for soldered leads. The <a href="./progress.html#mechanical-design-and-fabrication">midpoint report</a> contains labeled CAD model views.</p>
+<p>The new hardware combines analog magnetic sensing, an external ADC, an inductive power stage, and a mechanically unstable suspended magnet. It extends the course’s digital interfaces into physical feedback control. The ESP32 provides a dedicated Wi-Fi access point and a runtime UART separate from USB programming.</p>
 </section>
-<section id="components-in-the-current-work" class="level2">
-<h2 class="anchored" data-anchor-id="components-in-the-current-work">Components in the current work</h2>
+<section id="component-inventory" class="level2">
+<h2 class="anchored" data-anchor-id="component-inventory">Component inventory</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -210,82 +215,123 @@ ul.task-list li input[type="checkbox"] {
 <thead>
 <tr class="header">
 <th>Function</th>
-<th>Current hardware</th>
-<th>Evidence and next check</th>
+<th>Component</th>
+<th>Record</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>MCU monitoring</td>
-<td>STM32L432KC</td>
-<td>SPI RX/TX DMA and USART TX DMA for duty telemetry</td>
+<td>MCU bridge</td>
+<td>NUCLEO-L432KC</td>
+<td>SPI/UART DMA</td>
 </tr>
 <tr class="even">
-<td>Acquisition and feedback</td>
-<td>UPduino v3.1</td>
-<td>ADC, pipelined position conversion, PID, and PWM; stable levitation reported</td>
+<td>Acquisition/control</td>
+<td>UPduino v3.1, iCE40UP5K-SG48</td>
+<td>ADC, conversion, PID, PWM</td>
 </tr>
 <tr class="odd">
+<td>Wi-Fi</td>
+<td>Classic ESP32 DevKit-style USB-C board with CH340C</td>
+<td>Final dashboard board; ESP8266 retained as history</td>
+</tr>
+<tr class="even">
 <td>Hall sensing</td>
-<td>Two DRV5056-family devices</td>
-<td>Wired and tested at different magnet positions; installed A3/A4 positions to be recorded</td>
+<td>Two DRV5056-family analog sensors</td>
+<td>Separate MCP3204 CH0/CH1 inputs</td>
 </tr>
-<tr class="even">
-<td>Analog conversion</td>
+<tr class="odd">
+<td>ADC</td>
 <td>MCP3204</td>
-<td>Hall outputs connected to CH0/CH1; read by FPGA</td>
-</tr>
-<tr class="odd">
-<td>Earlier electromagnet</td>
-<td>Heyiarbeit JF-XP2520-12V, nominal 25 mm × 20 mm</td>
-<td>Received and used in the midpoint PWM tests</td>
+<td>12-bit external SPI ADC</td>
 </tr>
 <tr class="even">
-<td>Later wound coil</td>
-<td>Approximately 350 turns, 28-AWG wire, reported resistance 7.3 ohm</td>
-<td>Discussed during oscillation/levitation tests; record geometry and temperature</td>
+<td>Later coil</td>
+<td>Approximately 350 turns, 28-AWG wire</td>
+<td>Reported resistance 7.3 Ω</td>
 </tr>
 <tr class="odd">
-<td>Low-side switch</td>
-<td>2N7000 in the small-electromagnet test; AO3400A discussed for larger coil</td>
-<td>Later IRLZ44N replacement discussed; latest installed device still needs recording</td>
+<td>Power switch</td>
+<td>N-channel MOSFET</td>
+<td>2N7000 used early; AO3400A and IRLZ44N discussed; installed final part not supplied</td>
 </tr>
 <tr class="even">
-<td>Gate network and flyback</td>
-<td>Midpoint drawing: 1 kΩ series, 47 kΩ gate-to-source, diode across coil</td>
-<td>Confirm installed network, diode part, and switching behaviour for the later coil</td>
+<td>Flyback and gate network</td>
+<td>Diode, series resistor, gate pull-down</td>
+<td>Final part numbers/values not supplied</td>
 </tr>
 <tr class="odd">
-<td>Web interface</td>
-<td>ESP8266</td>
-<td>Duty dashboard implemented; physical UART/ESP validation pending</td>
+<td>Magnet/carrier</td>
+<td>Permanent magnet in printed assembly</td>
+<td>CAD references D68-N52 and DC1 helper disks; final mass not supplied</td>
 </tr>
 <tr class="even">
 <td>Structure</td>
-<td>Printed frame, head, cassette, and sensor mounts</td>
-<td>Physical setup assembled and CAD iterated</td>
+<td>Printed frame and sensor mounts</td>
+<td>Iterated and assembled</td>
 </tr>
 </tbody>
 </table>
-<p>The DRV5056 identification and FPGA-owned ADC connection supersede the DRV5055/MCU-ADC descriptions on earlier pages. The latest schematic does not establish an installed INA240 current sensor, shunt, separate gate driver, or overcurrent comparator. Those proposal components should not be assumed present.</p>
+<p>Download the <a href="hardware/final-components.csv">component inventory CSV</a>. Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied. Blank costs are unknown values, not zero. The <a href="hardware/bom.csv">candidate BOM</a> preserves planning allowances and should not be used as an actual spending total.</p>
+<p>An INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans; the supplied bench record does not establish their installation.</p>
 </section>
 <section id="wiring-revisions" class="level2">
 <h2 class="anchored" data-anchor-id="wiring-revisions">Wiring revisions</h2>
-<p>The current <a href="fpga/pwm_sweeper/pins.pcf">constraints</a> put <strong>PWM on pad 48</strong>, active-low reset on pad 43 with a pull-up, ADC SCK/CS/MOSI/MISO on 44/13/18/9, and MCU SCK/CS/MISO on 21/20/12. The diagram below is the <strong>November 15 power-stage drawing</strong>, whose PWM pad 10 is historical. Earlier pad-36 tests are another revision. Match the physical wiring to the programmed bitstream.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Connection</th>
+<th>Final source assignment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADC SCK / CS / MOSI / MISO</td>
+<td>FPGA P44 / P13 / P18 / P9</td>
+</tr>
+<tr class="even">
+<td>MCU SCK / CS / MISO / MOSI</td>
+<td>FPGA P21 / P20 / P12 / P26</td>
+</tr>
+<tr class="odd">
+<td>MCU SPI endpoints</td>
+<td>STM32 PB3 / PA12 / PB4 / PB5</td>
+</tr>
+<tr class="even">
+<td>PWM / active-low reset</td>
+<td>FPGA P48 / P43</td>
+</tr>
+<tr class="odd">
+<td>STM32 TX to ESP RX</td>
+<td>PA9 / D1 to GPIO16 / D16</td>
+</tr>
+<tr class="even">
+<td>ESP TX to STM32 RX</td>
+<td>GPIO17 / D17 to PA10 / D0</td>
+</tr>
+<tr class="odd">
+<td>UART reference</td>
+<td>Common GND; 3.3 V logic</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="final_test1/fpga/pwm_sweeper/pins.pcf">current constraints</a> and <a href="./web.html#connections">web connections</a>. The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The earlier PA11 CS assignment is superseded by PA12.</p>
+</section>
+<section id="power-stage-and-drawings" class="level2">
+<h2 class="anchored" data-anchor-id="power-stage-and-drawings">Power stage and drawings</h2>
+<p>The low-side MOSFET switches the coil. The flyback diode’s cathode connects to the positive coil rail and its anode to the drain. A shared ground references the FPGA gate drive. Earlier tests used different coils and supply settings; the final operating supply voltage/current and temperature were not supplied as a measured dataset.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assets/progress-report/maglev_schematic_2_power.svg" class="img-fluid figure-img" alt="Historical low-side MOSFET power stage with a flyback diode; current FPGA PWM pad is 48."></p>
-<figcaption>Midpoint low-side switching schematic. Its pad-10 label predates the current pad-48 constraints.</figcaption>
+<p><img src="assets/progress-report/maglev_schematic_2_power.svg" class="img-fluid figure-img" alt="Midpoint low-side MOSFET circuit and flyback diode; historical PWM pad 10."></p>
+<figcaption>Historical November 15 power-stage drawing. The PWM pad-10 label predates final P48; this is not a revised final schematic.</figcaption>
 </figure>
 </div>
-<p>The midpoint circuit uses a 12 V coil rail and common logic/power ground. The flyback diode cathode connects to the positive coil rail and its anode to the MOSFET drain; the gate is driven through the series resistor. The November 20–21 tuning discussion instead reported a 3.5 V supply setting for an initially damped but ultimately oscillating run. Those observations describe different test conditions, not a validated single operating point.</p>
-<p>The <a href="./web.html#connections">web-monitor wiring table</a> adds USART1 PA9/PA10 and the ESP’s regulated 3.3 V supply. Changing a MOSFET package requires checking its own lead assignments and gate-drive suitability; the replacement discussion is not evidence of an updated as-built schematic.</p>
-<p>See the <a href="./progress.html#two-spi-interfaces">sensing sheet and ADC pin map</a>, download the <a href="assets/progress-report/maglev_schematic.docx">editable schematic document</a>, or open the <a href="assets/progress-report/maglev_diagrams.zip">diagram bundle</a>.</p>
+<p>The <a href="assets/progress-report/maglev_schematic.docx">midpoint schematic document</a> and <a href="assets/progress-report/maglev_diagrams.zip">diagram bundle</a> remain available. They preserve development wiring rather than claiming an updated as-built drawing.</p>
 </section>
-<section id="characterization-still-required" class="level2">
-<h2 class="anchored" data-anchor-id="characterization-still-required">Characterization still required</h2>
-<p>Record force versus gap and duty/current using the complete magnet assembly, together with coil resistance, operating temperature, Hall headroom, and repeated position measurements. Approximate supply readings during a sweep are useful observations but do not establish rated coil current or lift at the intended gap. Sustained operation also needs evaluation with the actual printed material and mounting arrangement.</p>
-<p>The <a href="hardware/bom.csv">candidate BOM</a>, <a href="hardware/netlist.md">earlier netlist</a>, and proposal budget are historical planning records. The current schematic and progress report document the bench revision; a final as-built parts list and purchase total remain to be compiled.</p>
+<section id="characterization-record" class="level2">
+<h2 class="anchored" data-anchor-id="characterization-record">Characterization record</h2>
+<p>Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are <a href="./docs/proposal.html">proposal commitments</a>, while the final dashboard commands internal counts. Final assembly photographs and a demonstration video were also not supplied for this revision.</p>
+<p><a href="./final-report.html">Final report</a> | <a href="./results.html">Results</a></p>
 
 
 </section>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Engineering sources and website references for the project.">
+<meta name="description" content="Course, manufacturer, implementation, and website references for MicroPEs.">
 
 <title>References and Acknowledgements – E155 Magnetic Levitation</title>
 <style>
@@ -100,6 +100,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -126,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -158,8 +162,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#technical-references" id="toc-technical-references" class="nav-link active" data-scroll-target="#technical-references">Technical References</a></li>
-  <li><a href="#website-references" id="toc-website-references" class="nav-link" data-scroll-target="#website-references">Website References</a></li>
+  <li><a href="#course-and-project-references" id="toc-course-and-project-references" class="nav-link active" data-scroll-target="#course-and-project-references">Course and project references</a></li>
+  <li><a href="#device-and-tool-documentation" id="toc-device-and-tool-documentation" class="nav-link" data-scroll-target="#device-and-tool-documentation">Device and tool documentation</a></li>
+  <li><a href="#website-references" id="toc-website-references" class="nav-link" data-scroll-target="#website-references">Website references</a></li>
   <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements">Acknowledgements</a></li>
   </ul>
 </nav>
@@ -176,7 +181,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Engineering sources and website references for the project.
+    Course, manufacturer, implementation, and website references for MicroPEs.
   </div>
 </div>
 
@@ -193,25 +198,37 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="technical-references" class="level2">
-<h2 class="anchored" data-anchor-id="technical-references">Technical References</h2>
-<p>The <a href="./docs/references.html">technical reference list</a> contains links to the course materials and manufacturer documentation for the STM32L432KC, UPduino, DRV5055, MCP3204, INA240, and UCC27511. The <a href="./docs/hardware.html">hardware guide</a> explains the candidate part choices.</p>
-<p>The system descriptions on this website are based on the repository’s design, hardware, and protocol notes. The recorded test results come from the <a href="./docs/verification.html">October 15, 2026 verification record</a>.</p>
+<section id="course-and-project-references" class="level2">
+<h2 class="anchored" data-anchor-id="course-and-project-references">Course and project references</h2>
+<ul>
+<li>Harvey Mudd College. <a href="https://hmc-e155.github.io/">E155 course materials</a> and <a href="https://hmc-e155.github.io/project/specs/project-final-report-specs.html">Final Portfolio Specifications</a>. Report organization and deliverables.</li>
+<li>Harvey Mudd College. <a href="https://hmc-e155.github.io/assets/doc/E155%20Development%20Board%20Schematic.pdf">E155 v4 board schematic</a>. Carrier connections and jumper routing.</li>
+<li>MicroPEs team. <a href="https://github.com/ENGR155/macroprocessors">Project repository</a>, <a href="./docs/proposal.html">proposal</a>, <a href="./progress.html">midpoint</a>, and <a href="./updates.html">development updates</a>. Implementation sources and engineering history.</li>
+<li>MicroPEs team. Final project confirmation: physical levitation works and the website passes all website specifications. Basis for the <a href="./results.html">final results</a>.</li>
+</ul>
+</section>
+<section id="device-and-tool-documentation" class="level2">
+<h2 class="anchored" data-anchor-id="device-and-tool-documentation">Device and tool documentation</h2>
+<ul>
+<li>Manufacturer datasheets linked in the <a href="./docs/references.html">technical reference list</a> cover the STM32L432KC, UPduino/iCE40, MCP3204, and earlier candidate power/sensing components. Candidate INA240 and UCC27511 references do not establish installed parts.</li>
+<li>Texas Instruments. <a href="https://www.ti.com/product/DRV5056">DRV5056 analog Hall sensor</a>. Final Hall-sensor family.</li>
+<li>Espressif Systems. <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">Arduino-ESP32 installation</a> and <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/serial.html">UART API</a>. ESP32 programming and dedicated UART1.</li>
+<li>Espressif Systems. <a href="https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html">ESP32 boot-mode selection</a> and <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">DevKitC guide</a>. Chip-family boot and GPIO restrictions; the DevKitC guide does not identify the exact USB-C clone.</li>
+<li>Harvey Mudd College. <a href="https://hmc-e155.github.io/tutorials/tutorial-posts/modelsim-simulation-tutorial/">QuestaSim/ModelSim tutorial</a>. Self-checking HDL testbench workflow.</li>
+</ul>
 </section>
 <section id="website-references" class="level2">
-<h2 class="anchored" data-anchor-id="website-references">Website References</h2>
-<p>We used the following websites as references for the layout and writing:</p>
+<h2 class="anchored" data-anchor-id="website-references">Website references</h2>
 <ul>
-<li><a href="https://maynorb.github.io/E155ProjectSite/">Carlos and Maynor’s E155 Project</a>: simple project pages organized around documentation, MCU design, FPGA design, results, and acknowledgements.</li>
-<li><a href="https://hmc-e155.github.io/">HMC E155</a>: basic Quarto navigation, headings, tables, and documentation links.</li>
-<li><a href="https://stephenthecoder.github.io/engr155-portfolio/">Stephen’s E155 Portfolio</a>: writing style and author information.</li>
-<li><a href="https://jebeandiah.github.io/hmc-e155-portfolio/">Ben’s E155 Portfolio</a>: writing style and author information.</li>
+<li>Carlos and Maynor. <a href="https://maynorb.github.io/E155ProjectSite/">E155 Project</a>. Reference for a straightforward project-report layout.</li>
+<li>Stephen Kanti Mahanty. <a href="https://stephenthecoder.github.io/engr155-portfolio/">E155 Portfolio</a>. Author information and writing reference.</li>
+<li>Ben Lertwachara. <a href="https://jebeandiah.github.io/hmc-e155-portfolio/">E155 Portfolio</a>. Author information and writing reference.</li>
 </ul>
-<p>The website uses Quarto’s Cosmo theme with a few local style adjustments. The technical content describes our magnetic levitation design; it does not reuse the reference project’s results or media.</p>
+<p>The report uses Quarto’s Cosmo theme with local style adjustments. Reference projects supplied layout ideas rather than project results or demonstration media.</p>
 </section>
 <section id="acknowledgements" class="level2">
 <h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
-<p>Course materials and manufacturer datasheets informed the design. Codex assisted with the implementation, documentation, and website, as described on the <a href="./ai.html">AI Use</a> page.</p>
+<p>The E155 course materials and manufacturer documentation informed the project. Stephen Kanti Mahanty and Ben Lertwachara developed and tested MicroPEs. Codex assisted with implementation, documentation, and verification tools, as described on <a href="./ai.html">AI Use</a>. Final hardware and website acceptance are attributed to the team’s confirmation.</p>
 
 
 </section>

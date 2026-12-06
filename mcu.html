@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="STM32 SPI DMA and USART telemetry for the FPGA duty monitor.">
+<meta name="description" content="Final STM32L432KC SPI and UART DMA bridge for ESP32 web control.">
 
 <title>MCU Design – E155 Magnetic Levitation</title>
 <style>
@@ -100,6 +100,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -126,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -158,11 +162,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#current-bench-role" id="toc-current-bench-role" class="nav-link active" data-scroll-target="#current-bench-role">Current bench role</a></li>
-  <li><a href="#dma-and-sample-handling" id="toc-dma-and-sample-handling" class="nav-link" data-scroll-target="#dma-and-sample-handling">DMA and sample handling</a></li>
-  <li><a href="#esp8266-telemetry" id="toc-esp8266-telemetry" class="nav-link" data-scroll-target="#esp8266-telemetry">ESP8266 telemetry</a></li>
-  <li><a href="#standalone-experiment-and-validation" id="toc-standalone-experiment-and-validation" class="nav-link" data-scroll-target="#standalone-experiment-and-validation">Standalone experiment and validation</a></li>
-  <li><a href="#earlier-application-sources" id="toc-earlier-application-sources" class="nav-link" data-scroll-target="#earlier-application-sources">Earlier application sources</a></li>
+  <li><a href="#final-role" id="toc-final-role" class="nav-link active" data-scroll-target="#final-role">Final role</a></li>
+  <li><a href="#spi-framing-and-target-handling" id="toc-spi-framing-and-target-handling" class="nav-link" data-scroll-target="#spi-framing-and-target-handling">SPI framing and target handling</a></li>
+  <li><a href="#dma-and-uart" id="toc-dma-and-uart" class="nav-link" data-scroll-target="#dma-and-uart">DMA and UART</a></li>
   </ul>
 </nav>
     </div>
@@ -178,7 +180,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    STM32 SPI DMA and USART telemetry for the FPGA duty monitor.
+    Final STM32L432KC SPI and UART DMA bridge for ESP32 web control.
   </div>
 </div>
 
@@ -195,57 +197,94 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="current-bench-role" class="level2">
-<h2 class="anchored" data-anchor-id="current-bench-role">Current bench role</h2>
-<p>The STM32L432KC monitors the FPGA controller and sends telemetry to the ESP8266. Acquisition, position conversion, PID, and PWM run in the FPGA. The STM32 does not sample the MCP3204 or schedule levitation feedback in this revision.</p>
-<p>The full <a href="mcu/finalprojectsp.emProject">finalprojectsp.emProject</a> selects <a href="mcu/src/main.c">mcu/src/main.c</a>. It reads a <strong>16-bit, mode-0, MSB-first SPI word at nominally 125 kHz</strong>, once every <strong>25 ms</strong>. The current top exports 8-bit PWM duty in that word. <code>maglev_web.emProject</code> builds the same application.</p>
+<section id="final-role" class="level2">
+<h2 class="anchored" data-anchor-id="final-role">Final role</h2>
+<p>The STM32L432KC exchanges target and telemetry data between the FPGA and ESP32. The FPGA owns ADC acquisition, position conversion, PID, and PWM. The final runtime project is <a href="final_test1/mcu/finalprojectsp.emProject">finalprojectsp.emProject</a>, selecting <a href="final_test1/mcu/src/main.c">main.c</a>. Supporting headers, startup code, and linker files require the full repository checkout.</p>
+</section>
+<section id="spi-framing-and-target-handling" class="level2">
+<h2 class="anchored" data-anchor-id="spi-framing-and-target-handling">SPI framing and target handling</h2>
+<p>The current local MCU source sends <strong>three bytes under one CS assertion</strong>, mode 0, MSB first, nominally 125 kHz. It schedules a transfer every <strong>25 ms</strong>.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Signal</th>
-<th>MCU pin</th>
-<th style="text-align: right;">FPGA pad</th>
+<th style="text-align: right;">Byte</th>
+<th>MOSI</th>
+<th>MISO</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>SCK</td>
-<td>PB3</td>
-<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td>Ignored</td>
+<td>Duty</td>
 </tr>
 <tr class="even">
-<td>Manual CS</td>
-<td>PA11</td>
-<td style="text-align: right;">20</td>
+<td style="text-align: right;">1</td>
+<td>Target high byte</td>
+<td>Position high byte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>Target low byte</td>
+<td>Position low byte</td>
+</tr>
+</tbody>
+</table>
+<p>The source expects target application at the next CS falling edge and limits subsequent steps to 19 counts per transaction. User targets are integers from 240 to 325. Target fields are software estimates; replies explicitly contain <code>setpoint_confirmed:false</code> and <code>target_source:"software_estimate"</code>. SET replies remain <code>unconfirmed</code> because this protocol carries no FPGA acknowledgment.</p>
+<p>The frame has no checksum, header, or conversion-valid bit. The MCU rejects an all-ones response and tracks transport errors, but those checks do not prove data integrity. The team’s working levitation result is separate from transport plausibility.</p>
+<p><strong>Source revision:</strong> the saved FPGA top uses a 112-bit <code>gap_link</code>, which differs from this MCU. See <a href="./final-report.html#source-reproducibility">source reproducibility</a>. The earlier seven-word framing and acknowledgment tests describe that other revision.</p>
+</section>
+<section id="dma-and-uart" class="level2">
+<h2 class="anchored" data-anchor-id="dma-and-uart">DMA and UART</h2>
+<p>DMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. DMA buffers are placed in accessible SRAM. USART1 reception uses interrupts and a ring buffer; timeouts clear incomplete transfers.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>STM32</th>
+<th>Endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SPI SCK</td>
+<td>PB3</td>
+<td>FPGA P21</td>
+</tr>
+<tr class="even">
+<td>CS</td>
+<td>PA12</td>
+<td>FPGA P20</td>
 </tr>
 <tr class="odd">
 <td>MISO</td>
 <td>PB4</td>
-<td style="text-align: right;">12</td>
+<td>FPGA P12</td>
+</tr>
+<tr class="even">
+<td>MOSI</td>
+<td>PB5</td>
+<td>FPGA P26</td>
+</tr>
+<tr class="odd">
+<td>UART TX</td>
+<td>PA9 / D1</td>
+<td>ESP32 GPIO16 RX</td>
+</tr>
+<tr class="even">
+<td>UART RX</td>
+<td>PA10 / D0</td>
+<td>ESP32 GPIO17 TX</td>
+</tr>
+<tr class="odd">
+<td>Ground</td>
+<td>GND</td>
+<td>ESP32 and FPGA ground</td>
 </tr>
 </tbody>
 </table>
-<p>The FPGA sender has no MCU-command input. The dummy transmit halfword supplies clocks; it does not write a setpoint or gains. USART1 connects PA9 TX to ESP RX and PA10 RX to ESP TX at 125000 baud, 8N1. See the <a href="./web.html">web-monitor guide</a> for the complete connection table.</p>
-</section>
-<section id="dma-and-sample-handling" class="level2">
-<h2 class="anchored" data-anchor-id="dma-and-sample-handling">DMA and sample handling</h2>
-<p>DMA1 channel 3 sends a dummy halfword, channel 2 receives the FPGA response, and channel 4 transmits UART telemetry replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers and the response buffer are placed in DMA-accessible SRAM. The application holds CS through the SPI transfer and handles timeout/error conditions without moving control into the MCU.</p>
-<p><code>fpga_word</code> holds the latest received word. <code>read_count</code> counts completed reads; <code>fpga_average</code> is a ten-sample average in <strong>duty counts</strong>. A nonzero high byte increments <code>rejected_count</code> and invalidates the display until a valid sample arrives; timeouts increment <code>spi_failures</code>. In-range corruption can still pass this range check. These variables no longer represent a signed Hall difference or calibrated position.</p>
-</section>
-<section id="esp8266-telemetry" class="level2">
-<h2 class="anchored" data-anchor-id="esp8266-telemetry">ESP8266 telemetry</h2>
-<p>The ESP requests status using the <code>@M1</code> UART protocol. The STM32 returns one JSON line with schema <code>pwm-duty-v1</code>, a matching request ID, duty, sample age, source PID defaults, and communication error counters. The dashboard plots duty and exports CSV. Its next request starts 100 ms after the previous response, independently of the MCU’s 40 Hz sampling and the FPGA loop.</p>
-<p>The source coefficients are Kp 1200, Ki 30, and Kd 11042. They are not live readback. Gain writes are disabled, and neither internal position nor setpoint is exported. Gap control needs a defined bidirectional FPGA interface and physical calibration; the present duty monitor does not provide it. SPI/UART failures are communication status, not measured controller fault or coil-current telemetry.</p>
-</section>
-<section id="standalone-experiment-and-validation" class="level2">
-<h2 class="anchored" data-anchor-id="standalone-experiment-and-validation">Standalone experiment and validation</h2>
-<p><a href="mcu/src/main_nov18.c">main_nov18.c</a>, built by <a href="mcu/maglev_spi_nov18.emProject">maglev_spi_nov18.emProject</a>, remains the standalone polling experiment. It is intentionally separate from the DMA application. The older <a href="simple_byte/README.md">one-byte guide</a> records the <code>0xA5 / 165</code> communication test; its code and meaning must not be mixed with the current duty-monitor schema.</p>
-<p>The recent monitor work records successful STM32 Debug/Release builds and simulator DMA/dashboard checks. This documentation update does not rerun them. The ESP8266 target build and physical end-to-end telemetry check remain outstanding; the team’s stable-levitation report refers to the FPGA controller.</p>
-</section>
-<section id="earlier-application-sources" class="level2">
-<h2 class="anchored" data-anchor-id="earlier-application-sources">Earlier application sources</h2>
-<p><a href="firmware/src/main.c">main.c</a>, <a href="firmware/src/control.c">control.c</a>, <a href="firmware/src/board_stm32l432.c">board_stm32l432.c</a>, <a href="firmware/src/protocol.c">protocol.c</a>, and <a href="firmware/src/web.c">web.c</a> belong to the earlier full application. Their ADC/DMA ownership and current-command packet should not be treated as the current bench contract.</p>
-<p><a href="./progress.html">Progress report</a> | <a href="./design.html">Current signal paths</a> | <a href="./results.html">Recorded results</a></p>
+<p>UART runs at <strong>125000 baud, 8N1</strong>. Requests use <code>@M1 &lt;requestId&gt; GET</code> or <code>SET &lt;target&gt;</code>; replies echo the ID and carry JSON with schema <code>maglev-gap-v1</code>. Telemetry includes position, estimated active target, goal, duty, sample age, and error counters. The local MCU retains a legacy <code>pid_defaults</code> field; the final dashboard ignores it and displays no PID constants.</p>
+<p><a href="./final-report.html">Final report</a> | <a href="./web.html">Web interface</a> | <a href="./fpga.html">FPGA</a></p>
 
 
 </section>

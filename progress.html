@@ -101,6 +101,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -127,7 +131,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -216,6 +220,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p>The completed system now levitates successfully, and the team confirms all website specifications pass. See the <a href="./final-report.html">final report</a> for the ESP32 interface and final implementation. The text and drawings below preserve the midpoint status.</p>
 <p>This report preserves the build and test status at the midpoint. The <a href="./updates.html">November 30 update</a> records the later pipelined PID controller and stable-levitation report, STM32 DMA, and ESP8266 duty monitor. Current <a href="fpga/pwm_sweeper/pins.pcf">constraints</a> use PWM pad 48; the pad-10 diagrams and pin table below describe the earlier wiring. The current SPI word carries duty rather than the ADC difference.</p>
 </div>
 </div>
@@ -499,7 +504,7 @@ Figure&nbsp;4: Presentation view of the MCU and FPGA functions and their separat
 </section>
 <section id="code-written-and-next-integration-steps" class="level2">
 <h2 class="anchored" data-anchor-id="code-written-and-next-integration-steps">Code written and next integration steps</h2>
-<p>The current bench source includes the <a href="fpga/pwm_sweeper/top.sv">FPGA top module</a>, <a href="fpga/pwm_sweeper/adc_spi.sv">ADC interface</a>, <a href="fpga/pwm_sweeper/spi_byte_tx.sv">word sender</a>, <a href="fpga/pwm_sweeper/sweep_8bit.sv">duty sweeper</a>, <a href="fpga/pwm_sweeper/pwm.sv">PWM generator</a>, and <a href="simple_byte/main.c">MCU receive program</a>. The older full-application firmware and HDL remain in the repository, but their earlier simulations do not establish that the present bench configuration is integrated or stable.</p>
+<p>The midpoint bench source included the <a href="fpga/pwm_sweeper/top.sv">FPGA top module</a>, <a href="fpga/pwm_sweeper/adc_spi.sv">ADC interface</a>, a word sender (historical filename <code>spi_byte_tx.sv</code>, no longer present at that path), <a href="fpga/pwm_sweeper/sweep_8bit.sv">duty sweeper</a>, <a href="fpga/pwm_sweeper/pwm.sv">PWM generator</a>, and <a href="simple_byte/main.c">MCU receive program</a>. The older full-application firmware and HDL remain in the repository, but their earlier simulations did not establish that the midpoint bench configuration was integrated or stable.</p>
 <p>Our next steps are to make the two-channel readout repeatable, check coherent 16-bit transfers, calibrate the readings against known positions, and measure the electromagnet’s usable actuation range. We can then connect the sensing path to the control law, tune the complete system, and test sustained levitation and commanded motion. Timing, position accuracy, temperature, and shutdown behavior will be reported from those measurements.</p>
 <p><a href="./results.html">Results and evidence</a> | <a href="./design.html">Current system design</a> | <a href="./docs/proposal.html">Proposal baseline</a></p>
 

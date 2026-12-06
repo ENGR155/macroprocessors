@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="ENGR 155 project by Stephen Kanti Mahanty and Ben Lertwachara.">
+<meta name="description" content="Completed MicroPEs levitator and ESP32 dashboard by Stephen Kanti Mahanty and Ben Lertwachara.">
 
 <title>Magnetic Levitation – E155 Magnetic Levitation</title>
 <style>
@@ -100,6 +100,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -126,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -166,7 +170,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    ENGR 155 project by Stephen Kanti Mahanty and Ben Lertwachara.
+    Completed MicroPEs levitator and ESP32 dashboard by Stephen Kanti Mahanty and Ben Lertwachara.
   </div>
 </div>
 
@@ -183,31 +187,61 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses an STM32L432KC MCU and UPduino FPGA to control a suspended magnet and payload.</p>
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Our target is a <strong>10 g total suspended mass</strong>, including magnet, carrier, and object, moving between <strong>10 and 20 mm surface gaps</strong> below an electromagnet. The printed setup now supports Hall sensing, FPGA acquisition and position conversion, and FPGA PID control. The team reports stable levitation with the latest pipelined controller. The target mass, physical gap range, and full motion demonstration still need measured acceptance evidence.</p>
-<p>The separate <a href="./web.html">ESP8266 web monitor</a> displays PWM duty through STM32 SPI/UART DMA. The proposal’s live gap graph, remote target and gain changes, coil current, and controller fault display require additional interfaces.</p>
-</section>
-<section id="project-status---november-30-2026" class="level2">
-<h2 class="anchored" data-anchor-id="project-status---november-30-2026">Project Status - November 30, 2026</h2>
-<p>Since the midpoint, increased ADC sampling time improved position-readout stability, and the new pipelined conversion/PID batch achieved stable levitation according to the latest project tests. The current FPGA sweeps an internal position setpoint from 260 to 312 counts and exports its 8-bit PID duty over a 16-bit SPI link. PWM now uses FPGA pad 48.</p>
-<p><strong><a href="./updates.html">Read the latest project update</a></strong> for the controller, coil experiments, DMA monitor, and remaining work. The <a href="./progress.html">November 15 midpoint report</a> preserves the earlier CAD, schematic, and subsystem tests. Stable suspension is reported separately from independent gap accuracy, long-duration operation, and completion of the proposal’s web-controlled demonstration.</p>
+<p>We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses magnetic-field feedback to suspend a magnet beneath an electromagnet, with an FPGA controller and a local web interface.</p>
+<section id="final-project" class="level2">
+<h2 class="anchored" data-anchor-id="final-project">Final project</h2>
+<p><strong>The levitator works, and the website passes all website specifications</strong>, as confirmed by the team at project completion. The final ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export.</p>
+<p><strong><a href="./final-report.html">Read the final report</a></strong> for the abstract, system architecture, implementation, results, development decisions, and source record.</p>
+<p>The FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are <strong>240–325 internal counts</strong>; the dashboard omits PID constants.</p>
 </section>
 <section id="documentation" class="level2">
 <h2 class="anchored" data-anchor-id="documentation">Documentation</h2>
-<ul>
-<li><a href="./updates.html">Latest Updates</a>: stable levitation, pipelined control, DMA, and monitoring.</li>
-<li><a href="./progress.html">Midpoint Report</a>: dated CAD, wiring, and subsystem development record.</li>
-<li><a href="./design.html">System Design</a>: FPGA feedback loop and separate telemetry path.</li>
-<li><a href="./mcu.html">MCU Design</a>: 16-bit SPI DMA and UART telemetry.</li>
-<li><a href="./fpga.html">FPGA Design</a>: ADC timing, position conversion, PID, and current pins.</li>
-<li><a href="./web.html">Web Monitor</a>: ESP8266 setup, PWM dashboard, and interface limits.</li>
-<li><a href="./hardware.html">Hardware</a>: assembled parts, printed structure, and remaining characterization.</li>
-<li><a href="./docs/proposal.html">Proposal and Specifications</a>: commitments and proposal downloads.</li>
-<li><a href="./documentation.html">Documentation</a>: current sources and earlier engineering guides.</li>
-<li><a href="./results.html">Results</a>: dated evidence and measurements still needed.</li>
-</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="./final-report.html">Final Report</a></td>
+<td>Complete project narrative, final outcome, architecture, and limitations</td>
+</tr>
+<tr class="even">
+<td><a href="./design.html">System Design</a></td>
+<td>Feedback loop, communication paths, and position representation</td>
+</tr>
+<tr class="odd">
+<td><a href="./mcu.html">MCU</a> / <a href="./fpga.html">FPGA</a></td>
+<td>DMA bridge, acquisition, PID, PWM, and source revisions</td>
+</tr>
+<tr class="even">
+<td><a href="./web.html">Web Interface</a></td>
+<td>ESP32 dashboard, connections, API, and operation</td>
+</tr>
+<tr class="odd">
+<td><a href="./hardware.html">Hardware</a></td>
+<td>Printed structure, sensing, power stage, component inventory</td>
+</tr>
+<tr class="even">
+<td><a href="./results.html">Results</a></td>
+<td>Final acceptance and source-derived parameters</td>
+</tr>
+<tr class="odd">
+<td><a href="./documentation.html">Documentation</a></td>
+<td>Source files, build instructions, and report materials</td>
+</tr>
+<tr class="even">
+<td><a href="./updates.html">Development Updates</a> / <a href="./progress.html">Midpoint Report</a></td>
+<td>Dated engineering history</td>
+</tr>
+<tr class="odd">
+<td><a href="./docs/proposal.html">Proposal</a> / <a href="./docs/checkoff.html">Specification Record</a></td>
+<td>Original commitments and final scope</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="authors" class="level2">
 <h2 class="anchored" data-anchor-id="authors">Authors</h2>

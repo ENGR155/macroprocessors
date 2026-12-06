@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>ENGR 155 deliverables and evidence map – E155 Magnetic Levitation</title>
+<title>ENGR 155 Final Portfolio Materials – E155 Magnetic Levitation</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -99,6 +99,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -125,7 +129,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="../web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -157,10 +161,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#engr-155-deliverables-and-evidence-map" id="toc-engr-155-deliverables-and-evidence-map" class="nav-link active" data-scroll-target="#engr-155-deliverables-and-evidence-map">ENGR 155 deliverables and evidence map</a>
-  <ul class="collapse">
-  <li><a href="#relative-six-week-work-plan" id="toc-relative-six-week-work-plan" class="nav-link" data-scroll-target="#relative-six-week-work-plan">Relative six-week work plan</a></li>
-  </ul></li>
+  <li><a href="#engr-155-final-portfolio-material-map" id="toc-engr-155-final-portfolio-material-map" class="nav-link active" data-scroll-target="#engr-155-final-portfolio-material-map">ENGR 155 final portfolio material map</a></li>
   </ul>
 </nav>
     </div>
@@ -171,7 +172,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">ENGR 155 deliverables and evidence map</h1>
+<h1 class="title">ENGR 155 Final Portfolio Materials</h1>
 </div>
 
 
@@ -188,127 +189,85 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Earlier implementation reference
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This guide preserves an earlier MCU-position/FPGA-current implementation or its planning and tests. The current build puts ADC acquisition, pipelined position conversion, PID, and PWM in the FPGA; the STM32 uses SPI/UART DMA for duty telemetry. See <a href="../updates.html">latest updates</a>, <a href="../design.html">current system design</a>, and <a href="../web.html">web monitor</a>. These historical procedures and checks do not validate the current controller.</p>
-</div>
-</div>
-<p><a href="../documentation.html">Documentation</a> / Technical guide</p>
-<section id="engr-155-deliverables-and-evidence-map" class="level1">
-<h1>ENGR 155 deliverables and evidence map</h1>
-<p>Reviewed the <a href="https://hmc-e155.github.io/project/final-project-requirements.html">project requirements</a> and linked rubrics on 2026-10-15. Confirm the current year’s dates and purchasing policy with the instructors: the posted calendar includes specific month/day entries without establishing that they are this year’s schedule, and the budget section is marked under construction.</p>
+<p><a href="../documentation.html">Documentation</a> / Final portfolio</p>
+<section id="engr-155-final-portfolio-material-map" class="level1">
+<h1>ENGR 155 final portfolio material map</h1>
+<p>The team confirms a working levitator and a website that passes all website specifications. The <a href="../final-report.html">final report</a> consolidates the completed project’s operation and outcome. The <a href="https://hmc-e155.github.io/project/specs/project-final-report-specs.html">E155 final portfolio rubric</a> supplies the course’s report requirements.</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>Course item</th>
-<th>Prepared here</th>
-<th>Still requires team/hardware work</th>
+<th>Report material</th>
+<th>Location</th>
+<th>Evidence note</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Proposal: concise design, measurable commitment, division of work, budget, calculations, interfaces</td>
-<td>docs/proposal.md; design.md; hardware/bom.csv</td>
-<td>Feasibility measurements, exact parts/prices, named owners, instructor review; paginate to the stated limit</td>
+<td>Abstract and system overview</td>
+<td><a href="../final-report.html">Final report</a></td>
+<td>Final operating architecture</td>
 </tr>
 <tr class="even">
-<td>Design review: overview plus a specific unsolved technical problem</td>
-<td>docs/design-review.md</td>
-<td>Team presentation and discussion</td>
+<td>MCU overview</td>
+<td><a href="../mcu.html">MCU</a></td>
+<td>SPI/UART DMA and current three-byte protocol</td>
 </tr>
 <tr class="odd">
-<td>Midpoint: working hardware progress, circuit/logic/routine documentation</td>
-<td>docs/midpoint.md; design.md; hardware/netlist.md</td>
-<td>Real working demonstration, CAD schematic, factual status</td>
+<td>FPGA overview</td>
+<td><a href="../fpga.html">FPGA</a></td>
+<td>Acquisition, conversion, PID, PWM, saved link revision</td>
 </tr>
 <tr class="even">
-<td>Checkoff: specification-by-specification outcome with technical evidence</td>
-<td>docs/checkoff.md</td>
-<td>Execute and explain every acceptance test</td>
+<td>New hardware</td>
+<td><a href="../hardware.html">Hardware</a></td>
+<td>Sensing, ADC, power stage, stand, ESP32</td>
 </tr>
 <tr class="odd">
-<td>Final portfolio: reproducible design, source, new hardware, results, references, team and acknowledgements</td>
-<td>index.qmd; docs; firmware; fpga</td>
-<td>Final CAD, data, photos/video, bios, acknowledgements, publication</td>
+<td>Component quantities, part numbers, prices</td>
+<td><a href="../hardware/final-components.csv">Component inventory</a></td>
+<td>Known parts listed; exact final prices and some ordering codes not supplied</td>
+</tr>
+<tr class="even">
+<td>Results</td>
+<td><a href="../results.html">Results</a></td>
+<td>Team’s final acceptance and source-derived parameters</td>
+</tr>
+<tr class="odd">
+<td>Team biographies and personal links</td>
+<td><a href="../about.html">About</a></td>
+<td>Stephen and Ben</td>
+</tr>
+<tr class="even">
+<td>References and acknowledgements</td>
+<td><a href="../references.html">References</a> / <a href="../ai.html">AI Use</a></td>
+<td>Sources and assistance</td>
+</tr>
+<tr class="odd">
+<td>Software and HDL</td>
+<td><a href="https://github.com/ENGR155/macroprocessors">Repository</a> / <a href="../documentation.html">Documentation</a></td>
+<td>Local MCU and saved FPGA protocol revisions differ</td>
+</tr>
+<tr class="even">
+<td>Block diagram</td>
+<td><a href="../final-report.html#system-architecture">Final architecture</a></td>
+<td>Owners, protocols, and internal data widths</td>
+</tr>
+<tr class="odd">
+<td>Schematics</td>
+<td><a href="../progress.html">Midpoint report</a></td>
+<td>Historical CAD drawings; final pin changes labeled</td>
+</tr>
+<tr class="even">
+<td>Final photos and demonstration video</td>
+<td>Not supplied for this revision</td>
+<td>CAD views are not final photographs</td>
 </tr>
 </tbody>
 </table>
-<p>Both the MCU and FPGA have nontrivial roles. The Hall sensors, external ADC, power switch/current sensing, and cascaded control are the new hardware/system elements. Timer-based scheduling, calibrated estimation, and independent HDL supervision provide technical content beyond a web slider and PWM pin.</p>
-<p>The <a href="https://hmc-e155.github.io/project/specs/project-proposal-specs.html">proposal rubric</a>, <a href="https://hmc-e155.github.io/project/specs/project-midpoint-specs.html">midpoint rubric</a>, <a href="https://hmc-e155.github.io/project/specs/project-checkoff-specs.html">checkoff rubric</a>, and <a href="https://hmc-e155.github.io/project/specs/project-final-report-specs.html">final portfolio rubric</a> remain authoritative. They do not make unmeasured specifications successful. Keep results factual and source code readable. Follow the linked general lab documentation guidance for circuit labels, readable figures, and technical explanation.</p>
-<section id="relative-six-week-work-plan" class="level2">
-<h2 class="anchored" data-anchor-id="relative-six-week-work-plan">Relative six-week work plan</h2>
-<p>Role A is the sensor/control lead; Role B is the power/FPGA lead. Assign actual team names before submitting; both review integration and evidence. Adapt week boundaries to verified course deadlines.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Week</th>
-<th>Role A</th>
-<th>Role B</th>
-<th>Dependency / exit</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>Hall/object observability experiments, 6 h</td>
-<td>Coil force/thermal characterization, 6 h</td>
-<td>Usable object/gap/current interval; freeze proposal scope</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>MCU UART/SPI and independent current scaling, 5 h</td>
-<td>ADC/PWM/interlock on supported load, 7 h</td>
-<td>Digital captures and physical cutoff verified</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td>Current calibration logging and web checks, 5 h</td>
-<td>Quantized current PI tuning, 6 h</td>
-<td>Stable measured current response</td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td>Hall holdout calibration and supported PD tuning, 8 h</td>
-<td>Sensor timing/noise and current-decay improvements, 6 h</td>
-<td>Riskiest sensing/control problem demonstrated at midpoint</td>
-</tr>
-<tr class="odd">
-<td>5</td>
-<td>Expand/test commanded gap interval, 6 h</td>
-<td>Disturbance/fault/thermal tests, 6 h</td>
-<td>All agreed performance targets evaluated</td>
-</tr>
-<tr class="even">
-<td>6</td>
-<td>Quantitative results, portfolio, 6 h</td>
-<td>Final CAD, photos/video, 6 h</td>
-<td>Reproducible final checkoff and published team report</td>
-</tr>
-</tbody>
-</table>
-<p>Do not order extra channels or expand to two levitators before the single-object sensing and stability gates pass.</p>
+<p>The final website acceptance is the team’s outcome report. It does not create missing media, prices, measurements, or a matching source archive. The report keeps those limitations visible without replacing successful levitation with an earlier development status.</p>
+<p>Original <a href="../docs/proposal.html">proposal</a>, <a href="../progress.html">midpoint</a>, and <a href="../docs/checkoff.html">checkoff record</a> remain accessible. The earlier six-week plan and MCU-position/FPGA-current architecture have been superseded by the final FPGA feedback loop and STM32/ESP32 bridge.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

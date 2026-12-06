@@ -1,7 +1,7 @@
 module pipelined_pid_controller #(
-    parameter logic signed [15:0] KP = 1200, //1000
-    parameter logic signed [15:0] KI = 30, //10
-    parameter logic signed [15:0] KD = 11042 //10000
+    parameter logic signed [15:0] KP = 1900, //1800
+    parameter logic signed [15:0] KI = 1000, //400
+    parameter logic signed [15:0] KD = 14500 //13000
     ) (
     input  logic        clk,
     input  logic        n_reset,
@@ -19,15 +19,17 @@ module pipelined_pid_controller #(
     logic signed [15:0] last_state0, last_state1, last_state2, last_state3;
 
     logic signed [15:0] delta, next_delta;
-    dsp_addsub #(1'b1) del_sub (current_state, last_state3, next_delta);
+    // dsp_addsub #(1'b1) del_sub (current_state, last_state2, next_delta);
+    dsp_addsub #(1'b1) del_sub (error, last_state2, next_delta);
+    // logic signed [31:0] p_scaled, next_p_scaled,  next_d_scaled, d_scaled,  next_accumulation,accumulation, next_PI, PI, PID, next_PID;
+    logic signed [31:0] p_scaled,  d_scaled,  accumulation, next_PI, PI, PID, next_PID;
 
-    logic signed [31:0] p_scaled, next_p_scaled,  next_d_scaled, d_scaled,  next_accumulation,accumulation, next_PI, PI, PID, next_PID;
-    dsp_mac#(1'b0, 1'b1, 1'b1) p_scaler(clk, n_reset, 1'b1,KP, error, next_p_scaled);
+    dsp_mac#(1'b0, 1'b1, 1'b1) p_scaler(clk, n_reset, 1'b1,KP, error, p_scaled);
     // dsp_mac i_scaler(1'b1, 1'b1, 1'b1,KI, error, next_i_scaled);
-    dsp_mac #(1'b0, 1'b1, 1'b1) d_scaler(clk, n_reset, 1'b1,KD,  delta, next_d_scaled);
+    dsp_mac #(1'b0, 1'b1, 1'b1) d_scaler(clk, n_reset, 1'b1,KD,  delta, d_scaled);
 
-    dsp_mac #(1'b1, 1'b1, 1'b1)accumulator (clk, n_reset, enable&&(counter==10),error, KI, next_accumulation);
-    dsp_addsub PI_add (p_scaled,   accumulation, next_PI);
+    dsp_mac #(1'b1, 1'b1, 1'b1)accumulator (clk, n_reset, enable&&(counter==10),error, KI, accumulation);
+    dsp_addsub PI_add (p_scaled,   $signed(accumulation[31:10]), next_PI);
     dsp_addsub PID_add (PI, d_scaled, next_PID);
     // assign out = PID;
     // assign debug = accumulation;
@@ -38,15 +40,19 @@ module pipelined_pid_controller #(
     begin
         error <='0;
         delta<='0;
-        p_scaled <= '0;
-        d_scaled <= '0;
-        accumulation <= '0;
+        // p_scaled <= '0;
+        // d_scaled <= '0;
+        // accumulation <= '0;
         PI<='0;
         PID<='0;
-        last_state0<=current_state;
-        last_state1<=current_state;
-        last_state2<=current_state;
-        last_state3<=current_state;
+        last_state0<=error;
+        last_state1<=error;
+        last_state2<=error;
+        last_state3<=error;
+        // last_state0<=current_state;
+        // last_state1<=current_state;
+        // last_state2<=current_state;
+        // last_state3<=current_state;
         counter<='0;
     
     end
@@ -68,16 +74,17 @@ module pipelined_pid_controller #(
         else
         begin
             error<=next_error;
-            accumulation<=$signed(next_accumulation[31:10]);
-            p_scaled <=next_p_scaled;
-            d_scaled <= next_d_scaled;
+            // accumulation<=$signed(next_accumulation[31:10]);
+            // p_scaled <=next_p_scaled;
+            // d_scaled <= next_d_scaled;
             PI<=next_PI;
             PID<=next_PID;
             counter<= counter+1;
             if(counter==4'd2)
             begin
                 // debug<=accumulation;
-              last_state0 <= current_state;
+            //   last_state0 <= current_state;
+            last_state0 <= error;
               last_state1<=last_state0;
               last_state2<=last_state1;
               last_state3<=last_state2;
@@ -94,8 +101,8 @@ module pipelined_pid_controller #(
         error<='0;
         delta<='0;
         
-        p_scaled <= '0;
-        d_scaled <= '0;
+        // p_scaled <= '0;
+        // d_scaled <= '0;
         PI<='0;
         PID<='0;
         counter<='0;

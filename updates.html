@@ -101,6 +101,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link active" href="./updates.html" aria-current="page"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -127,7 +131,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -204,6 +208,19 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Final project completed
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The team now confirms working physical levitation and a website that passes all website specifications. The final web board is an ESP32, with position targets, live plots, and CSV export; PID controls and display are omitted. Read the <a href="./final-report.html">final report</a> and <a href="./web.html">current interface</a>. The November 30 text below is a historical development record, including the earlier duty-only monitor and gains.</p>
+</div>
+</div>
 <p>The latest project tests have progressed from separate sensing and actuation experiments to <strong>working FPGA PID control and stable levitation</strong>, as reported by the team on November 30. The current controller uses the pipelined position-conversion and PID modules. A separate STM32/ESP8266 application now provides a web monitor without moving the feedback loop out of the FPGA.</p>
 <p>The web interface currently displays <strong>PWM duty</strong>, not the internal position estimate or a measured gap. Its gain values describe the FPGA source defaults; they are not live gain readback, and gain writes are disabled. These distinctions matter when comparing the current build with the proposal’s requested position graph and web controls.</p>
 <section id="changes-since-the-midpoint" class="level2">

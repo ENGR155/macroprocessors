@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="ESP8266 dashboard, STM32 DMA telemetry, wiring, setup, and current interface limits.">
+<meta name="description" content="Completed ESP32 position dashboard, runtime connections, API, and CSV export.">
 
-<title>Web Monitor – E155 Magnetic Levitation</title>
+<title>Web Interface – E155 Magnetic Levitation</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -100,6 +100,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -126,7 +130,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="./web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -158,11 +162,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#current-interface" id="toc-current-interface" class="nav-link active" data-scroll-target="#current-interface">Current interface</a></li>
+  <li><a href="#final-interface" id="toc-final-interface" class="nav-link active" data-scroll-target="#final-interface">Final interface</a></li>
   <li><a href="#connections" id="toc-connections" class="nav-link" data-scroll-target="#connections">Connections</a></li>
-  <li><a href="#programs-and-setup" id="toc-programs-and-setup" class="nav-link" data-scroll-target="#programs-and-setup">Programs and setup</a></li>
-  <li><a href="#dma-and-data-interpretation" id="toc-dma-and-data-interpretation" class="nav-link" data-scroll-target="#dma-and-data-interpretation">DMA and data interpretation</a></li>
-  <li><a href="#protocol-and-verification" id="toc-protocol-and-verification" class="nav-link" data-scroll-target="#protocol-and-verification">Protocol and verification</a></li>
+  <li><a href="#operation" id="toc-operation" class="nav-link" data-scroll-target="#operation">Operation</a></li>
+  <li><a href="#api-and-telemetry" id="toc-api-and-telemetry" class="nav-link" data-scroll-target="#api-and-telemetry">API and telemetry</a></li>
+  <li><a href="#source-and-history" id="toc-source-and-history" class="nav-link" data-scroll-target="#source-and-history">Source and history</a></li>
   </ul>
 </nav>
     </div>
@@ -173,12 +177,12 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Web Monitor</h1>
+<h1 class="title">Web Interface</h1>
 </div>
 
 <div>
   <div class="description">
-    ESP8266 dashboard, STM32 DMA telemetry, wiring, setup, and current interface limits.
+    Completed ESP32 position dashboard, runtime connections, API, and CSV export.
   </div>
 </div>
 
@@ -195,44 +199,14 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="current-interface" class="level2">
-<h2 class="anchored" data-anchor-id="current-interface">Current interface</h2>
-<p>The ESP8266 serves a local dashboard for the FPGA controller’s <strong>PWM duty</strong>. The STM32 reads the duty over SPI and answers the ESP’s UART requests. Levitation continues in the FPGA independently of browser polling. This embedded dashboard is separate from the Quarto report website.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Available now in the source</th>
-<th>Requires additional integration</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Raw duty count and percentage</td>
-<td>Internal position estimate and calibrated gap</td>
-</tr>
-<tr class="even">
-<td>Rolling 60-second plot and CSV export</td>
-<td>Browser-commanded position setpoint</td>
-</tr>
-<tr class="odd">
-<td>Sample age and SPI/UART error counts</td>
-<td>Measured coil current and controller fault telemetry</td>
-</tr>
-<tr class="even">
-<td>Source defaults Kp 1200, Ki 30, Kd 11042</td>
-<td>Live gain readback and FPGA gain updates</td>
-</tr>
-</tbody>
-</table>
-<p>The displayed coefficients describe the RTL source. They are not read from the programmed FPGA. <code>POST /api/pid</code> returns HTTP 403 because the current FPGA interface has no gain-write path. The monitor is not a remote Stop or an independent shutdown mechanism.</p>
+<section id="final-interface" class="level2">
+<h2 class="anchored" data-anchor-id="final-interface">Final interface</h2>
+<p>The ESP32 dashboard works with the levitation system, and the team confirms that the website passes all website specifications. It supports a <strong>240–325-count position target</strong>, live position and target traces, PWM duty, communication status, and a rolling <strong>60-second CSV export</strong>. PID constants are omitted from the display and controls.</p>
+<p>This embedded dashboard runs on the ESP32. The Quarto website you are reading is the project’s report.</p>
 </section>
 <section id="connections" class="level2">
 <h2 class="anchored" data-anchor-id="connections">Connections</h2>
-<p>Keep the working sensing and power-stage wiring in place. Current <a href="fpga/pwm_sweeper/pins.pcf">FPGA constraints</a> assign PWM to <strong>pad 48</strong>, replacing the midpoint drawing’s pad 10.</p>
+<p>The classic ESP32 DevKit-style USB-C board uses <strong>GPIO16 RX</strong> and <strong>GPIO17 TX</strong> on UART1. USB UART0 remains available for 115200-baud diagnostics.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -243,99 +217,91 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>SPI1 SCK</td>
+<td>SPI SCK</td>
 <td>PB3</td>
-<td>FPGA pad 21</td>
+<td>FPGA P21</td>
 </tr>
 <tr class="even">
-<td>Manual active-low CS</td>
-<td>PA11</td>
-<td>FPGA pad 20</td>
+<td>CS</td>
+<td>PA12</td>
+<td>FPGA P20</td>
 </tr>
 <tr class="odd">
-<td>SPI1 MISO</td>
+<td>MISO</td>
 <td>PB4</td>
-<td>FPGA pad 12</td>
+<td>FPGA P12</td>
 </tr>
 <tr class="even">
-<td>USART1 TX</td>
-<td>PA9 / D1</td>
-<td>ESP RX / GPIO3</td>
+<td>MOSI</td>
+<td>PB5</td>
+<td>FPGA P26</td>
 </tr>
 <tr class="odd">
-<td>USART1 RX</td>
-<td>PA10 / D0</td>
-<td>ESP TX / GPIO1</td>
+<td>UART TX</td>
+<td>PA9 / D1</td>
+<td>ESP32 GPIO16 / D16 RX</td>
 </tr>
 <tr class="even">
-<td>Logic power</td>
-<td>Regulated 3.3 V</td>
-<td>ESP 3V3 / VCC</td>
+<td>UART RX</td>
+<td>PA10 / D0</td>
+<td>ESP32 GPIO17 / D17 TX</td>
 </tr>
 <tr class="odd">
 <td>Ground</td>
-<td>Common ground</td>
-<td>ESP ground and FPGA logic reference</td>
+<td>GND</td>
+<td>ESP32 GND</td>
 </tr>
 </tbody>
 </table>
-<p>The link uses 125000-baud UART, 8 data bits, no parity, and one stop bit. Match TX to RX, keep debug output off this UART, and follow the <a href="web_monitor/README.md">full wiring and flashing guide</a> for the specific carrier and ESP board. The current FPGA SPI interface is output-only; configuring STM32 MOSI does not establish an FPGA command receiver.</p>
+<p>The Nucleo and ESP32 use their own USB supplies with common ground. Their 3V3, VIN, and 5V headers are left unconnected to each other. The runtime UART uses 3.3 V logic, 125000 baud, 8N1. The <a href="final_test1/README.md">setup guide</a> includes carrier jumpers and board-specific programming details.</p>
 </section>
-<section id="programs-and-setup" class="level2">
-<h2 class="anchored" data-anchor-id="programs-and-setup">Programs and setup</h2>
+<section id="operation" class="level2">
+<h2 class="anchored" data-anchor-id="operation">Operation</h2>
 <ol type="1">
-<li>Use the working FPGA build described on the <a href="./fpga.html">FPGA page</a>. The telemetry word must contain PWM duty for this dashboard version.</li>
-<li>Open <a href="mcu/finalprojectsp.emProject">mcu/finalprojectsp.emProject</a> in the full repository checkout. It builds <a href="mcu/src/main.c">mcu/src/main.c</a>; <a href="mcu/maglev_web.emProject">maglev_web.emProject</a> builds the same application. The project files also require the repository’s CMSIS, startup, and linker support.</li>
-<li>Open <a href="web_monitor/esp8266/MaglevWeb/MaglevWeb.ino">MaglevWeb.ino</a> with its adjacent <a href="web_monitor/esp8266/MaglevWeb/web_server.cpp">web_server.cpp</a> and <a href="web_monitor/esp8266/MaglevWeb/dashboard.h">dashboard.h</a>. The entry sketch delegates <code>setup()</code> and <code>loop()</code> to the C++ file. Use the board-specific programming instructions in the full guide.</li>
-<li>Join <strong>MicroPEs-Maglev</strong> with password <strong>MicroPEs155</strong>, then open <strong>http://192.168.4.1/</strong>. Compare the displayed duty with <code>fpga_word</code> in the debugger.</li>
+<li>Use the matched FPGA and STM32 builds from the working bench setup. The <a href="./final-report.html#source-reproducibility">source revision note</a> explains a current mismatch in the saved checkout.</li>
+<li>Program <a href="final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino">MaglevWebESP32.ino</a> and its adjacent <a href="final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp">server</a> over USB-C, selecting the classic ESP32 Dev Module.</li>
+<li>Join <strong>MicroPEs-FinalTest1</strong>. The source’s initial password is <strong>MicroPEs155</strong>. Open <a href="http://192.168.4.1/">http://192.168.4.1/</a>; internet is not required.</li>
+<li>Read position, target, PWM, and sample status. Enter a target from 240 to 325, then use <strong>Set and hold</strong>. Assess physical motion from the position trace and levitator.</li>
+<li>Export CSV to retain the current plot window.</li>
 </ol>
-<p>The page is stored in ESP flash and can load with the STM32 disconnected; loading the page alone does not verify live telemetry. <code>/api/status</code> requests a fresh status response. A UART timeout requires checking the matching firmware, TX/RX routing, and common ground.</p>
+<p>Target values are internal counts. A displayed hold refers to a setpoint; the current MCU’s target is a software estimate without hardware acknowledgment.</p>
 </section>
-<section id="dma-and-data-interpretation" class="level2">
-<h2 class="anchored" data-anchor-id="dma-and-data-interpretation">DMA and data interpretation</h2>
+<section id="api-and-telemetry" class="level2">
+<h2 class="anchored" data-anchor-id="api-and-telemetry">API and telemetry</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Function</th>
-<th>Implementation</th>
+<th>Route</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>SPI response</td>
-<td>DMA1 channel 2 receives one 16-bit halfword</td>
+<td><code>GET /</code></td>
+<td>Dashboard</td>
 </tr>
 <tr class="even">
-<td>SPI clocks</td>
-<td>DMA1 channel 3 transmits a dummy halfword</td>
+<td><code>GET /api/health</code></td>
+<td>ESP uptime, AP address, UART configuration</td>
 </tr>
 <tr class="odd">
-<td>UART response</td>
-<td>DMA1 channel 4 transmits the JSON reply</td>
+<td><code>GET /api/status</code></td>
+<td>Fresh STM32 status</td>
 </tr>
 <tr class="even">
-<td>UART requests</td>
-<td>USART1 interrupt and receive ring buffer</td>
-</tr>
-<tr class="odd">
-<td>Monitor sampling</td>
-<td>One FPGA read every 25 ms, nominally 40 Hz</td>
-</tr>
-<tr class="even">
-<td>Browser refresh</td>
-<td>Next request 100 ms after the previous response</td>
+<td><code>POST /api/target</code></td>
+<td>Target field with <code>X-Maglev-Command: 1</code></td>
 </tr>
 </tbody>
 </table>
-<p>SPI1 uses mode 0, MSB first, nominally 125 kHz. CS remains low through the transfer and is released after DMA and SPI completion. These monitor settings do not set the FPGA ADC or PID update rate.</p>
-<p><code>fpga_word</code> is the most recently received word, <code>read_count</code> counts completed reads, and <code>fpga_average</code> averages the last ten accepted duty counts. Valid words are 0–255. Nonzero high bytes increment <code>rejected_count</code>; SPI timeouts increment <code>spi_failures</code>. A valid count <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> represents <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">100u/256</annotation></semantics></math> percent duty, so 255 is approximately 99.6 percent. Neither duty nor its average is a measured distance.</p>
+<p>Malformed or out-of-range targets return HTTP 400; a missing command header returns 403. UART requests use <code>@M1 &lt;requestId&gt; GET</code> or <code>SET &lt;target&gt;</code>. The ESP accepts matching JSON replies within a <strong>360 ms</strong> window and returns 504 for a UART timeout.</p>
+<p>Telemetry uses <code>maglev-gap-v1</code>: position count, active target, requested goal, duty, age, sequence, and error counters. The local MCU reports target fields as software estimates and SET outcomes as <code>unconfirmed</code>; it still includes an unused legacy PID field. The dashboard neither needs nor displays that field.</p>
+<p>The next browser poll starts <strong>100 ms after the preceding response</strong>. This is separate from the MCU’s nominal 40 Hz sampling and the FPGA feedback cadence. CSV columns are sample time, sequence, position count, active target, goal, duty count, and duty percentage.</p>
 </section>
-<section id="protocol-and-verification" class="level2">
-<h2 class="anchored" data-anchor-id="protocol-and-verification">Protocol and verification</h2>
-<p>The ESP sends a request such as <code>@M1 42 GET</code> followed by a newline. The STM32 echoes the request ID and returns a JSON line with schema <code>pwm-duty-v1</code>. The ESP accepts the matching response and waits up to 180 ms. Status includes duty, sample age, source coefficient defaults, and communication error counters.</p>
-<p>The recent monitor update records passing STM32 Debug/Release builds, simulator DMA checks, and dashboard tests. An ESP8266 target build and physical end-to-end link check remain outstanding. The website update does not rerun those checks or certify physical web operation.</p>
-<p>For <strong>live gap</strong>, the FPGA must export its internal <code>pos</code> and setpoint in a defined telemetry format, with a validated mapping to millimetres. For <strong>changing gap</strong>, it additionally needs an MCU-to-FPGA command receiver and defined target-update behaviour. The present read-only duty word provides neither capability.</p>
-<p><a href="./updates.html">Latest updates</a> | <a href="./mcu.html">MCU implementation</a> | <a href="./results.html">Results and evidence</a></p>
+<section id="source-and-history" class="level2">
+<h2 class="anchored" data-anchor-id="source-and-history">Source and history</h2>
+<p>The <a href="final_test1/web_monitor/dashboard.html">shared dashboard source</a> generates both ESP ports’ headers with <code>node web_monitor/build_dashboard.mjs</code>, run from <code>final_test1</code>. The <a href="final_test1/README.md">README</a> retains build commands and historical test results, with a new final-status note identifying protocol revisions. The ESP8266 implementation is retained for reference; the final web board is the ESP32.</p>
+<p><a href="./final-report.html">Final report</a> | <a href="./mcu.html">MCU</a> | <a href="./results.html">Results</a></p>
 
 
 </section>

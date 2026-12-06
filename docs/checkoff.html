@@ -99,6 +99,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../final-report.html"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -125,7 +129,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
         <li>
     <a class="dropdown-item" href="../web.html">
- <span class="dropdown-text">Web Monitor</span></a>
+ <span class="dropdown-text">Web Interface</span></a>
   </li>  
     </ul>
   </li>
@@ -157,7 +161,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#current-specification-and-evidence-record" id="toc-current-specification-and-evidence-record" class="nav-link active" data-scroll-target="#current-specification-and-evidence-record">Current specification and evidence record</a></li>
+  <li><a href="#final-specification-and-evidence-record" id="toc-final-specification-and-evidence-record" class="nav-link active" data-scroll-target="#final-specification-and-evidence-record">Final specification and evidence record</a>
+  <ul class="collapse">
+  <li><a href="#final-interface-and-operating-outcome" id="toc-final-interface-and-operating-outcome" class="nav-link" data-scroll-target="#final-interface-and-operating-outcome">Final interface and operating outcome</a></li>
+  <li><a href="#original-proposal-record" id="toc-original-proposal-record" class="nav-link" data-scroll-target="#original-proposal-record">Original proposal record</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -186,62 +194,112 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p><a href="../documentation.html">Documentation</a> / Technical guide</p>
-<section id="current-specification-and-evidence-record" class="level1">
-<h1>Current specification and evidence record</h1>
-<p>Updated November 30, 2026. The team reports stable levitation with the pipelined FPGA PID controller. The listed proposal acceptance tests still need their specific measured evidence; a stable hold alone does not establish web-commanded motion, physical gap accuracy, or remote tuning.</p>
+<section id="final-specification-and-evidence-record" class="level1">
+<h1>Final specification and evidence record</h1>
+<p>The team confirms that the physical levitator works and <strong>the website passes all website specifications</strong>. This supersedes the November report’s pending website integration status. See the <a href="../final-report.html">final report</a> and <a href="../results.html">results</a>.</p>
+<section id="final-interface-and-operating-outcome" class="level2">
+<h2 class="anchored" data-anchor-id="final-interface-and-operating-outcome">Final interface and operating outcome</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Outcome</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Physical levitation</td>
+<td>Working</td>
+<td>Team’s final confirmation</td>
+</tr>
+<tr class="even">
+<td>Website specifications</td>
+<td>All pass</td>
+<td>Team’s final acceptance confirmation</td>
+</tr>
+<tr class="odd">
+<td>Position target entry</td>
+<td>Implemented, 240–325 internal counts</td>
+<td>Dashboard and target API</td>
+</tr>
+<tr class="even">
+<td>Live position, target, and PWM</td>
+<td>Implemented</td>
+<td>Dashboard traces and telemetry</td>
+</tr>
+<tr class="odd">
+<td>CSV export</td>
+<td>Implemented</td>
+<td>Rolling 60-second data window</td>
+</tr>
+<tr class="even">
+<td>PID display and controls</td>
+<td>Removed</td>
+<td>Final dashboard requirement</td>
+</tr>
+<tr class="odd">
+<td>Local Wi-Fi operation</td>
+<td>Implemented</td>
+<td>ESP32 access point and embedded page</td>
+</tr>
+</tbody>
+</table>
+<p>The local MCU reports estimated target values and does not receive a hardware acknowledgment. Its 24-bit protocol differs from the saved 112-bit FPGA link; the <a href="../final-report.html#source-reproducibility">source record</a> explains this archive issue.</p>
+</section>
+<section id="original-proposal-record" class="level2">
+<h2 class="anchored" data-anchor-id="original-proposal-record">Original proposal record</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>ID</th>
-<th>Commitment</th>
-<th>Evidence</th>
-<th>Status</th>
+<th>Original commitment</th>
+<th>Final report treatment</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>P1</td>
-<td>10 g total moving mass; five webpage-commanded 20–10–20 mm round trips without contact</td>
-<td>Mass measurement, ruler/camera, uninterrupted video</td>
-<td>Not demonstrated</td>
+<td>10 g moving mass; five webpage-commanded 20–10–20 mm round trips without contact</td>
+<td>Working levitation confirmed; final mass, measured gaps, and round-trip record not supplied</td>
 </tr>
 <tr class="even">
 <td>E1</td>
-<td>Five round trips reaching within ±5 mm of each requested gap</td>
-<td>Independent endpoint gap readings</td>
-<td>Not demonstrated</td>
+<td>Five round trips within ±5 mm of each requested endpoint</td>
+<td>No independent endpoint measurements supplied</td>
 </tr>
 <tr class="odd">
 <td>P2</td>
-<td>Real-time requested/estimated gap graph, current, and fault state; no visible latency</td>
-<td>Webpage and physical motion shown together; measured latency</td>
-<td>Duty-only dashboard implemented; required telemetry and physical link confirmation pending</td>
+<td>Requested/estimated gap, current, and fault state with no visible latency</td>
+<td>Final interface plots position counts, target, and PWM with communication status; no measured current channel or numerical latency supplied</td>
 </tr>
 <tr class="even">
 <td>P3</td>
-<td>Update position PI constants from the webpage</td>
-<td>Accepted gains and coordinated application at update boundary</td>
-<td>Current FPGA gains are fixed; web gain writes disabled</td>
+<td>Webpage updates to position PI constants</td>
+<td>Final dashboard deliberately omits PID display and controls</td>
 </tr>
 <tr class="odd">
 <td>E2</td>
-<td>Visibly noticeable webpage-controlled movement across the controllable range</td>
-<td>Motion demonstration</td>
-<td>Not demonstrated</td>
+<td>Visibly noticeable webpage-controlled motion across controllable range</td>
+<td>Working project and final website confirmed; no range video or measured displacement supplied</td>
 </tr>
 </tbody>
 </table>
-<p>Excellence includes proficiency. These reproduce the <a href="../docs/proposal.html">current proposal</a>, rather than the earlier shared-control implementation criteria.</p>
-<p>Additional engineering validation covers sensor resolution and independent holdout accuracy, actual FPGA acquisition/control/PWM timing, current and thermal limits, and independent shutdown. The proposal’s 5 kHz acquisition, 1 kHz feedback, 20 kHz PWM, and 50 ms command watchdog are historical targets, not measurements or established guarantees of the current controller. The MCU’s 40 Hz DMA monitor is separate from feedback timing, and its error counters do not establish a controller shutdown path.</p>
-<p>Keep the wiring revision, firmware/HDL version, configuration, conditions, instrument uncertainty, and raw data with each result. See <a href="../results.html">Results</a> and the <a href="verification.html">earlier application verification</a>.</p>
+<p>The original proposal is preserved rather than retroactively rewritten. Website acceptance applies to the completed interface described above. It is not a claim that removed proposal features or unspecified physical measurements were independently verified.</p>
+<p>Further characterization can record calibrated distance, actual timing, hold duration, current, temperature, and shutdown behavior. No results for those quantities are fabricated in the final report.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

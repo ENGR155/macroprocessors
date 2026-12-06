@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Stephen Kanti Mahanty">
+<meta name="author" content="Ben Lertwachara">
+<meta name="dcterms.date" content="2026-12-05">
+<meta name="description" content="Completed levitation and ESP32 dashboard, system operation, implementation, results, and source archive.">
+
+<title>Final Report – E155 Magnetic Levitation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-773a29bda851b1c8227aab6a71954f29.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="assets/site.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">E155 Project</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./final-report.html" aria-current="page"> 
+<span class="menu-text">Final Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./updates.html"> 
+<span class="menu-text">Updates</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-design" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Design</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-design">    
+        <li>
+    <a class="dropdown-item" href="./design.html">
+ <span class="dropdown-text">System Design</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./mcu.html">
+ <span class="dropdown-text">MCU Design</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./fpga.html">
+ <span class="dropdown-text">FPGA Design</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./hardware.html">
+ <span class="dropdown-text">Hardware</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./web.html">
+ <span class="dropdown-text">Web Interface</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="./documentation.html"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./results.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
+  <li><a href="#final-outcome-and-specifications" id="toc-final-outcome-and-specifications" class="nav-link" data-scroll-target="#final-outcome-and-specifications">Final outcome and specifications</a></li>
+  <li><a href="#system-architecture" id="toc-system-architecture" class="nav-link" data-scroll-target="#system-architecture">System architecture</a></li>
+  <li><a href="#hardware-and-mechanical-design" id="toc-hardware-and-mechanical-design" class="nav-link" data-scroll-target="#hardware-and-mechanical-design">Hardware and mechanical design</a></li>
+  <li><a href="#fpga-implementation" id="toc-fpga-implementation" class="nav-link" data-scroll-target="#fpga-implementation">FPGA implementation</a></li>
+  <li><a href="#mcu-implementation-and-communication" id="toc-mcu-implementation-and-communication" class="nav-link" data-scroll-target="#mcu-implementation-and-communication">MCU implementation and communication</a></li>
+  <li><a href="#esp32-dashboard" id="toc-esp32-dashboard" class="nav-link" data-scroll-target="#esp32-dashboard">ESP32 dashboard</a></li>
+  <li><a href="#development-and-design-decisions" id="toc-development-and-design-decisions" class="nav-link" data-scroll-target="#development-and-design-decisions">Development and design decisions</a></li>
+  <li><a href="#results-and-interpretation" id="toc-results-and-interpretation" class="nav-link" data-scroll-target="#results-and-interpretation">Results and interpretation</a></li>
+  <li><a href="#source-reproducibility" id="toc-source-reproducibility" class="nav-link" data-scroll-target="#source-reproducibility">Source reproducibility</a></li>
+  <li><a href="#team-references-and-acknowledgements" id="toc-team-references-and-acknowledgements" class="nav-link" data-scroll-target="#team-references-and-acknowledgements">Team, references, and acknowledgements</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<a class="skip-link" href="#quarto-document-content">Skip to content</a>
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Final Report</h1>
+<p class="subtitle lead">MicroPEs: web-controlled magnetic levitation</p>
+</div>
+
+<div>
+  <div class="description">
+    Completed levitation and ESP32 dashboard, system operation, implementation, results, and source archive.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-contents">
+             <p>Stephen Kanti Mahanty </p>
+             <p>Ben Lertwachara </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 5, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="abstract" class="level2">
+<h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
+<p>MicroPEs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirms that the physical levitator works and the website passes all of its specifications. This report describes the final operating system and the development decisions that led to it.</p>
+</section>
+<section id="final-outcome-and-specifications" class="level2">
+<h2 class="anchored" data-anchor-id="final-outcome-and-specifications">Final outcome and specifications</h2>
+<p>The completed project combines physical levitation with the working web interface. The final dashboard accepts position targets in <strong>240–325 internal counts</strong> and displays position, target, and PWM duty. PID constants are fixed in the FPGA implementation and are omitted from the dashboard’s controls and display.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Final feature</th>
+<th>Outcome</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Physical levitation</td>
+<td>Working</td>
+<td>Team’s final hardware confirmation</td>
+</tr>
+<tr class="even">
+<td>Website specifications</td>
+<td>All pass</td>
+<td>Team’s final acceptance confirmation</td>
+</tr>
+<tr class="odd">
+<td>Browser position command</td>
+<td>Implemented in the final interface</td>
+<td>Integer target field and <code>POST /api/target</code></td>
+</tr>
+<tr class="even">
+<td>Live monitoring</td>
+<td>Implemented</td>
+<td>Position/target traces, PWM plot, sample age, communication status</td>
+</tr>
+<tr class="odd">
+<td>Data export</td>
+<td>Implemented</td>
+<td>Rolling 60-second CSV export</td>
+</tr>
+<tr class="even">
+<td>PID display and adjustment</td>
+<td>Removed from final dashboard</td>
+<td>Final interface requirement</td>
+</tr>
+<tr class="odd">
+<td>Local operation</td>
+<td>Implemented</td>
+<td>ESP32 access point and embedded dashboard; no internet required</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="./docs/checkoff.html">specification record</a> distinguishes the final interface from the original proposal. The original proposed millimetre range, payload mass, current graph, and web gain updates are preserved as proposal history. The final confirmation does not supply a measured gap calibration, mass, hold duration, latency, or temperature dataset, so this report does not assign numerical results to those quantities.</p>
+</section>
+<section id="system-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="system-architecture">System architecture</h2>
+<p>The FPGA owns the feedback loop, keeping sensor acquisition and actuation independent of Wi-Fi requests. The STM32 manages communication and target transmission. The ESP32 provides the browser interface.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+  H["Two DRV5056 Hall sensors"] --&gt;|"Analog CH0 / CH1"| A["MCP3204: 12-bit ADC"]
+  subgraph F["UPduino iCE40UP5K"]
+    S["ADC SPI master"] --&gt;|"12-bit difference"| C["Position conversion"]
+    C --&gt;|"16-bit position"| P["Pipelined PID"]
+    T["Position target"] --&gt; P
+    P --&gt;|"8-bit duty"| W["PWM"]
+  end
+  A &lt;--&gt;|"SPI: SCK / CS / MOSI / MISO"| S
+  F &lt;--&gt;|"SPI mode 0: target / telemetry"| M["STM32L432KC: DMA bridge"]
+  M &lt;--&gt;|"UART: 125000 baud, 8N1"| E["ESP32: HTTP dashboard"]
+  E &lt;--&gt;|"Wi-Fi / HTTP"| B["Browser"]
+  W --&gt; G["MOSFET and flyback diode"]
+  G --&gt; K["Electromagnet and suspended magnet"]
+  K -.-&gt;|"Magnetic field"| H
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>The diagram describes system responsibilities. The two SPI source revisions currently in the checkout are documented under <a href="#source-reproducibility">source reproducibility</a>; they must be matched before rebuilding a complete system.</p>
+</section>
+<section id="hardware-and-mechanical-design" class="level2">
+<h2 class="anchored" data-anchor-id="hardware-and-mechanical-design">Hardware and mechanical design</h2>
+<p>The printed frame supports the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved sensor fit, soldered-wire access, and adjustment. Two Hall sensors connect to separate MCP3204 channels. Taking their difference provides the input to position conversion, although alignment and the electromagnet’s own field still affect the resulting estimate.</p>
+<p>The power stage uses a low-side N-channel MOSFET to switch coil current. A flyback diode provides a path for inductive current when the MOSFET turns off. Logic and power share a ground reference. The later coil experiments used approximately <strong>350 turns of 28-AWG wire</strong>, with reported resistance <strong>7.3 Ω</strong>; these are construction observations rather than a final current or thermal rating.</p>
+<p>The new hardware extends the course’s digital interfaces into analog magnetic sensing, inductive power switching, and a mechanically unstable feedback plant. The ESP32 also supplies a dedicated Wi-Fi access point and a separate runtime UART, replacing the earlier ESP8266 programming setup.</p>
+<p>See <a href="./hardware.html">Hardware</a>, the <a href="hardware/final-components.csv">component inventory</a>, and the <a href="./progress.html">midpoint CAD and schematic record</a>. The inventory distinguishes identified components from unresolved ordering codes and purchase prices. The earlier <a href="hardware/bom.csv">budget BOM</a> contains planning allowances, not final expenditure.</p>
+</section>
+<section id="fpga-implementation" class="level2">
+<h2 class="anchored" data-anchor-id="fpga-implementation">FPGA implementation</h2>
+<p>The ADC interface alternates Hall channels and forms a 12-bit difference. Sampling and serial-transaction timing are separated; the checked-in defaults are 9600 sampling counts and 24 transaction counts. Increasing sampling time was a key improvement in readout stability during development.</p>
+<p>The position converter implements</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mn>511630</mn><mrow><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p=\left\lfloor\frac{511630}{433+v_\Delta}\right\rfloor.</annotation></semantics></math></p>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">v_\Delta</annotation></semantics></math> is the ADC difference and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is an internal position count. This fitted representation is used by the controller and dashboard; a count is not a measured millimetre. Integer division runs over several clock cycles, and <code>conversion_stable</code> identifies the completed result.</p>
+<p>The pipelined PID uses DSP arithmetic with checked-in coefficients <strong>Kp = 2000, Ki = 100, Kd = 14000</strong>. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation’s scaling and update cadence and should not be interpreted as continuous-time gains in physical units.</p>
+<p>The PWM counter has 256 duty levels with a nine-clock prescaler. Its nominal period is <strong>2304 FPGA clocks</strong>, giving approximately <strong>20.8 kHz at 48 MHz</strong>. This is a source calculation. Duty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> corresponds ideally to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">100u/256</annotation></semantics></math> percent, with 255 approximately 99.6 percent. The final pin assignments are PWM <strong>P48</strong>, reset <strong>P43</strong>, ADC SCK/CS/MOSI/MISO <strong>P44/P13/P18/P9</strong>, and MCU SCK/CS/MISO/MOSI <strong>P21/P20/P12/P26</strong>.</p>
+<p>See <a href="./fpga.html">FPGA Design</a> for source links and the differences between the saved interfaces.</p>
+</section>
+<section id="mcu-implementation-and-communication" class="level2">
+<h2 class="anchored" data-anchor-id="mcu-implementation-and-communication">MCU implementation and communication</h2>
+<p>The STM32 uses SPI RX/TX DMA to exchange data with the FPGA every <strong>25 ms</strong>, nominally <strong>40 Hz</strong>, independently of FPGA feedback. UART requests arrive through an interrupt-backed buffer; UART replies use TX DMA. The runtime UART runs at <strong>125000 baud, 8N1</strong>. USB/RTT diagnostics remain separate from the ESP32 data link.</p>
+<p>The current local MCU source exchanges <strong>three bytes per CS assertion</strong> in SPI mode 0, MSB first, nominally 125 kHz:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Byte</th>
+<th>STM32 to FPGA</th>
+<th>FPGA to STM32</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>Ignored byte</td>
+<td>PWM duty</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>Target high byte</td>
+<td>Position high byte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>Target low byte</td>
+<td>Position low byte</td>
+</tr>
+</tbody>
+</table>
+<p>The MCU source expects a received target to take effect on the next CS falling edge. It limits later transmitted target steps to <strong>19 counts</strong> per transaction. The target fields in its UART reply are software estimates: <code>setpoint_confirmed:false</code>, <code>target_source:"software_estimate"</code>. The frame carries no checksum, command acknowledgment, or conversion-valid bit. A completed DMA transaction alone therefore cannot establish that the FPGA applied a command. Physical operation is established by the team’s bench result, separately from this transport status.</p>
+</section>
+<section id="esp32-dashboard" class="level2">
+<h2 class="anchored" data-anchor-id="esp32-dashboard">ESP32 dashboard</h2>
+<p>The classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins <strong>MicroPEs-FinalTest1</strong> and opens <strong><a href="http://192.168.4.1/">http://192.168.4.1/</a></strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /</code></td>
+<td>Embedded dashboard</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/health</code></td>
+<td>ESP uptime, access-point address, and UART configuration</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/status</code></td>
+<td>Request fresh STM32 telemetry</td>
+</tr>
+<tr class="even">
+<td><code>POST /api/target</code></td>
+<td>Send an integer target from 240 to 325 with <code>X-Maglev-Command: 1</code></td>
+</tr>
+</tbody>
+</table>
+<p>UART uses <code>@M1 &lt;requestId&gt; GET</code> or <code>SET &lt;target&gt;</code> requests and a matching request ID followed by a JSON reply. The schema is <code>maglev-gap-v1</code>. The ESP waits up to <strong>360 ms</strong> for a matching reply. Browser polling begins its next request 100 ms after the previous response, rather than setting the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.</p>
+<p>The dashboard omits PID constants. The current local MCU still includes a legacy <code>pid_defaults</code> field, which the dashboard does not consume. Removing that field from the MCU is not necessary to display the final interface, but its presence differs from the earlier README’s claim that it had been removed.</p>
+</section>
+<section id="development-and-design-decisions" class="level2">
+<h2 class="anchored" data-anchor-id="development-and-design-decisions">Development and design decisions</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Challenge</th>
+<th>Engineering response and result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Noisy sensing and intermittent large readings</td>
+<td>Longer ADC sampling improved position-readout stability; conversion was separated from serial acquisition</td>
+</tr>
+<tr class="even">
+<td>Initially damped levitation followed by growing oscillation</td>
+<td>Controller tuning and pipelined arithmetic led to the working PID levitator; the earlier oscillating runs remain development history</td>
+</tr>
+<tr class="odd">
+<td>FPGA arithmetic timing</td>
+<td>Multi-cycle position conversion and DSP-based PID spread arithmetic across clock cycles; source structure alone is not a routed timing measurement</td>
+</tr>
+<tr class="even">
+<td>Moving from a monitor to web control</td>
+<td>Added position telemetry and target requests through the STM32/ESP link</td>
+</tr>
+<tr class="odd">
+<td>ESP8266 flashing and serial bring-up</td>
+<td>Replaced the runtime web board with a USB-C ESP32 and dedicated UART1 pins</td>
+</tr>
+<tr class="even">
+<td>Interface complexity</td>
+<td>Removed PID controls and kept the final dashboard focused on position, PWM, communication state, and export</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="results-and-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="results-and-interpretation">Results and interpretation</h2>
+<p>The principal outcome is successful physical levitation with a working website that the team confirms passes all website specifications. The system now combines sensing, FPGA feedback, power actuation, MCU communication, and a browser interface in one operating project.</p>
+<p>Source-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 125000 baud, and the dashboard retains 60 seconds of data. These parameters describe the implementation. No new powered test or independent timing measurement was performed for this documentation revision.</p>
+<p>Earlier coil readings, software tests, and proposed physical targets remain dated evidence. The approximately 28 mA / 0.34 W midpoint sweep belongs to the earlier small-electromagnet experiment and does not describe the later coil. The original 10 g and 10–20 mm commitments are not inferred from internal counts. See <a href="./results.html">Results</a> for the final evidence record.</p>
+</section>
+<section id="source-reproducibility" class="level2">
+<h2 class="anchored" data-anchor-id="source-reproducibility">Source reproducibility</h2>
+<p>The final project workspace is <a href="https://github.com/ENGR155/macroprocessors/tree/main/final_test1">final_test1</a>. It contains the STM32 application, FPGA control modules, ESP32 sketch, shared dashboard source, and testbenches. The repository’s top-level <code>mcu</code>, <code>fpga</code>, and <code>web_monitor</code> directories retain earlier implementations.</p>
+<p><strong>The local MCU and checked-in FPGA communication sources currently differ.</strong> The MCU described above uses a 24-bit duty/position/target exchange. The saved <code>final_test1/fpga/pwm_sweeper/top.sv</code> instantiates <code>gap_link.sv</code>, which uses a 112-bit frame with header, checksum, command ID, and acknowledgment. The saved README and FPGA link tests describe that earlier protocol. These are distinct revisions and cannot be rebuilt together as a matching pair. The exact HDL/bitstream used for the successful bench demonstration needs to accompany the final source archive. This documentation update preserves the existing firmware and HDL.</p>
+<p>Build and setup instructions are linked from <a href="./documentation.html">Documentation</a>. The dashboard freshness check passed for this revision; the existing dashboard regression stopped because the local MCU retains the legacy PID telemetry field. These source checks are separate from the team’s final website acceptance and do not resolve the SPI revision difference. Final assembly photographs, a demonstration video, measured calibration/thermal traces, and exact purchase totals were not supplied for this revision. Existing CAD images are labeled as model views rather than final hardware photographs.</p>
+</section>
+<section id="team-references-and-acknowledgements" class="level2">
+<h2 class="anchored" data-anchor-id="team-references-and-acknowledgements">Team, references, and acknowledgements</h2>
+<p>Stephen Kanti Mahanty studies engineering at Harvey Mudd College, with interests in electrical and computer engineering. Ben Lertwachara studies computer science at Harvey Mudd College. Their biographies and portfolio links are on <a href="./about.html">About</a>.</p>
+<p>The <a href="./references.html">references and acknowledgements</a> credit course material, manufacturer documentation, and website references. The organization of this report follows the <a href="https://hmc-e155.github.io/project/specs/project-final-report-specs.html">E155 final portfolio requirements</a>. Codex assisted with implementation and documentation; the <a href="./ai.html">AI use statement</a> describes that assistance. Hardware acceptance is attributed to the team’s final confirmation.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script src="./assets/site.js" defer=""></script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ENGR155\.github\.io\/macroprocessors\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Stephen Kanti Mahanty and Ben Lertwachara · ENGR 155</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="./references.html">
+<p>References</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="./ai.html">
+<p>AI use</p>
+</a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

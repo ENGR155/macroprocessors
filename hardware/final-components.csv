@@ -1,0 +1,14 @@
+function,component_or_part,quantity,cost_usd,record
+MCU,NUCLEO-L432KC,1,,Course board; purchase price not supplied
+FPGA,UPduino v3.1 iCE40UP5K-SG48,1,,Course board; purchase price not supplied
+Wi-Fi,Classic ESP32 DevKit-style USB-C board with CH340C,1,,Final web board; exact vendor and price not supplied
+Hall sensing,DRV5056-family analog Hall sensor,2,,Full installed suffixes and prices not supplied
+ADC,MCP3204,1,,Full ordering code and price not supplied
+Coil,Wound electromagnet approximately 350 turns 28 AWG,1,,Reported resistance 7.3 ohm; final purchase or materials price not supplied
+Power switch,N-channel MOSFET,1,,IRLZ44N replacement discussed; installed part and price not confirmed
+Flyback,Diode across electromagnet,1,,Installed part number and price not supplied
+Gate network,Series and pull-down resistors,2,,Midpoint drawing values are historical; final values and prices not supplied
+Moving assembly,Permanent magnet and carrier,1,,CAD references D68-N52; final moving mass and price not supplied
+Helper magnet,Fixed helper disks,,,CAD references DC1; final quantity and price not supplied
+Structure,Printed frame and sensor holders,1,,Assembly quantity; printed-piece count material and cost not supplied
+Connections,Jumpers headers and mounting hardware,,,Final quantities and prices not supplied
