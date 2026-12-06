@@ -1,5 +1,7 @@
 # Hall-sensed magnetic levitation — ENGR 155
 
+**[Demonstration Video](https://photos.app.goo.gl/Nn8oadLRJVPXwa6SA)
+
 **Report update - November 30, 2026:** The team reports stable levitation with FPGA ADC acquisition, pipelined position conversion, and pipelined PID. The current top sweeps a position target from 260 to 312 internal counts and drives PWM on pad 48. The STM32 DMA application and ESP8266 dashboard monitor the PID's duty output. See [latest updates](updates.qmd), [current design](design.qmd), [FPGA](fpga.qmd), [MCU](mcu.qmd), and [results](results.qmd). The [November 15 report](progress.qmd) and the older application below remain historical records.
 
 **Live duty monitor.** [mcu/finalprojectsp.emProject](mcu/finalprojectsp.emProject) builds [mcu/src/main.c](mcu/src/main.c) with SPI RX/TX DMA and USART TX DMA. The ESP8266 serves duty counts/percentage, a plot, CSV export, and communication status. Position, setpoint, coil current, and controller faults are not exported; gains are fixed RTL coefficients, and web gain writes are disabled. See the [website monitor guide](web.qmd) and [detailed setup](web_monitor/README.md). The physical ESP/STM32 link still needs confirmation. `main_nov18.c` remains the standalone polling experiment.
