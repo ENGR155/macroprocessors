@@ -1,7 +1,7 @@
 # Graph Report - macroprocessors  (2026-12-06)
 
 ## Corpus Check
-- 350 files · ~6,138,473 words
+- 350 files · ~6,138,742 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 333 file(s) not represented in the graph (top: .step 175, .stl 67, .sat 32)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `23267e0a`
+- Built from commit: `c9d95e74`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

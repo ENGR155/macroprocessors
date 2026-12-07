@@ -83,12 +83,12 @@ static void record_fpga_reading(maglev_monitor_t *m,
                                 const volatile uint8_t frame[FRAME_BYTES], uint32_t now_ms) {
     read_count++;
     /* A completed transfer is not proof of valid FPGA data: no CRC/header exists. */
-    if (frame[0] == 0xffu && frame[1] == 0xffu && frame[2] == 0xffu) {
-        m->valid = false;
-        m->position_valid = false;
-        m->invalid_words = ++rejected_count;
-        return;
-    }
+    //if (frame[0] == 0xffu && frame[1] == 0xffu && frame[2] == 0xffu) {
+    //    m->valid = false;
+    //    m->position_valid = false;
+    //    m->invalid_words = ++rejected_count;
+    //    return;
+    //}
     m->valid = true; /* Transport/plausibility only, not integrity verification. */
     m->duty = frame[0];
     fpga_word = m->duty;
@@ -250,8 +250,8 @@ static bool uart_tx_active;
 static volatile char rx_ring[256];
 
 /* DMA1 moves exactly three bytes with CS continuously low. */
-/* The carrier routes PA11 to the Click's enable pin. Use PA12 for SPI CS. */
-#define FPGA_CS_PIN 12u
+/* Match the incoming firmware's PA11 SPI chip-select mapping. */
+#define FPGA_CS_PIN 11u
 #define FPGA_CS_HIGH (1u << FPGA_CS_PIN)
 #define FPGA_CS_LOW  (1u << (FPGA_CS_PIN + 16u))
 #define SPI_DMA_WIDTH 0u /* 8-bit peripheral and memory transfers. */
