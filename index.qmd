@@ -1,35 +1,32 @@
 ---
 title: "Magnetic Levitation"
-description: "ENGR 155 project by Stephen Kanti Mahanty and Ben Lertwachara."
+description: "Completed MicroPEs levitator and ESP32 dashboard by Stephen Kanti Mahanty and Ben Lertwachara."
 toc: false
 ---
 
-We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses an STM32L432KC MCU and UPduino FPGA to control a suspended magnet and payload.
+We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses magnetic-field feedback to suspend a magnet beneath an electromagnet, with an FPGA controller and a local web interface.
 
-## Introduction
+## Final project
 
-Our target is a **10 g total suspended mass**, including magnet, carrier, and object, moving between **10 and 20 mm surface gaps** below an electromagnet. The printed setup now supports Hall sensing, FPGA acquisition and position conversion, and FPGA PID control. The team reports stable levitation with the latest pipelined controller. The target mass, physical gap range, and full motion demonstration still need measured acceptance evidence.
+**The levitator works, and the website passes all website specifications**, as confirmed by the team at project completion. The final ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export.
 
-The separate [ESP8266 web monitor](web.qmd) displays PWM duty through STM32 SPI/UART DMA. The proposal's live gap graph, remote target and gain changes, coil current, and controller fault display require additional interfaces.
+**[Read the final report](final-report.qmd)** for the abstract, system architecture, implementation, results, development decisions, and source record.
 
-## Project Status - November 30, 2026
-
-Since the midpoint, increased ADC sampling time improved position-readout stability, and the new pipelined conversion/PID batch achieved stable levitation according to the latest project tests. The current FPGA sweeps an internal position setpoint from 260 to 312 counts and exports its 8-bit PID duty over a 16-bit SPI link. PWM now uses FPGA pad 48.
-
-**[Read the latest project update](updates.qmd)** for the controller, coil experiments, DMA monitor, and remaining work. The [November 15 midpoint report](progress.qmd) preserves the earlier CAD, schematic, and subsystem tests. Stable suspension is reported separately from independent gap accuracy, long-duration operation, and completion of the proposal's web-controlled demonstration.
+The FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are **240–325 internal counts**; the dashboard omits PID constants.
 
 ## Documentation
 
-- [Latest Updates](updates.qmd): stable levitation, pipelined control, DMA, and monitoring.
-- [Midpoint Report](progress.qmd): dated CAD, wiring, and subsystem development record.
-- [System Design](design.qmd): FPGA feedback loop and separate telemetry path.
-- [MCU Design](mcu.qmd): 16-bit SPI DMA and UART telemetry.
-- [FPGA Design](fpga.qmd): ADC timing, position conversion, PID, and current pins.
-- [Web Monitor](web.qmd): ESP8266 setup, PWM dashboard, and interface limits.
-- [Hardware](hardware.qmd): assembled parts, printed structure, and remaining characterization.
-- [Proposal and Specifications](docs/proposal.qmd): commitments and proposal downloads.
-- [Documentation](documentation.qmd): current sources and earlier engineering guides.
-- [Results](results.qmd): dated evidence and measurements still needed.
+| Page | Contents |
+|---|---|
+| [Final Report](final-report.qmd) | Complete project narrative, final outcome, architecture, and limitations |
+| [System Design](design.qmd) | Feedback loop, communication paths, and position representation |
+| [MCU](mcu.qmd) / [FPGA](fpga.qmd) | DMA bridge, acquisition, PID, PWM, and source revisions |
+| [Web Interface](web.qmd) | ESP32 dashboard, connections, API, and operation |
+| [Hardware](hardware.qmd) | Printed structure, sensing, power stage, component inventory |
+| [Results](results.qmd) | Final acceptance and source-derived parameters |
+| [Documentation](documentation.qmd) | Source files, build instructions, and report materials |
+| [Development Updates](updates.qmd) / [Midpoint Report](progress.qmd) | Dated engineering history |
+| [Proposal](docs/proposal.qmd) / [Specification Record](docs/checkoff.qmd) | Original commitments and final scope |
 
 ## Authors
 

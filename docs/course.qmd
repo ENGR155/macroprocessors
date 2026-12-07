@@ -1,15 +1,8 @@
 ---
-title: 'ENGR 155 deliverables and evidence map'
+title: "ENGR 155 Final Portfolio Materials"
 body-classes: guide-page
 ---
 
-::: {.callout-note}
-## Earlier implementation reference
-
-This guide preserves an earlier MCU-position/FPGA-current implementation or its planning and tests. The current build puts ADC acquisition, pipelined position conversion, PID, and PWM in the FPGA; the STM32 uses SPI/UART DMA for duty telemetry. See [latest updates](../updates.qmd), [current system design](../design.qmd), and [web monitor](../web.qmd). These historical procedures and checks do not validate the current controller.
-:::
-
-
-[Documentation](../documentation.qmd) / Technical guide
+[Documentation](../documentation.qmd) / Final portfolio
 
 {{< include course.md >}}

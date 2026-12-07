@@ -1,22 +1,18 @@
 ---
 title: "AI Use"
-description: "Use of Codex in the project implementation, documentation, and website."
+description: "Codex assistance with implementation, documentation, and project verification."
 ---
 
-## Project Implementation
+## Implementation and documentation
 
-We used Codex to help prepare the firmware, FPGA implementation, documentation, and automated verification tools. Generated code still needs engineering review and hardware testing. Passing software tests does not establish that the physical system will levitate an object.
+We used Codex to assist with firmware, FPGA code, documentation, the report website, and automated verification tools. The project team remains responsible for engineering review and physical testing.
 
-## Website
+The final documentation update consolidates the completed levitator and ESP32 interface. Working physical levitation and passing website specifications come from the team's final confirmation. Source-derived settings, earlier simulation results, and physical observations are identified separately.
 
-Codex helped build this Quarto website and summarize the existing project notes. It also revised the layout using the E155 course and project websites as references, and revised the writing using our E155 portfolios as style references.
+## Final report review
 
-The earlier version included a generated SVG concept illustration and custom interactive components. The current version uses a basic Quarto layout with text, tables, CAD views, schematic sheets, and links. Codex also helped prepare the November 15 progress report from the team's updates, current bench sources, CAD notes, and midpoint drawings.
+The report records the current local MCU's 24-bit SPI protocol and the saved FPGA's earlier 112-bit interface rather than claiming they form a reproducible pair. No working control code was changed during this documentation update.
 
-The November 30 documentation update reconciles later project chats with the current pipelined FPGA and STM32/ESP8266 sources. It distinguishes the team's stable-levitation report from recorded software checks and unverified gap, tuning, and physical web-interface features. This documentation edit does not change the working controller or rerun hardware tests.
+The report does not invent calibrated gaps, hold duration, current/temperature results, purchase prices, final photographs, or demonstration video. Midpoint CAD illustrations remain labeled as model views, and earlier diagrams retain their historical wiring context.
 
-## Reviewing the Work
-
-Bench observations in the progress report are attributed to the team's project updates and kept separate from the earlier software verification record. CAD images are model views, and the updated schematics document the reported connections. Calibrated measurements, assembly photographs, and a levitation demonstration video remain to be added. We are responsible for reviewing the generated work, reproducing the builds and tests, and checking the hardware before use.
-
-[Verification Record](docs/verification.qmd) | [References](references.qmd)
+[Final report](final-report.qmd) | [Results](results.qmd) | [References](references.qmd)

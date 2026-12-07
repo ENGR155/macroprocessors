@@ -1,25 +1,31 @@
 ---
 title: "References and Acknowledgements"
-description: "Engineering sources and website references for the project."
+description: "Course, manufacturer, implementation, and website references for MicroPEs."
 ---
 
-## Technical References
+## Course and project references
 
-The [technical reference list](docs/references.qmd) contains links to the course materials and manufacturer documentation for the STM32L432KC, UPduino, DRV5055, MCP3204, INA240, and UCC27511. The [hardware guide](docs/hardware.qmd) explains the candidate part choices.
+- Harvey Mudd College. [E155 course materials](https://hmc-e155.github.io/) and [Final Portfolio Specifications](https://hmc-e155.github.io/project/specs/project-final-report-specs.html). Report organization and deliverables.
+- Harvey Mudd College. [E155 v4 board schematic](https://hmc-e155.github.io/assets/doc/E155%20Development%20Board%20Schematic.pdf). Carrier connections and jumper routing.
+- MicroPEs team. [Project repository](https://github.com/ENGR155/macroprocessors), [proposal](docs/proposal.qmd), [midpoint](progress.qmd), and [development updates](updates.qmd). Implementation sources and engineering history.
+- MicroPEs team. Final project confirmation: physical levitation works and the website passes all website specifications. Basis for the [final results](results.qmd).
 
-The system descriptions on this website are based on the repository's design, hardware, and protocol notes. The recorded test results come from the [October 15, 2026 verification record](docs/verification.qmd).
+## Device and tool documentation
 
-## Website References
+- Manufacturer datasheets linked in the [technical reference list](docs/references.qmd) cover the STM32L432KC, UPduino/iCE40, MCP3204, and earlier candidate power/sensing components. Candidate INA240 and UCC27511 references do not establish installed parts.
+- Texas Instruments. [DRV5056 analog Hall sensor](https://www.ti.com/product/DRV5056). Final Hall-sensor family.
+- Espressif Systems. [Arduino-ESP32 installation](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) and [UART API](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/serial.html). ESP32 programming and dedicated UART1.
+- Espressif Systems. [ESP32 boot-mode selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) and [DevKitC guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html). Chip-family boot and GPIO restrictions; the DevKitC guide does not identify the exact USB-C clone.
+- Harvey Mudd College. [QuestaSim/ModelSim tutorial](https://hmc-e155.github.io/tutorials/tutorial-posts/modelsim-simulation-tutorial/). Self-checking HDL testbench workflow.
 
-We used the following websites as references for the layout and writing:
+## Website references
 
-- [Carlos and Maynor's E155 Project](https://maynorb.github.io/E155ProjectSite/): simple project pages organized around documentation, MCU design, FPGA design, results, and acknowledgements.
-- [HMC E155](https://hmc-e155.github.io/): basic Quarto navigation, headings, tables, and documentation links.
-- [Stephen's E155 Portfolio](https://stephenthecoder.github.io/engr155-portfolio/): writing style and author information.
-- [Ben's E155 Portfolio](https://jebeandiah.github.io/hmc-e155-portfolio/): writing style and author information.
+- Carlos and Maynor. [E155 Project](https://maynorb.github.io/E155ProjectSite/). Reference for a straightforward project-report layout.
+- Stephen Kanti Mahanty. [E155 Portfolio](https://stephenthecoder.github.io/engr155-portfolio/). Author information and writing reference.
+- Ben Lertwachara. [E155 Portfolio](https://jebeandiah.github.io/hmc-e155-portfolio/). Author information and writing reference.
 
-The website uses Quarto's Cosmo theme with a few local style adjustments. The technical content describes our magnetic levitation design; it does not reuse the reference project's results or media.
+The report uses Quarto's Cosmo theme with local style adjustments. Reference projects supplied layout ideas rather than project results or demonstration media.
 
 ## Acknowledgements
 
-Course materials and manufacturer datasheets informed the design. Codex assisted with the implementation, documentation, and website, as described on the [AI Use](ai.qmd) page.
+The E155 course materials and manufacturer documentation informed the project. Stephen Kanti Mahanty and Ben Lertwachara developed and tested MicroPEs. Codex assisted with implementation, documentation, and verification tools, as described on [AI Use](ai.qmd). Final hardware and website acceptance are attributed to the team's confirmation.

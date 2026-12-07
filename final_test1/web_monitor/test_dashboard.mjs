@@ -34,12 +34,13 @@ assert.match(esp32Server,/stm32\.begin\(baud, SERIAL_8N1, stm32RxPin, stm32TxPin
 assert.match(esp32Server,/Serial\.begin\(115200\)/);
 assert.match(esp32Server,/server\.collectHeaders\(headerKeys, 1\)/);
 for (const source of [webServer,esp32Server]) {
-  assert.match(source,/baud = 125000;/);
   assert.match(source,/replyTimeoutMs = 360;/);
   for (const [route,method] of [['/','GET'],['/api/health','GET'],['/api/status','GET'],['/api/target','POST']]) {
     assert(source.includes(`server.on("${route}", HTTP_${method}`),`${route} must retain ${method}`);
   }
 }
+assert.match(webServer,/baud = 125000;/); // Legacy reference port.
+assert.match(esp32Server,/baud = 500000;/);
 assert.doesNotMatch(html,/pid_defaults|id="live(?:kp|ki|kd)"/,'Dashboard must not consume or display PID constants');
 assert.doesNotMatch(firmware,/pid_defaults|#define FPGA_K[PID]\b/,'MCU telemetry must not send PID constants');
 assert.equal((html.match(/<\/html>/g)||[]).length,1);
@@ -56,7 +57,7 @@ const data={schema:'maglev-gap-v1',result:'ok',ms:1000,sample_ms:975,seq:1,valid
   spi_failures:0,uart_errors:0,invalid_words:0};
 response={...data};
 let exported;
-const sandbox={document:{getElementById:element,createElement:()=>element('download')},window:{devicePixelRatio:1,addEventListener(){}},location:{search:''},URLSearchParams,AbortController:class{signal={};abort(){aborted=true;}},URL:{createObjectURL:blob=>(exported=blob,'blob:test'),revokeObjectURL(){}},Blob,Date,JSON,Math,Number,String,Error,
+const sandbox={performance:{now:()=>0},document:{getElementById:element,createElement:()=>element('download')},window:{devicePixelRatio:1,addEventListener(){}},location:{search:''},URLSearchParams,AbortController:class{signal={};abort(){aborted=true;}},URL:{createObjectURL:blob=>(exported=blob,'blob:test'),revokeObjectURL(){}},Blob,Date,JSON,Math,Number,String,Error,
  setTimeout(fn,ms){queued.push({fn,ms});return fn;},clearTimeout(fn){queued=queued.filter(x=>x.fn!==fn);},setInterval(){},
  async fetch(url,options){fetches.push({url,options});if(response instanceof Error)throw response;return {ok:true,json:async()=>response};}};
 vm.createContext(sandbox);vm.runInContext(script,sandbox);
@@ -65,7 +66,7 @@ assert.equal(element('duty').textContent,'50.0%');
 assert.equal(element('position').textContent,'282 counts');
 assert.equal(element('active-target').textContent,'286 counts');
 assert.equal(vm.runInContext('history.length',sandbox),1);assert(!aborted);
-async function tick(){const i=queued.findIndex(x=>x.ms===100);assert(i>=0,'Poll must reschedule after completion');const [task]=queued.splice(i,1);await task.fn();await flush();}
+async function tick(){const i=queued.findIndex(x=>x.fn.name==='poll');assert(i>=0,'Poll must reschedule after completion');const [task]=queued.splice(i,1);await task.fn();await flush();}
 await tick();assert.equal(vm.runInContext('history.length',sandbox),1,'Repeated sample must not duplicate graph points');
 response={...data,ms:1100,sample_ms:1075,seq:2,duty_count:255};await tick();
 assert.equal(element('duty').textContent,'99.6%');
@@ -108,6 +109,6 @@ response={...data,ms:9000,sample_ms:10,seq:1,age_ms:8990};await tick();
 assert.equal(element('connection').textContent,'Waiting for FPGA data');
 element('export').events.click();
 assert.equal(await exported.text(),'sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent\n10,1,282,286,286,0,0.0000');
-assert(fetches.length>5);assert(queued.some(x=>x.ms===100));
+assert(fetches.length>5);assert(queued.some(x=>x.fn.name==='poll' && x.ms===1000/30));
 assert.equal(fetches.filter(({options})=>options.method==='POST').length,2);
 console.log('PASS dashboard: both ESP ports, live position/PWM, target POST (325/286), FPGA acknowledgment, stale samples, reboot, and CSV');

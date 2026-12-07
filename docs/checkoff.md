@@ -1,17 +1,31 @@
-# Current specification and evidence record
+# Final specification and evidence record
 
-Updated November 30, 2026. The team reports stable levitation with the pipelined FPGA PID controller. The listed proposal acceptance tests still need their specific measured evidence; a stable hold alone does not establish web-commanded motion, physical gap accuracy, or remote tuning.
+The team confirms that the physical levitator works and **the website passes all website specifications**. This supersedes the November report's pending website integration status. See the [final report](../final-report.qmd) and [results](../results.qmd).
 
-| ID | Commitment | Evidence | Status |
-|---|---|---|---|
-| P1 | 10 g total moving mass; five webpage-commanded 20–10–20 mm round trips without contact | Mass measurement, ruler/camera, uninterrupted video | Not demonstrated |
-| E1 | Five round trips reaching within ±5 mm of each requested gap | Independent endpoint gap readings | Not demonstrated |
-| P2 | Real-time requested/estimated gap graph, current, and fault state; no visible latency | Webpage and physical motion shown together; measured latency | Duty-only dashboard implemented; required telemetry and physical link confirmation pending |
-| P3 | Update position PI constants from the webpage | Accepted gains and coordinated application at update boundary | Current FPGA gains are fixed; web gain writes disabled |
-| E2 | Visibly noticeable webpage-controlled movement across the controllable range | Motion demonstration | Not demonstrated |
+## Final interface and operating outcome
 
-Excellence includes proficiency. These reproduce the [current proposal](proposal.qmd), rather than the earlier shared-control implementation criteria.
+| Item | Outcome | Evidence |
+|---|---|---|
+| Physical levitation | Working | Team's final confirmation |
+| Website specifications | All pass | Team's final acceptance confirmation |
+| Position target entry | Implemented, 240–325 internal counts | Dashboard and target API |
+| Live position, target, and PWM | Implemented | Dashboard traces and telemetry |
+| CSV export | Implemented | Rolling 60-second data window |
+| PID display and controls | Removed | Final dashboard requirement |
+| Local Wi-Fi operation | Implemented | ESP32 access point and embedded page |
 
-Additional engineering validation covers sensor resolution and independent holdout accuracy, actual FPGA acquisition/control/PWM timing, current and thermal limits, and independent shutdown. The proposal's 5 kHz acquisition, 1 kHz feedback, 20 kHz PWM, and 50 ms command watchdog are historical targets, not measurements or established guarantees of the current controller. The MCU's 40 Hz DMA monitor is separate from feedback timing, and its error counters do not establish a controller shutdown path.
+The local MCU reports estimated target values and does not receive a hardware acknowledgment. Its 24-bit protocol differs from the saved 112-bit FPGA link; the [source record](../final-report.qmd#source-reproducibility) explains this archive issue.
 
-Keep the wiring revision, firmware/HDL version, configuration, conditions, instrument uncertainty, and raw data with each result. See [Results](../results.qmd) and the [earlier application verification](verification.md).
+## Original proposal record
+
+| ID | Original commitment | Final report treatment |
+|---|---|---|
+| P1 | 10 g moving mass; five webpage-commanded 20–10–20 mm round trips without contact | Working levitation confirmed; final mass, measured gaps, and round-trip record not supplied |
+| E1 | Five round trips within ±5 mm of each requested endpoint | No independent endpoint measurements supplied |
+| P2 | Requested/estimated gap, current, and fault state with no visible latency | Final interface plots position counts, target, and PWM with communication status; no measured current channel or numerical latency supplied |
+| P3 | Webpage updates to position PI constants | Final dashboard deliberately omits PID display and controls |
+| E2 | Visibly noticeable webpage-controlled motion across controllable range | Working project and final website confirmed; no range video or measured displacement supplied |
+
+The original proposal is preserved rather than retroactively rewritten. Website acceptance applies to the completed interface described above. It is not a claim that removed proposal features or unspecified physical measurements were independently verified.
+
+Further characterization can record calibrated distance, actual timing, hold duration, current, temperature, and shutdown behavior. No results for those quantities are fabricated in the final report.

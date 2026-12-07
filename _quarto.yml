@@ -39,6 +39,19 @@ project:
     - /simple_byte/spi_byte.sv
     - /simple_byte/spi_byte.pcf
     - /simple_byte/tb_spi_byte.sv
+    - /final_test1/README.md
+    - /final_test1/mcu/src/main.c
+    - /final_test1/mcu/finalprojectsp.emProject
+    - /final_test1/fpga/pwm_sweeper/*.sv
+    - /final_test1/fpga/pwm_sweeper/*.pcf
+    - /final_test1/fpga/tests/*.sv
+    - /final_test1/fpga/tests/run.do
+    - /final_test1/web_monitor/dashboard.html
+    - /final_test1/web_monitor/build_dashboard.mjs
+    - /final_test1/web_monitor/test_dashboard.mjs
+    - /final_test1/web_monitor/esp32/MaglevWebESP32/*.ino
+    - /final_test1/web_monitor/esp32/MaglevWebESP32/*.cpp
+    - /final_test1/web_monitor/esp32/MaglevWebESP32/*.h
 website:
   title: 'E155 Magnetic Levitation'
   description: 'Magnetic levitation project for ENGR 155 by Stephen Kanti Mahanty and Ben Lertwachara.'
@@ -49,6 +62,8 @@ website:
     left:
       - href: index.qmd
         text: Home
+      - href: final-report.qmd
+        text: Final Report
       - href: updates.qmd
         text: Updates
       - text: Design
@@ -62,7 +77,7 @@ website:
           - href: hardware.qmd
             text: Hardware
           - href: web.qmd
-            text: Web Monitor
+            text: Web Interface
       - href: documentation.qmd
         text: Documentation
       - href: results.qmd

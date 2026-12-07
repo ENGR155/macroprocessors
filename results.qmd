@@ -1,61 +1,65 @@
 ---
 title: "Results"
-description: "Stable-levitation report, sensing improvements, DMA/web software evidence, and remaining acceptance measurements."
+description: "Final levitation and website acceptance, implementation parameters, and evidence boundaries."
 ---
 
-## Status - November 30, 2026
+## Final outcome
 
-The team reports **proper PID operation and stable levitation** using the current pipelined FPGA conversion/controller batch. Longer ADC sampling had previously improved position-readout stability. A STM32 DMA application and ESP8266 PWM dashboard are now implemented. See the [latest update](updates.qmd), [FPGA implementation](fpga.qmd), and [web monitor](web.qmd).
+**Physical levitation works, and the website passes all website specifications**, as confirmed by the team for the completed project. The final system integrates Hall sensing, FPGA feedback and PWM, STM32 communication, and the ESP32 dashboard. The [final report](final-report.qmd) describes its operation and design decisions.
 
-| Evidence | Reported result | Scope |
+| Result | Final status | Evidence |
 |---|---|---|
-| November 17 sensing update | Increasing sample time stabilized position readout; design-review graphs added | Readout improvement, not yet the later stable-levitation result |
-| November 20–21 coil experiment | Approximately 350 turns, 28 AWG, 7.3 ohm; initial damping at a reported 3.5 V setting followed by growing oscillations | Earlier transient suspension; sustained stability not established by that run |
-| November 30 controller update | Team identifies pipelined conversion/PID batch as working, with stable levitation | User-reported hardware result; duration, mass, physical gap, and disturbance data not supplied |
-| DMA monitor update | STM32 Debug/Release builds, simulator DMA checks, and dashboard tests reported passing | Recorded software checks; not rerun for this documentation edit |
-| Web interface source | Duty graph, CSV export, sample age, source PID defaults, communication error counters | ESP target build and physical STM32–ESP link still need confirmation |
+| Actual levitation | Working | Team's final hardware confirmation |
+| Website specifications | All pass | Team's final acceptance confirmation |
+| Position control interface | Implemented | Target input and HTTP/UART SET path |
+| Live plots and export | Implemented | Position/target/PWM traces and rolling CSV |
+| PID controls/display | Removed from final dashboard | Dashboard source |
 
-Stable levitation is progress beyond the midpoint. It does not establish calibrated position accuracy, the proposal's full motion range, continuous thermal operation, or independent shutdown latency. The current FPGA exports duty rather than position. A smooth duty plot cannot substitute for an independent gap measurement.
+This final update supersedes earlier statements that web control and physical telemetry integration were still pending. It does not introduce a new measured mass, gap, hold-duration, latency, current, or thermal dataset.
 
-## Midpoint and tuning history
+## Implementation parameters
 
-The [November 15 report](progress.qmd) records CAD iterations, the assembled printed setup, Hall/ADC wiring, design-review preparation, and the earlier open-loop MOSFET/PWM experiment. Approximate current peaks around 28 mA and power around 0.34 W belong to that small-electromagnet sweep. They are not measurements of the later 350-turn coil's operating current or power.
+| Quantity | Value | Interpretation |
+|---|---|---|
+| User target range | 240–325 counts, inclusive | Internal controller units |
+| ADC width | 12 bits | 4096 possible ADC codes |
+| Position field | 16 bits | Wider representation; not increased ADC resolution |
+| PWM levels | 256 | Duty $u/256$ |
+| PWM period | 2304 FPGA clocks | About 20.8 kHz at assumed 48 MHz; calculated |
+| MCU polling | 25 ms | Nominally 40 Hz |
+| SPI clock | 125 kHz nominal | MCU source configuration |
+| ESP runtime UART | 125000 baud, 8N1 | Separate from USB diagnostics |
+| Browser polling delay | 100 ms after response | Not the feedback period |
+| Plot / CSV window | 60 s | Rolling dashboard history |
+| ESP reply timeout | 360 ms | Communication deadline |
+| Checked-in PID gains | 2000 / 100 / 14000 | Integer RTL parameters |
 
-The later tuning discussion proposed zero-integral/static-bias testing, a different setpoint region, and bang-bang control. No result in the reviewed chats establishes those proposals as the selected implementation. The latest working version is the pipelined PID batch with source coefficients 1200/30/11042.
+These values come from source rather than new scope or physical measurements.
 
-## SPI Bring-up — November 7
+## Specification record
 
-The project chat reported a received MCU value of **165**, which equals **0xA5**. This supports reception of the expected byte in the standalone FPGA-to-MCU test. The proposed second pattern, `0x3B` (59), was a follow-up check; success has not been recorded.
+The [checkoff record](docs/checkoff.qmd) records the final website acceptance and preserves the original proposal separately. Original commitments included 10 g, 10–20 mm movement, current/fault plots, and web gain changes. The final dashboard uses internal counts and omits PID controls. The final statement that website specifications pass does not independently document the original physical endpoint tests or removed features.
 
-The [standalone guide](simple_byte/README.md) records HDL simulation across all 256 bytes, MISO release on deselection, partial-byte restart, synthesis/routing using 8 logic cells, and Cortex-M4 compilation in Watch-only mode. These are recorded checks, not rerun measurements. They do not establish MOSI command reception, ADC sampling, DMA execution, the full application link, or levitation.
+## Development evidence
 
-## Earlier Application Verification — October 26
-
-The [verification record](docs/verification.qmd) covers MCU position control and FPGA current PI. It supersedes the site's former October 15 figures, but it does not validate the later FPGA-position design.
-
-| Check | Recorded result and scope |
+| Stage | Observation |
 |---|---|
-| Firmware behavior | Passed host checks for packets, scheduling, bounds, faults, and web handling |
-| MCU source compilation | Eight C translation units; full executable link and programming unverified |
-| HDL tests | Shared-bus integration and current-PI arithmetic simulations passed |
-| Calibration | Five algorithm tests passed; no measured calibration dataset |
-| Enabled FPGA build | 1099/5280 logic cells; 2/8 DSP blocks; 46.59 MHz routed estimate |
-| Disabled FPGA build | 644/5280 logic cells; 0/8 DSP blocks; 52.99 MHz routed estimate |
+| November 7 SPI bring-up | Team received 165 (`0xA5`) in the standalone byte test |
+| November 15 midpoint | Printed assembly, Hall/ADC wiring, MOSFET/PWM experiments, and diagrams |
+| November 17 sensing update | Longer sampling stabilized position readout |
+| November 20–21 coil tuning | Approximately 350 turns, 28 AWG, 7.3 Ω; early damping followed by growing oscillation |
+| November 30 control update | Team reported stable levitation with pipelined conversion/PID |
+| December 3 interface work | ESP32 port and position dashboard; PID controls/display removed |
+| Final confirmation | Levitation works; website passes all website specifications |
 
-The required clock was 24 MHz. Tool timing is an estimate. The enabled build used nonzero test gains; shipped commissioning defaults remained disabled.
+The earlier approximately 28 mA / 0.34 W sweep used the small electromagnet and does not measure the later coil's operating power. Older [October verification](docs/verification.qmd) and recorded simulator results remain evidence for their respective source revisions.
 
-## Calculations and Measurements
+## Reproducibility and further characterization
 
-The proposal's air-core sizing example cannot support 10 g at 20 mm center distance from a 12 V, 8 ohm coil. Its illustrative 10 mm position-PI model is unstable under the assumed inductance and damping. Neither calculation characterizes the selected electromagnet. See [System Design](design.qmd#stability-calculation).
+Documentation checks were run for this revision. The Quarto render completed, and the embedded dashboard freshness check passed. The existing dashboard regression stopped at its assertion that MCU telemetry must omit PID constants: the local MCU still contains the legacy field. This is a source regression finding, separate from the team's final website acceptance. The working firmware and HDL were not changed to make this documentation check pass.
 
-| Demonstration test | Evidence still needed |
-|---|---|
-| Five 20-to-10 mm round trips without contact | Video, ruler reference, moving mass, and actual gaps |
-| ±5 mm endpoint position band | Independent position readings alongside the estimate |
-| Requested/estimated gap graph, current, and faults | Additional FPGA/sensor telemetry, hardware webpage demonstration, and measured latency; current dashboard shows duty only |
-| Controller constants changed from webpage | FPGA command path, accepted coefficients, update boundary, and resulting response; current gain writes are disabled |
-| Position resolution | Local voltage slope, noise, repeatability, and holdout errors |
-| Timing and independent shutdown | Scope/logic-analyzer captures under web traffic |
-| Continuous operation | Temperature/current logs through thermal equilibrium |
+The current local MCU uses **24-bit SPI**, while the saved FPGA link and its tests use **112-bit SPI**. The final report [identifies the mismatch](final-report.qmd#source-reproducibility); this edit preserves the working firmware and HDL. Source-only regression results must be interpreted for the revision they test.
 
-The [midpoint drawings](progress.qmd) remain a dated wiring record; PWM has since moved to pad 48. Archive the working bitstream and source revision, add timed levitation video and calibrated traces, confirm the physical monitor link, and populate the [measurement log](data/results/measurements.csv). See the [checkoff record](docs/checkoff.qmd).
+Independent calibration traces, actual hold duration, final mass, temperature/current logs, final assembly photos, and a demonstration video were not supplied for this revision. These would make the final performance record more quantitative without changing the team's confirmed operating outcome.
+
+[Final report](final-report.qmd) | [Hardware](hardware.qmd) | [Documentation](documentation.qmd)

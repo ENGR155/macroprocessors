@@ -1,17 +1,17 @@
-# Graph Report - final_test1  (2026-12-03)
+# Graph Report - final_test1  (2026-12-06)
 
 ## Corpus Check
-- 95 files · ~2,962,302 words
+- 96 files · ~2,963,604 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: .s 3, .emProject 3, .jlink 3)
 
 ## Summary
-- 1349 nodes · 2990 edges · 47 communities (36 shown, 11 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 186 edges (avg confidence: 0.85)
+- 1372 nodes · 3016 edges · 46 communities (35 shown, 11 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 187 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b87bfd77`
+- Built from commit: `23267e0a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,7 +58,6 @@
 - T_UINT32
 - T_UINT32
 - mpu_armv8.h
-- JsonReply
 
 ## God Nodes (most connected - your core abstractions)
 1. `__DSB()` - 95 edges
@@ -68,30 +67,30 @@
 5. `__DMB()` - 11 edges
 6. `main()` - 11 edges
 7. `tb_gap_link` - 10 edges
-8. `main()` - 8 edges
-9. `ARM_MPU_LoadEx()` - 7 edges
-10. `main()` - 7 edges
+8. `Final Test 1 - ESP32 web-controlled levitation target` - 9 edges
+9. `main()` - 8 edges
+10. `ARM_MPU_LoadEx()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
-  mcu/CMSIS_5/CMSIS/Core/Include/core_armv81mml.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
-- `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
-  mcu/CMSIS_5/CMSIS/Core/Include/core_armv8mbl.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
-- `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
-  mcu/CMSIS_5/CMSIS/Core/Include/core_armv8mml.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
 - `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
   mcu/CMSIS_5/CMSIS/Core/Include/core_cm0.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
 - `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
   mcu/CMSIS_5/CMSIS/Core/Include/core_cm0plus.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
+- `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
+  mcu/CMSIS_5/CMSIS/Core/Include/core_cm1.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
+- `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
+  mcu/CMSIS_5/CMSIS/Core/Include/core_cm3.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
+- `__NVIC_SystemReset()` --calls--> `__DSB()`  [INFERRED]
+  mcu/CMSIS_5/CMSIS/Core/Include/core_cm7.h → mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h
 
 ## Import Cycles
 - None detected.
 
-## Communities (47 total, 11 thin omitted)
+## Communities (46 total, 11 thin omitted)
 
 ### Community 0 - "cmsis_gcc.h"
 Cohesion: 0.03
-Nodes (131): __CLREX(), __CLZ(), __cmsis_start(), __disable_fault_irq(), __disable_irq(), __enable_fault_irq(), __enable_irq(), __get_APSR() (+123 more)
+Nodes (129): __CLREX(), __CLZ(), __cmsis_start(), __disable_fault_irq(), __disable_irq(), __enable_fault_irq(), __enable_irq(), __get_APSR() (+121 more)
 
 ### Community 1 - "cmsis_armclang_ltm.h"
 Cohesion: 0.03
@@ -99,7 +98,7 @@ Nodes (114): __CLZ(), __disable_fault_irq(), __disable_irq(), __enable_fault_irq
 
 ### Community 2 - "__DSB"
 Cohesion: 0.06
-Nodes (84): SCB_CleanDCache(), SCB_CleanDCache_by_Addr(), SCB_CleanInvalidateDCache(), SCB_CleanInvalidateDCache_by_Addr(), SCB_DisableDCache(), SCB_DisableICache(), SCB_EnableDCache(), SCB_EnableICache() (+76 more)
+Nodes (82): SCB_CleanDCache(), SCB_CleanDCache_by_Addr(), SCB_CleanInvalidateDCache(), SCB_CleanInvalidateDCache_by_Addr(), SCB_DisableDCache(), SCB_DisableICache(), SCB_EnableDCache(), SCB_EnableICache() (+74 more)
 
 ### Community 3 - "cmsis_armclang.h"
 Cohesion: 0.05
@@ -111,11 +110,11 @@ Nodes (51): __CLZ(), __get_APSR(), __get_MSPLIM(), __get_PSPLIM(), __iar_u32(), 
 
 ### Community 5 - "core_cm4.h"
 Cohesion: 0.11
-Nodes (20): ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_EnableIRQ(), NVIC_EncodePriority(), __NVIC_GetActive() (+12 more)
+Nodes (20): ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), NVIC_EncodePriority() (+12 more)
 
 ### Community 6 - "JsonReply"
-Cohesion: 0.09
-Nodes (11): JsonReply, at_, end_, exchange(), sendJson(), setTarget(), setup(), exchange() (+3 more)
+Cohesion: 0.07
+Nodes (14): JsonReply, at_, end_, exchange(), sendJson(), setTarget(), setup(), JsonReply (+6 more)
 
 ### Community 7 - "main.c"
 Cohesion: 0.09
@@ -123,47 +122,47 @@ Nodes (34): configure_uart_pin(), forward_bytes(), init_uart(), main(), report_b
 
 ### Community 8 - "core_armv81mml.h"
 Cohesion: 0.10
-Nodes (45): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+37 more)
+Nodes (44): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+36 more)
 
 ### Community 9 - "core_cm55.h"
 Cohesion: 0.10
-Nodes (45): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+37 more)
+Nodes (44): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+36 more)
 
 ### Community 10 - "core_cm85.h"
 Cohesion: 0.10
-Nodes (45): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+37 more)
+Nodes (44): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+36 more)
 
 ### Community 11 - "core_armv8mml.h"
-Cohesion: 0.10
-Nodes (44): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+36 more)
+Cohesion: 0.11
+Nodes (43): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+35 more)
 
 ### Community 12 - "core_cm33.h"
-Cohesion: 0.10
-Nodes (44): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+36 more)
+Cohesion: 0.11
+Nodes (43): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+35 more)
 
 ### Community 13 - "core_cm35p.h"
-Cohesion: 0.10
-Nodes (44): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+36 more)
+Cohesion: 0.11
+Nodes (43): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState() (+35 more)
 
 ### Community 14 - "cmsis_compiler.h"
 Cohesion: 0.25
 Nodes (15): __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), NVIC_EncodePriority(), __NVIC_GetEnableIRQ(), __NVIC_GetPendingIRQ(), __NVIC_GetPriority() (+7 more)
 
 ### Community 15 - "core_armv8mbl.h"
-Cohesion: 0.12
-Nodes (37): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ() (+29 more)
+Cohesion: 0.13
+Nodes (36): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ() (+28 more)
 
 ### Community 16 - "core_cm23.h"
-Cohesion: 0.12
-Nodes (37): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ() (+29 more)
+Cohesion: 0.13
+Nodes (36): DCB_GetAuthCtrl(), DCB_SetAuthCtrl(), DIB_GetAuthStatus(), __NVIC_ClearPendingIRQ(), NVIC_ClearTargetState(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ() (+28 more)
 
 ### Community 17 - "tb_gap_link"
 Cohesion: 0.07
 Nodes (17): adc_spi, counter, gap_link, pwm, sweep_8bit, top, tb_gap_link, clock_frame (+9 more)
 
 ### Community 18 - "test_dashboard.mjs"
-Cohesion: 0.08
-Nodes (16): html, targets, ctx, data, elements, esp32Server, fetches, firmware (+8 more)
+Cohesion: 0.05
+Nodes (33): html, targets, ctx, data, elements, esp32Server, fetches, firmware (+25 more)
 
 ### Community 19 - "cmsis_armcc.h"
 Cohesion: 0.14
@@ -178,23 +177,23 @@ Cohesion: 0.19
 Nodes (21): ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), NVIC_EncodePriority() (+13 more)
 
 ### Community 22 - "core_sc300.h"
-Cohesion: 0.18
-Nodes (21): ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar(), __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), NVIC_EncodePriority() (+13 more)
+Cohesion: 0.12
+Nodes (26): T_UINT16_READ(), T_UINT16_WRITE(), T_UINT32(), T_UINT32_READ(), T_UINT32_WRITE(), ITM_CheckChar(), ITM_ReceiveChar(), ITM_SendChar() (+18 more)
 
 ### Community 23 - "core_cm0.h"
-Cohesion: 0.14
-Nodes (20): T_UINT16_READ(), T_UINT16_WRITE(), T_UINT32(), T_UINT32_READ(), T_UINT32_WRITE(), __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ() (+12 more)
+Cohesion: 0.25
+Nodes (15): __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), NVIC_EncodePriority(), __NVIC_GetEnableIRQ(), __NVIC_GetPendingIRQ(), __NVIC_GetPriority() (+7 more)
 
 ### Community 24 - "core_cm0plus.h"
 Cohesion: 0.25
 Nodes (15): __NVIC_ClearPendingIRQ(), NVIC_DecodePriority(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), NVIC_EncodePriority(), __NVIC_GetEnableIRQ(), __NVIC_GetPendingIRQ(), __NVIC_GetPriority() (+7 more)
 
 ### Community 25 - "Final Test 1 - ESP32 web-controlled levitation target"
-Cohesion: 0.11
-Nodes (16): Bench checklist - keep coil power OFF throughout, Build and software checks, Existing FPGA and STM32 setup, Expected HTTP 400 (out of range):, Expected HTTP 403 (no command header):, Final Test 1 - ESP32 web-controlled levitation target, Flash directly over USB-C (primary workflow), FPGA simulation (+8 more)
+Cohesion: 0.10
+Nodes (19): 30 Hz ESP32 dashboard update, Bench checklist - keep coil power OFF throughout, Build and software checks, Development setup and earlier verification record, Existing FPGA and STM32 setup, Expected HTTP 400 (out of range):, Expected HTTP 403 (no command header):, Final project status (+11 more)
 
 ### Community 26 - "cmsis_version.h"
-Cohesion: 0.29
+Cohesion: 0.26
 Nodes (13): __NVIC_ClearPendingIRQ(), __NVIC_DisableIRQ(), __NVIC_EnableIRQ(), __NVIC_GetEnableIRQ(), __NVIC_GetPendingIRQ(), __NVIC_GetPriority(), __NVIC_GetVector(), __NVIC_SetPendingIRQ() (+5 more)
 
 ### Community 27 - "pmu_armv8.h"
@@ -226,31 +225,27 @@ Cohesion: 0.40
 Nodes (5): __ROR(), __SXTAB16(), __SXTAB16_RORn(), __SXTB16(), __SXTB16_RORn()
 
 ### Community 45 - "mpu_armv8.h"
-Cohesion: 0.31
-Nodes (13): ARM_MPU_ClrRegion(), ARM_MPU_ClrRegion_NS(), ARM_MPU_ClrRegionEx(), ARM_MPU_Load(), ARM_MPU_Load_NS(), ARM_MPU_LoadEx(), ARM_MPU_OrderedMemcpy(), ARM_MPU_SetMemAttr() (+5 more)
-
-### Community 46 - "JsonReply"
-Cohesion: 0.31
-Nodes (3): JsonReply, at_, end_
+Cohesion: 0.15
+Nodes (25): __DMB(), ARM_MPU_ClrRegion(), ARM_MPU_Disable(), ARM_MPU_Enable(), ARM_MPU_Load(), ARM_MPU_OrderedMemcpy(), ARM_MPU_SetRegion(), ARM_MPU_SetRegionEx() (+17 more)
 
 ## Knowledge Gaps
 - **21 isolated node(s):** `accumulator`, `controller_fsm`, `field_to_position`, `spi_word_tx`, `spi_word_tx` (+16 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 118 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 135 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `__ISB()` connect `__DSB` to `cmsis_gcc.h`, `cmsis_armclang_ltm.h`, `cmsis_armclang.h`, `core_armv81mml.h`, `core_cm55.h`, `core_cm85.h`, `core_armv8mml.h`, `core_cm33.h`, `core_cm35p.h`, `cmsis_compiler.h`, `core_armv8mbl.h`, `core_cm23.h`, `cmsis_armcc.h`, `core_cm3.h`, `core_cm7.h`, `core_sc300.h`, `core_cm0.h`, `core_cm0plus.h`, `cmsis_version.h`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `__ISB()` connect `__DSB` to `cmsis_gcc.h`, `cmsis_armclang_ltm.h`, `cmsis_armclang.h`, `core_cm4.h`, `core_armv81mml.h`, `core_cm55.h`, `core_cm85.h`, `core_armv8mml.h`, `core_cm33.h`, `core_cm35p.h`, `cmsis_compiler.h`, `core_armv8mbl.h`, `core_cm23.h`, `cmsis_armcc.h`, `core_cm3.h`, `core_cm7.h`, `core_sc300.h`, `core_cm0.h`, `core_cm0plus.h`, `cmsis_version.h`, `mpu_armv8.h`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Are the 93 inferred relationships involving `__DSB()` (e.g. with `SCB_CleanDCache()` and `SCB_CleanDCache_by_Addr()`) actually correct?**
   _`__DSB()` has 93 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `accumulator`, `controller_fsm`, `field_to_position` to the rest of the system?**
   _21 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cmsis_gcc.h` be split into smaller, more focused modules?**
-  _Cohesion score 0.02984734563681932 - nodes in this community are weakly interconnected._
-- **Why does `__DSB()` connect `__DSB` to `cmsis_gcc.h`, `core_cm4.h`, `core_armv81mml.h`, `core_cm55.h`, `core_cm85.h`, `core_armv8mml.h`, `core_cm33.h`, `core_cm35p.h`, `cmsis_compiler.h`, `core_armv8mbl.h`, `core_cm23.h`, `core_cm3.h`, `core_cm7.h`, `core_sc300.h`, `core_cm0.h`, `core_cm0plus.h`, `cmsis_version.h`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _Cohesion score 0.030299471520845566 - nodes in this community are weakly interconnected._
+- **Why does `__DSB()` connect `__DSB` to `cmsis_gcc.h`, `core_cm4.h`, `core_armv81mml.h`, `core_cm55.h`, `core_cm85.h`, `core_armv8mml.h`, `core_cm33.h`, `core_cm35p.h`, `cmsis_compiler.h`, `core_armv8mbl.h`, `core_cm23.h`, `mpu_armv8.h`, `core_cm3.h`, `core_cm7.h`, `core_sc300.h`, `core_cm0.h`, `core_cm0plus.h`, `cmsis_version.h`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Are the 70 inferred relationships involving `__ISB()` (e.g. with `SCB_CleanDCache()` and `SCB_CleanDCache_by_Addr()`) actually correct?**
   _`__ISB()` has 70 INFERRED edges - model-reasoned connections that need verification._
 - **Should `cmsis_armclang_ltm.h` be split into smaller, more focused modules?**

@@ -1,4 +1,27 @@
-# Hall-sensed magnetic levitation — ENGR 155
+# Hall-sensed magnetic levitation - ENGR 155
+
+## Final project
+
+The team confirms working physical levitation and a website that passes all website specifications. The final ESP32 dashboard supports 240–325-count targets, live position/target/PWM plots, communication status, and CSV export. PID controls/display are omitted. Start with the [final report](final-report.qmd), [results](results.qmd), [documentation](documentation.qmd), and [final workspace](final_test1/README.md).
+
+The current local `final_test1/mcu/src/main.c` uses a three-byte SPI exchange; the saved `final_test1/fpga/pwm_sweeper/top.sv` still uses the earlier 112-bit `gap_link`. The final report documents this source mismatch and the need to archive the matching bench HDL/bitstream. Working firmware and HDL are preserved by this documentation update.
+
+## Final repository map
+
+| Location | Contents |
+|---|---|
+| `final_test1/mcu` | Final STM32 DMA bridge and SEGGER project |
+| `final_test1/fpga` | Pipelined sensing/control modules, saved link revision, and tests |
+| `final_test1/web_monitor/esp32/MaglevWebESP32` | Final ESP32 sketch and server |
+| `final_test1/web_monitor/dashboard.html` | Shared dashboard source |
+| `final-report.qmd`, `*.qmd`, `docs` | Quarto report and engineering history |
+| `hardware/final-components.csv` | Final known components, with unknown prices identified |
+
+Run `quarto render`, then `node tools/check-site.mjs` to build and validate the report site. See [website maintenance](WEBSITE.md). Local rendering does not publish.
+
+## Historical repository notes — November 30 and earlier
+
+The remaining notes describe earlier code, interfaces, and test status. The final report and final workspace notes above supersede their references to the current build.
 
 **Report update - November 30, 2026:** The team reports stable levitation with FPGA ADC acquisition, pipelined position conversion, and pipelined PID. The current top sweeps a position target from 260 to 312 internal counts and drives PWM on pad 48. The STM32 DMA application and ESP8266 dashboard monitor the PID's duty output. See [latest updates](updates.qmd), [current design](design.qmd), [FPGA](fpga.qmd), [MCU](mcu.qmd), and [results](results.qmd). The [November 15 report](progress.qmd) and the older application below remain historical records.
 

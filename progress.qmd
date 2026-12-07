@@ -9,6 +9,8 @@ date-format: "MMMM D, YYYY"
 ::: {.callout-note}
 ## Midpoint record — November 15, 2026
 
+The completed system now levitates successfully, and the team confirms all website specifications pass. See the [final report](final-report.qmd) for the ESP32 interface and final implementation. The text and drawings below preserve the midpoint status.
+
 This report preserves the build and test status at the midpoint. The [November 30 update](updates.qmd) records the later pipelined PID controller and stable-levitation report, STM32 DMA, and ESP8266 duty monitor. Current [constraints](fpga/pwm_sweeper/pins.pcf) use PWM pad 48; the pad-10 diagrams and pin table below describe the earlier wiring. The current SPI word carries duty rather than the ADC difference.
 :::
 
@@ -124,7 +126,7 @@ Download the [two-sheet schematic](assets/progress-report/maglev_schematic.docx)
 
 ## Code written and next integration steps
 
-The current bench source includes the [FPGA top module](fpga/pwm_sweeper/top.sv), [ADC interface](fpga/pwm_sweeper/adc_spi.sv), [word sender](fpga/pwm_sweeper/spi_byte_tx.sv), [duty sweeper](fpga/pwm_sweeper/sweep_8bit.sv), [PWM generator](fpga/pwm_sweeper/pwm.sv), and [MCU receive program](simple_byte/main.c). The older full-application firmware and HDL remain in the repository, but their earlier simulations do not establish that the present bench configuration is integrated or stable.
+The midpoint bench source included the [FPGA top module](fpga/pwm_sweeper/top.sv), [ADC interface](fpga/pwm_sweeper/adc_spi.sv), a word sender (historical filename `spi_byte_tx.sv`, no longer present at that path), [duty sweeper](fpga/pwm_sweeper/sweep_8bit.sv), [PWM generator](fpga/pwm_sweeper/pwm.sv), and [MCU receive program](simple_byte/main.c). The older full-application firmware and HDL remain in the repository, but their earlier simulations did not establish that the midpoint bench configuration was integrated or stable.
 
 Our next steps are to make the two-channel readout repeatable, check coherent 16-bit transfers, calibrate the readings against known positions, and measure the electromagnet's usable actuation range. We can then connect the sensing path to the control law, tune the complete system, and test sustained levitation and commanded motion. Timing, position accuracy, temperature, and shutdown behavior will be reported from those measurements.
 

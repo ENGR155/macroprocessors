@@ -16,7 +16,7 @@ constexpr int stm32RxPin = 16;
 constexpr int stm32TxPin = 17;
 // Keep UART1 independent of UART0, used by the onboard USB-to-UART bridge.
 HardwareSerial stm32(1);
-constexpr uint32_t baud = 125000;
+constexpr uint32_t baud = 500000; // Must match STM32 MAGLEV_UART_BAUD.
 constexpr uint32_t replyTimeoutMs = 360;
 constexpr unsigned minTarget = 240;
 constexpr unsigned maxTarget = 325;

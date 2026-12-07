@@ -1,45 +1,57 @@
 ---
 title: "Hardware"
-description: "Printed levitation setup, Hall/ADC wiring, coil revisions, MOSFET discussion, and current FPGA pads."
+description: "Final levitation assembly, sensing, power switching, ESP32 wiring, and component inventory."
 ---
 
-## Assembled test setup
+## Final assembly and new hardware
 
-CAD parts have been drafted, iterated, printed, and assembled to hold the electromagnet and sensors in a testable setup. Revisions address actual component fit, sensor position adjustment, soldered-wire access, and mounting hardware. The [progress report](progress.qmd#mechanical-design-and-fabrication) shows CAD views of the adjustable-holder and front common-rod iterations.
+The completed project levitates successfully, as confirmed by the team. A printed stand holds the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved component fit, sensor adjustment, and access for soldered leads. The [midpoint report](progress.qmd#mechanical-design-and-fabrication) contains labeled CAD model views.
 
-The CAD incorporates the D68-N52 moving magnet and DC1 helper disks. The final helper arrangement, moving mass, sensor positions, and polarity must be recorded with the calibration. The proposal's 10 g mass and 10–20 mm gap remain demonstration targets.
+The new hardware combines analog magnetic sensing, an external ADC, an inductive power stage, and a mechanically unstable suspended magnet. It extends the course's digital interfaces into physical feedback control. The ESP32 provides a dedicated Wi-Fi access point and a runtime UART separate from USB programming.
 
-## Components in the current work
+## Component inventory
 
-| Function | Current hardware | Evidence and next check |
+| Function | Component | Record |
 |---|---|---|
-| MCU monitoring | STM32L432KC | SPI RX/TX DMA and USART TX DMA for duty telemetry |
-| Acquisition and feedback | UPduino v3.1 | ADC, pipelined position conversion, PID, and PWM; stable levitation reported |
-| Hall sensing | Two DRV5056-family devices | Wired and tested at different magnet positions; installed A3/A4 positions to be recorded |
-| Analog conversion | MCP3204 | Hall outputs connected to CH0/CH1; read by FPGA |
-| Earlier electromagnet | Heyiarbeit JF-XP2520-12V, nominal 25 mm × 20 mm | Received and used in the midpoint PWM tests |
-| Later wound coil | Approximately 350 turns, 28-AWG wire, reported resistance 7.3 ohm | Discussed during oscillation/levitation tests; record geometry and temperature |
-| Low-side switch | 2N7000 in the small-electromagnet test; AO3400A discussed for larger coil | Later IRLZ44N replacement discussed; latest installed device still needs recording |
-| Gate network and flyback | Midpoint drawing: 1 kΩ series, 47 kΩ gate-to-source, diode across coil | Confirm installed network, diode part, and switching behaviour for the later coil |
-| Web interface | ESP8266 | Duty dashboard implemented; physical UART/ESP validation pending |
-| Structure | Printed frame, head, cassette, and sensor mounts | Physical setup assembled and CAD iterated |
+| MCU bridge | NUCLEO-L432KC | SPI/UART DMA |
+| Acquisition/control | UPduino v3.1, iCE40UP5K-SG48 | ADC, conversion, PID, PWM |
+| Wi-Fi | Classic ESP32 DevKit-style USB-C board with CH340C | Final dashboard board; ESP8266 retained as history |
+| Hall sensing | Two DRV5056-family analog sensors | Separate MCP3204 CH0/CH1 inputs |
+| ADC | MCP3204 | 12-bit external SPI ADC |
+| Later coil | Approximately 350 turns, 28-AWG wire | Reported resistance 7.3 Ω |
+| Power switch | N-channel MOSFET | 2N7000 used early; AO3400A and IRLZ44N discussed; installed final part not supplied |
+| Flyback and gate network | Diode, series resistor, gate pull-down | Final part numbers/values not supplied |
+| Magnet/carrier | Permanent magnet in printed assembly | CAD references D68-N52 and DC1 helper disks; final mass not supplied |
+| Structure | Printed frame and sensor mounts | Iterated and assembled |
 
-The DRV5056 identification and FPGA-owned ADC connection supersede the DRV5055/MCU-ADC descriptions on earlier pages. The latest schematic does not establish an installed INA240 current sensor, shunt, separate gate driver, or overcurrent comparator. Those proposal components should not be assumed present.
+Download the [component inventory CSV](hardware/final-components.csv). Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied. Blank costs are unknown values, not zero. The [candidate BOM](hardware/bom.csv) preserves planning allowances and should not be used as an actual spending total.
+
+An INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans; the supplied bench record does not establish their installation.
 
 ## Wiring revisions
 
-The current [constraints](fpga/pwm_sweeper/pins.pcf) put **PWM on pad 48**, active-low reset on pad 43 with a pull-up, ADC SCK/CS/MOSI/MISO on 44/13/18/9, and MCU SCK/CS/MISO on 21/20/12. The diagram below is the **November 15 power-stage drawing**, whose PWM pad 10 is historical. Earlier pad-36 tests are another revision. Match the physical wiring to the programmed bitstream.
+| Connection | Final source assignment |
+|---|---|
+| ADC SCK / CS / MOSI / MISO | FPGA P44 / P13 / P18 / P9 |
+| MCU SCK / CS / MISO / MOSI | FPGA P21 / P20 / P12 / P26 |
+| MCU SPI endpoints | STM32 PB3 / PA12 / PB4 / PB5 |
+| PWM / active-low reset | FPGA P48 / P43 |
+| STM32 TX to ESP RX | PA9 / D1 to GPIO16 / D16 |
+| ESP TX to STM32 RX | GPIO17 / D17 to PA10 / D0 |
+| UART reference | Common GND; 3.3 V logic |
 
-![Midpoint low-side switching schematic. Its pad-10 label predates the current pad-48 constraints.](assets/progress-report/maglev_schematic_2_power.svg){fig-alt="Historical low-side MOSFET power stage with a flyback diode; current FPGA PWM pad is 48."}
+See [current constraints](final_test1/fpga/pwm_sweeper/pins.pcf) and [web connections](web.qmd#connections). The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The earlier PA11 CS assignment is superseded by PA12.
 
-The midpoint circuit uses a 12 V coil rail and common logic/power ground. The flyback diode cathode connects to the positive coil rail and its anode to the MOSFET drain; the gate is driven through the series resistor. The November 20–21 tuning discussion instead reported a 3.5 V supply setting for an initially damped but ultimately oscillating run. Those observations describe different test conditions, not a validated single operating point.
+## Power stage and drawings
 
-The [web-monitor wiring table](web.qmd#connections) adds USART1 PA9/PA10 and the ESP's regulated 3.3 V supply. Changing a MOSFET package requires checking its own lead assignments and gate-drive suitability; the replacement discussion is not evidence of an updated as-built schematic.
+The low-side MOSFET switches the coil. The flyback diode's cathode connects to the positive coil rail and its anode to the drain. A shared ground references the FPGA gate drive. Earlier tests used different coils and supply settings; the final operating supply voltage/current and temperature were not supplied as a measured dataset.
 
-See the [sensing sheet and ADC pin map](progress.qmd#two-spi-interfaces), download the [editable schematic document](assets/progress-report/maglev_schematic.docx), or open the [diagram bundle](assets/progress-report/maglev_diagrams.zip).
+![Historical November 15 power-stage drawing. The PWM pad-10 label predates final P48; this is not a revised final schematic.](assets/progress-report/maglev_schematic_2_power.svg){fig-alt="Midpoint low-side MOSFET circuit and flyback diode; historical PWM pad 10."}
 
-## Characterization still required
+The [midpoint schematic document](assets/progress-report/maglev_schematic.docx) and [diagram bundle](assets/progress-report/maglev_diagrams.zip) remain available. They preserve development wiring rather than claiming an updated as-built drawing.
 
-Record force versus gap and duty/current using the complete magnet assembly, together with coil resistance, operating temperature, Hall headroom, and repeated position measurements. Approximate supply readings during a sweep are useful observations but do not establish rated coil current or lift at the intended gap. Sustained operation also needs evaluation with the actual printed material and mounting arrangement.
+## Characterization record
 
-The [candidate BOM](hardware/bom.csv), [earlier netlist](hardware/netlist.md), and proposal budget are historical planning records. The current schematic and progress report document the bench revision; a final as-built parts list and purchase total remain to be compiled.
+Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are [proposal commitments](docs/proposal.qmd), while the final dashboard commands internal counts. Final assembly photographs and a demonstration video were also not supplied for this revision.
+
+[Final report](final-report.qmd) | [Results](results.qmd)

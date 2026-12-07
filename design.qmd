@@ -1,82 +1,46 @@
 ---
 title: "System Design"
-description: "FPGA acquisition, pipelined position conversion and PID, with a separate DMA telemetry path."
+description: "Final FPGA feedback loop, STM32 DMA bridge, and ESP32 web control."
 ---
 
-## Current Architecture
+## Final architecture
 
-The current build uses **two DRV5056 Hall sensors connected to an MCP3204 ADC, with acquisition, position conversion, PID control, and PWM in the FPGA**. The team reports stable levitation with the latest pipelined modules. The STM32 and ESP8266 form a separate monitoring path. See the [November 30 update](updates.qmd) for the changes since the midpoint.
+The team confirms working physical levitation and a website that passes all website specifications. The [final report](final-report.qmd#system-architecture) contains the system block diagram and full explanation.
 
-The current top exports the PID's duty output to the MCU, rather than exporting position or the ADC difference. STM32 DMA handles this SPI readout and UART replies to the ESP8266. Browser activity does not schedule the FPGA feedback loop. ADC ownership therefore differs from the proposal's MCU ADC/DMA architecture.
-
-```{mermaid}
-flowchart TD
-  H["Two DRV5056 Hall sensors"] -->|"CH0 and CH1"| ADC["MCP3204 ADC"]
-  subgraph FPGA["UPduino FPGA"]
-    ACQ["ADC SPI and channel difference"] --> POS["Pipelined position conversion"]
-    POS --> PID["Pipelined PID"]
-    TARGET["Internal setpoint sweep"] --> PID
-    PID --> PWM["PWM generator"]
-    PID --> TX["Duty word sender"]
-  end
-  ADC <-->|"ADC SPI interface"| ACQ
-  TX -->|"Separate SPI link"| MCU["STM32 SPI DMA and UART telemetry"]
-  MCU <-->|"UART"| ESP["ESP8266 duty dashboard"]
-  PWM --> POWER["MOSFET and flyback diode"]
-  POWER --> EM["12 V electromagnet"]
-  EM -. "Magnetic field" .-> H
-```
-
-| Function | Current owner | Status |
+| Function | Owner | Interface or representation |
 |---|---|---|
-| Two Hall-channel conversions and subtraction | FPGA ADC SPI master | Longer sampling interval improved readout stability |
-| Position conversion and PID | FPGA pipelined modules | Stable levitation reported; independent position accuracy pending |
-| Target generation | FPGA | Internal sweep, 260–312 position counts |
-| PWM | FPGA | PID duty drives pad 48 in current constraints |
-| Duty telemetry | MCU SPI1 DMA | 16-bit, mode 0, nominal 125 kHz; read every 25 ms |
-| Web monitor | MCU UART DMA and ESP8266 | Duty dashboard implemented; physical link confirmation pending |
-| Gap/gain commands and independent shutdown | Further integration | Not established by the read-only telemetry path |
+| Hall acquisition | FPGA and MCP3204 | Separate analog CH0/CH1; SPI acquisition; 12-bit difference |
+| Position estimate | FPGA | Pipelined reciprocal conversion; 16-bit internal counts |
+| Feedback | FPGA | Pipelined PID; integer coefficients 2000 / 100 / 14000 |
+| Actuation | FPGA and MOSFET | 8-bit PWM command on P48; flyback diode across coil |
+| Targets and telemetry | STM32L432KC | SPI DMA every 25 ms; mode 0 at nominally 125 kHz |
+| Browser interface | ESP32 | UART1 at 125000 baud, 8N1; Wi-Fi access point and HTTP |
+| User interaction | Browser | Position request, live plots, CSV export |
 
-The proposal's 5 kHz acquisition and 1 kHz feedback figures remain historical targets rather than measured rates for this build. The 40 Hz MCU readout is a monitoring rate. Current ADC timing parameters are 9600 sampling counts and 24 transaction counts; actual controller cadence and end-to-end latency still need a timing capture.
+The FPGA loop operates independently of browser polling. The MCU bridges communications rather than sampling the ADC or scheduling PID. This is a change from the proposal's MCU-owned sensing and earlier cascaded current-control design.
 
-## Gap and Position Control
+## Gap and position control
 
-The definitions and PI equation below preserve the proposal baseline. The working implementation now uses the [pipelined PID controller](fpga.qmd#pipelined-position-and-pid), whose integer coefficients and arithmetic scaling differ from this illustrative continuous-time equation.
+The final dashboard accepts **240–325 internal position counts**. Position conversion uses $p=\lfloor511630/(433+v_\Delta)\rfloor$. The counts are the controller's representation, with no measured millimetre conversion supplied for this report.
 
-Surface gap $d$ runs downward from the electromagnet's bottom face to the suspended magnet's top face. The proposal commits to 10–20 mm motion with a 10 g total moving mass. The force-model distance $z$ runs from the coil plane to the magnet center: $z=d+\Delta_g$, where the offset depends on actual geometry.
+The proposal defined surface gap downward from the electromagnet's bottom face to the moving magnet's top face. Its 10–20 mm interval and 10 g moving mass remain the [original specification](docs/proposal.qmd). They must not be inferred from count limits.
 
-For downward displacement, $m\ddot d=mg-F(d,i)$. Define $e=\hat d-r$, where $r$ is requested gap. The proposed controller is
+## Resolution and calibration
 
-$$u=\operatorname{clamp}\left(u_0+K_pe+K_i\int e\,dt,\;0,\;u_{\max}\right).$$
+Two DRV5056-family Hall sensors measure a combination of coil, helper-magnet, and moving-magnet fields. Their channel difference is used for position estimation. Increasing sampling time improved readout stability during development.
 
-A positive error increases attraction. Duty limits, integrator anti-windup, range-checked gains, and applying both gains together at an update boundary are part of the implementation plan. Numeric gains require the measured plant and confirmed units.
-
-## Resolution and Calibration
-
-Both Hall sensors see the electromagnet, fixed helper magnet, and moving payload. The current acquisition uses separate ADC channels and forms a difference in the FPGA, followed by the reciprocal conversion described on the [FPGA page](fpga.qmd). Two sensors alone do not guarantee coil-field cancellation. Record their individual responses, fitted geometry, physical scale, and independent errors; no installed current-sense channel is established by the midpoint schematic.
-
-For calibrated differential voltage $V_\Delta(d)$, the local quantization estimate is
+Local distance resolution depends on the measured sensor slope, noise, alignment, and calibration. For a differential voltage $V_\Delta(d)$, the quantization estimate is
 
 $$\Delta d_{\mathrm{LSB}}\approx\frac{V_{\mathrm{ref}}/4096}{|dV_\Delta/dd|}.$$
 
-At the proposed 3.3 V reference, one count is approximately 0.806 mV. Measure the voltage slope across the operating range. Noise, channel skew, alignment, and calibration also limit usable resolution and accuracy. The separate November sensing notes used a 5 V ADC example; their numerical position increments do not establish performance for this 3.3 V design.
+The final project operates successfully, but no independent calibration error or distance-resolution dataset was supplied with the final confirmation.
 
-A fixed helper magnet can change the equilibrium force and force gradient. Shifting the Hall baseline does not itself improve position resolution. Check sensor headroom and calibrate the complete assembly with the helper magnet installed.
+## Stability calculation
 
-## Stability Calculation
+The [proposal calculation summary](overleaf_10mm/calculation_summary.pdf) used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains design risk; it does not identify the final plant's parameters or gains.
 
-The [calculation summary](overleaf_10mm/calculation_summary.pdf) develops the local model around equilibrium. Define $x=d-d_0$, $j=i-i_0$, and upward force $F\simeq mg-k_xx+k_fj$. With resistance $R$, inductance $L$, passive damping $c$, and supply $V_s$, position PI gives
+## Implementation status
 
-$$mLs^4+(mR+cL)s^3+(cR-k_xL+k_f^2)s^2+(k_fV_sK_p-k_xR)s+k_fV_sK_i=0.$$
+Current runtime materials are under `final_test1/`. The local MCU now implements a **24-bit** SPI exchange, while the saved FPGA top still instantiates the earlier **112-bit** `gap_link`. These revisions must be matched before a complete rebuild. See the [source reproducibility record](final-report.qmd#source-reproducibility) and [MCU page](mcu.qmd).
 
-The illustrative air-core model at **10 mm center distance**, with 10 g mass, 500 turns, 10 mm coil radius, $R=8\,\Omega$, $L=10$ mH, and negligible passive damping, has a negative $s^2$ coefficient. No PI gains make that assumed continuous model strictly stable. The sampled example is also unstable. These calculations do not validate gains for the selected iron-core electromagnet.
-
-Measure holding current, hot resistance, inductance, and local force slopes using the final payload and helper magnet. The later report of stable suspension uses a different plant and a PID implementation; it does not validate this earlier PI model or establish the proposal's endpoint position band of ±5 mm.
-
-## Implementation Status
-
-The current [top](fpga/pwm_sweeper/top.sv) connects ADC acquisition, pipelined conversion, an internal position-target sweep, PID, PWM, and a duty-word transmitter. The [MCU application](mcu/src/main.c) monitors that duty using DMA; the [standalone polling test](mcu/src/main_nov18.c) remains separate. [Web interface limits](web.qmd) explain why the browser cannot yet read or command gap.
-
-The older full-application sources and [October 26 verification](docs/verification.qmd) cover MCU position control with FPGA current PI. They are retained as earlier evidence. Their packet contract, simulation results, and resource counts do not validate the current bench setup.
-
-[Proposal and specifications](docs/proposal.qmd) | [Results](results.qmd)
+[Final report](final-report.qmd) | [Results](results.qmd) | [Original proposal](docs/proposal.qmd)

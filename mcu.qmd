@@ -1,42 +1,42 @@
 ---
 title: "MCU Design"
-description: "STM32 SPI DMA and USART telemetry for the FPGA duty monitor."
+description: "Final STM32L432KC SPI and UART DMA bridge for ESP32 web control."
 ---
 
-## Current bench role
+## Final role
 
-The STM32L432KC monitors the FPGA controller and sends telemetry to the ESP8266. Acquisition, position conversion, PID, and PWM run in the FPGA. The STM32 does not sample the MCP3204 or schedule levitation feedback in this revision.
+The STM32L432KC exchanges target and telemetry data between the FPGA and ESP32. The FPGA owns ADC acquisition, position conversion, PID, and PWM. The final runtime project is [finalprojectsp.emProject](final_test1/mcu/finalprojectsp.emProject), selecting [main.c](final_test1/mcu/src/main.c). Supporting headers, startup code, and linker files require the full repository checkout.
 
-The full [finalprojectsp.emProject](mcu/finalprojectsp.emProject) selects [mcu/src/main.c](mcu/src/main.c). It reads a **16-bit, mode-0, MSB-first SPI word at nominally 125 kHz**, once every **25 ms**. The current top exports 8-bit PWM duty in that word. `maglev_web.emProject` builds the same application.
+## SPI framing and target handling
 
-| Signal | MCU pin | FPGA pad |
-|---|---|---:|
-| SCK | PB3 | 21 |
-| Manual CS | PA11 | 20 |
-| MISO | PB4 | 12 |
+The current local MCU source sends **three bytes under one CS assertion**, mode 0, MSB first, nominally 125 kHz. It schedules a transfer every **25 ms**.
 
-The FPGA sender has no MCU-command input. The dummy transmit halfword supplies clocks; it does not write a setpoint or gains. USART1 connects PA9 TX to ESP RX and PA10 RX to ESP TX at 125000 baud, 8N1. See the [web-monitor guide](web.qmd) for the complete connection table.
+| Byte | MOSI | MISO |
+|---:|---|---|
+| 0 | Ignored | Duty |
+| 1 | Target high byte | Position high byte |
+| 2 | Target low byte | Position low byte |
 
-## DMA and sample handling
+The source expects target application at the next CS falling edge and limits subsequent steps to 19 counts per transaction. User targets are integers from 240 to 325. Target fields are software estimates; replies explicitly contain `setpoint_confirmed:false` and `target_source:"software_estimate"`. SET replies remain `unconfirmed` because this protocol carries no FPGA acknowledgment.
 
-DMA1 channel 3 sends a dummy halfword, channel 2 receives the FPGA response, and channel 4 transmits UART telemetry replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers and the response buffer are placed in DMA-accessible SRAM. The application holds CS through the SPI transfer and handles timeout/error conditions without moving control into the MCU.
+The frame has no checksum, header, or conversion-valid bit. The MCU rejects an all-ones response and tracks transport errors, but those checks do not prove data integrity. The team's working levitation result is separate from transport plausibility.
 
-`fpga_word` holds the latest received word. `read_count` counts completed reads; `fpga_average` is a ten-sample average in **duty counts**. A nonzero high byte increments `rejected_count` and invalidates the display until a valid sample arrives; timeouts increment `spi_failures`. In-range corruption can still pass this range check. These variables no longer represent a signed Hall difference or calibrated position.
+**Source revision:** the saved FPGA top uses a 112-bit `gap_link`, which differs from this MCU. See [source reproducibility](final-report.qmd#source-reproducibility). The earlier seven-word framing and acknowledgment tests describe that other revision.
 
-## ESP8266 telemetry
+## DMA and UART
 
-The ESP requests status using the `@M1` UART protocol. The STM32 returns one JSON line with schema `pwm-duty-v1`, a matching request ID, duty, sample age, source PID defaults, and communication error counters. The dashboard plots duty and exports CSV. Its next request starts 100 ms after the previous response, independently of the MCU's 40 Hz sampling and the FPGA loop.
+DMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. DMA buffers are placed in accessible SRAM. USART1 reception uses interrupts and a ring buffer; timeouts clear incomplete transfers.
 
-The source coefficients are Kp 1200, Ki 30, and Kd 11042. They are not live readback. Gain writes are disabled, and neither internal position nor setpoint is exported. Gap control needs a defined bidirectional FPGA interface and physical calibration; the present duty monitor does not provide it. SPI/UART failures are communication status, not measured controller fault or coil-current telemetry.
+| Signal | STM32 | Endpoint |
+|---|---|---|
+| SPI SCK | PB3 | FPGA P21 |
+| CS | PA12 | FPGA P20 |
+| MISO | PB4 | FPGA P12 |
+| MOSI | PB5 | FPGA P26 |
+| UART TX | PA9 / D1 | ESP32 GPIO16 RX |
+| UART RX | PA10 / D0 | ESP32 GPIO17 TX |
+| Ground | GND | ESP32 and FPGA ground |
 
-## Standalone experiment and validation
+UART runs at **125000 baud, 8N1**. Requests use `@M1 <requestId> GET` or `SET <target>`; replies echo the ID and carry JSON with schema `maglev-gap-v1`. Telemetry includes position, estimated active target, goal, duty, sample age, and error counters. The local MCU retains a legacy `pid_defaults` field; the final dashboard ignores it and displays no PID constants.
 
-[main_nov18.c](mcu/src/main_nov18.c), built by [maglev_spi_nov18.emProject](mcu/maglev_spi_nov18.emProject), remains the standalone polling experiment. It is intentionally separate from the DMA application. The older [one-byte guide](simple_byte/README.md) records the `0xA5 / 165` communication test; its code and meaning must not be mixed with the current duty-monitor schema.
-
-The recent monitor work records successful STM32 Debug/Release builds and simulator DMA/dashboard checks. This documentation update does not rerun them. The ESP8266 target build and physical end-to-end telemetry check remain outstanding; the team's stable-levitation report refers to the FPGA controller.
-
-## Earlier application sources
-
-[main.c](firmware/src/main.c), [control.c](firmware/src/control.c), [board_stm32l432.c](firmware/src/board_stm32l432.c), [protocol.c](firmware/src/protocol.c), and [web.c](firmware/src/web.c) belong to the earlier full application. Their ADC/DMA ownership and current-command packet should not be treated as the current bench contract.
-
-[Progress report](progress.qmd) | [Current signal paths](design.qmd) | [Recorded results](results.qmd)
+[Final report](final-report.qmd) | [Web interface](web.qmd) | [FPGA](fpga.qmd)

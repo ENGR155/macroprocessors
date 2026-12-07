@@ -5,7 +5,7 @@ description: "Authors and scope of the ENGR 155 magnetic levitation project."
 
 ## The Project
 
-This is our project for ENGR 155 at Harvey Mudd College. We are using the course MCU, FPGA, and ESP8266 boards to design a system that controls the height of a suspended magnetic object. The [system design](design.qmd) explains how we divide the work between the boards.
+MicroPEs is our completed ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirms working levitation and a website that passes all website specifications. The [final report](final-report.qmd) explains the result, and the [system design](design.qmd) describes each board's role.
 
 ## Authors
 

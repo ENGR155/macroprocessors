@@ -1,69 +1,64 @@
 ---
 title: "Documentation"
-description: "Latest stable-levitation update, pipelined FPGA and DMA monitor sources, midpoint reports, and proposal history."
+description: "Final report, implementation sources, setup, results, and historical project materials."
 ---
 
-## Current build and progress
+## Final report materials
 
-Start with the **[November 30 project update](updates.qmd)**. It covers the stable-levitation report, longer ADC sampling, pipelined position conversion and PID, revised PWM pin, wound-coil experiments, and DMA-based ESP8266 monitor. The [November 15 midpoint report](progress.qmd) preserves the earlier assembly, schematic, and subsystem tests.
+Start with the **[Final Report](final-report.qmd)**. It covers the abstract, final outcome, system block diagram, hardware, MCU and FPGA operation, web interface, results, development decisions, and references. The team confirms working levitation and a website that passes all website specifications.
 
-| Document | Contents |
+| Material | Location |
 |---|---|
-| [Latest updates](updates.qmd) | Changes since the midpoint, evidence, and remaining integration |
-| [Midpoint report](progress.qmd) | November 15 assembly and subsystem-test history |
-| [System design](design.qmd) | FPGA acquisition/conversion/PID/PWM and separate telemetry path |
-| [MCU](mcu.qmd) / [FPGA](fpga.qmd) / [Hardware](hardware.qmd) | Current subsystem implementation and remaining checks |
-| [Web monitor](web.qmd) | Duty dashboard, DMA, wiring, setup, and protocol limits |
-| [Midpoint schematic](assets/progress-report/maglev_schematic.docx) | November 15 wiring record; current PWM is on pad 48 |
-| [Diagram bundle](assets/progress-report/maglev_diagrams.zip) | System and internal diagrams, schematic sheets, and editable SVGs |
-| [Results](results.qmd) | Dated bench observations and earlier software evidence |
+| Complete report | [Final Report](final-report.qmd) |
+| Results and final acceptance | [Results](results.qmd) / [Specification Record](docs/checkoff.qmd) |
+| Architecture | [System Design](design.qmd) |
+| Implementation | [MCU](mcu.qmd), [FPGA](fpga.qmd), [Web Interface](web.qmd) |
+| Hardware and inventory | [Hardware](hardware.qmd) / [component CSV](hardware/final-components.csv) |
+| Team and credits | [About](about.qmd), [References](references.qmd), [AI Use](ai.qmd) |
+| Full source | [Git repository](https://github.com/ENGR155/macroprocessors) |
 
-Current source and [pin constraints](fpga/pwm_sweeper/pins.pcf) supersede the midpoint PWM-pad assignment and the proposal's MCU-owned ADC/DMA acquisition. The current monitoring word carries duty; gap telemetry and remote commands are still separate work.
+## Final workspace sources
 
-## Current controller and monitor source
+The final runtime workspace is `final_test1/`. Root-level `fpga`, `mcu`, `web_monitor`, and `firmware` also contain earlier implementations.
 
-- [STM32 DMA application](mcu/src/main.c) and [SEGGER project](mcu/finalprojectsp.emProject)
-- [Standalone polling main_nov18.c](mcu/src/main_nov18.c) and [its SEGGER project](mcu/maglev_spi_nov18.emProject)
-- [FPGA top](fpga/pwm_sweeper/top.sv) and [pin constraints](fpga/pwm_sweeper/pins.pcf)
-- [ADC SPI interface](fpga/pwm_sweeper/adc_spi.sv)
-- [Pipelined position conversion](fpga/pwm_sweeper/pipelined_conversion.sv) and [PID controller](fpga/pwm_sweeper/pipelined_pid_controller.sv)
-- [16-bit duty sender](fpga/pwm_sweeper/spi_word_tx.sv)
-- [Setpoint sweep](fpga/pwm_sweeper/sweep_8bit.sv), [PWM](fpga/pwm_sweeper/pwm.sv), and [counter](fpga/pwm_sweeper/counter.sv)
-- [ESP8266 entry sketch](web_monitor/esp8266/MaglevWeb/MaglevWeb.ino), [server](web_monitor/esp8266/MaglevWeb/web_server.cpp), and [dashboard header](web_monitor/esp8266/MaglevWeb/dashboard.h)
-- [Detailed monitor setup and recorded checks](web_monitor/README.md)
+- [Workspace README](final_test1/README.md): ESP32 programming, wiring, and recorded checks.
+- [STM32 application](final_test1/mcu/src/main.c) and [SEGGER project](final_test1/mcu/finalprojectsp.emProject).
+- [FPGA top](final_test1/fpga/pwm_sweeper/top.sv), [ADC](final_test1/fpga/pwm_sweeper/adc_spi.sv), [conversion](final_test1/fpga/pwm_sweeper/pipelined_conversion.sv), [PID](final_test1/fpga/pwm_sweeper/pipelined_pid_controller.sv), and [constraints](final_test1/fpga/pwm_sweeper/pins.pcf).
+- [Saved 112-bit SPI link](final_test1/fpga/pwm_sweeper/gap_link.sv).
+- [ESP32 sketch](final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino), [server](final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp), and [reply parser](final_test1/web_monitor/esp32/MaglevWebESP32/json_reply.h).
+- [Dashboard HTML](final_test1/web_monitor/dashboard.html), [header generator](final_test1/web_monitor/build_dashboard.mjs), and [dashboard checks](final_test1/web_monitor/test_dashboard.mjs).
+- [SPI testbench](final_test1/fpga/tests/tb_gap_link.sv), [conversion testbench](final_test1/fpga/tests/tb_pipelined_conversion.sv), and [ModelSim runner](final_test1/fpga/tests/run.do).
 
-The [one-byte test guide](simple_byte/README.md), [earlier receive program](simple_byte/main.c), [original FPGA sender](simple_byte/spi_byte.sv), and [testbench](simple_byte/tb_spi_byte.sv) preserve earlier bring-up experiments. Use matching source revisions; raw-field experiments and current duty telemetry have different meanings even though both can use 16-bit frames. SEGGER project files require the full checkout's supporting headers, startup code, and linker files.
+**Before a complete rebuild:** the local MCU uses a 24-bit SPI exchange, whereas the saved FPGA top and link tests use 112 bits. The [source reproducibility section](final-report.qmd#source-reproducibility) documents the difference. A full checkout supplies build dependencies, but the exact matching bench HDL/bitstream must also be retained.
 
-## Proposal baseline and review material
+## Build and documentation checks
 
-| Document | Contents |
+From the repository root:
+
+~~~powershell
+quarto render
+node tools/check-site.mjs
+~~~
+
+From `final_test1`, check the embedded dashboard copies with `node web_monitor/build_dashboard.mjs --check`. Existing dashboard tests also inspect the MCU contract and may expose source differences; they are distinct from the team's final website acceptance. FPGA build, SEGGER, Arduino, and simulation commands are retained in the workspace README.
+
+## Development record
+
+| Material | Contents |
 |---|---|
-| [Proposal and specifications](docs/proposal.qmd) | Proposal commitments and source history |
-| [Proposal PDF](overleaf_10mm/proposal.pdf) / [LaTeX](overleaf_10mm/proposal.tex) | Earlier architecture and design rationale |
-| [Calculation PDF](overleaf_10mm/calculation_summary.pdf) / [LaTeX](overleaf_10mm/calculation_summary.tex) | Illustrative lift and stability models |
-| [Overleaf ZIP](Magnetic_Levitation_Overleaf_10mm.zip) | Editable proposal, calculations, and figures |
-| [Checkoff record](docs/checkoff.qmd) | Demonstration commitments and evidence |
-| [Midpoint report](docs/midpoint.qmd) | Dated report and earlier planning framework |
-| [Midpoint Word report](Magnetic_Levitation_Midpoint_Report.docx) | Editable midpoint report with the later sensing update |
-| [Design-review slides](https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit) | Review presentation and later sensing graphs |
+| [Development updates](updates.qmd) | November controller and communication history, with final-status notice |
+| [Midpoint report](progress.qmd) | November 15 CAD, assembly, sensing, and switching experiments |
+| [Midpoint Word report](Magnetic_Levitation_Midpoint_Report.docx) | Editable historical report |
+| [Midpoint schematic](assets/progress-report/maglev_schematic.docx) | Earlier wiring; PWM pad 10 predates final P48 |
+| [Diagram bundle](assets/progress-report/maglev_diagrams.zip) | Historical system/internal diagrams and editable drawings |
+| [Design review](https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit) | Review presentation and sensing graphs |
+| [Proposal](docs/proposal.qmd) | Original specifications and assumptions |
+| [Proposal PDF](overleaf_10mm/proposal.pdf) / [LaTeX](overleaf_10mm/proposal.tex) | Editable proposal sources |
+| [Calculation PDF](overleaf_10mm/calculation_summary.pdf) / [LaTeX](overleaf_10mm/calculation_summary.tex) | Earlier illustrative models |
+| [Overleaf ZIP](Magnetic_Levitation_Overleaf_10mm.zip) | Proposal and calculation package |
 
-The design review includes later sensing graphs following the sampling-time change. Proposal calculations and midpoint diagrams remain development records rather than measurements of the latest controller's performance.
+## Earlier technical guides
 
-## Earlier implementation guides
+The [implementation](docs/design.qmd), [hardware](docs/hardware.qmd), [build](docs/build.qmd), [protocol](docs/protocol.qmd), [bring-up](docs/bringup.qmd), [calibration](docs/calibration.qmd), and [October verification](docs/verification.qmd) pages preserve the earlier MCU-position/FPGA-current application. Their acquisition ownership, packets, gains, and tests are historical.
 
-These guides record the earlier MCU-position/FPGA-current application. Their acquisition ownership, packet protocol, and hardware assumptions need reconciliation before reuse.
-
-| Guide | Contents |
-|---|---|
-| [Implementation and timing](docs/design.qmd) | Earlier equations and timing |
-| [Hardware and wiring](docs/hardware.qmd) | Earlier proposed connections |
-| [Build and programming](docs/build.qmd) | Full-application build |
-| [Packet protocol](docs/protocol.qmd) | Earlier measured/requested-current contract |
-| [Bench bring-up](docs/bringup.qmd) | Earlier staged procedures |
-| [Hall calibration](docs/calibration.qmd) | Calibration tools |
-| [October 26 verification](docs/verification.qmd) | Historical software/HDL checks |
-| [Course requirements](docs/course.qmd) | Deliverable planning |
-| [Design-review framework](docs/design-review.qmd) | Earlier presentation planning |
-| [Technical references](docs/references.qmd) | Course materials and datasheets |
-
-The [candidate BOM](hardware/bom.csv), [calibration tool](tools/calibrate.py), and [blank measurement log](data/results/measurements.csv) remain available. This website update documents the current build; it does not migrate or validate the older controller.
+The [course material map](docs/course.qmd) links the final portfolio rubric. The [candidate BOM](hardware/bom.csv) is a planning budget; the [final inventory](hardware/final-components.csv) identifies known components without inventing prices. Final photos, demonstration video, exact purchase costs, and quantitative bench traces were not provided for this revision.

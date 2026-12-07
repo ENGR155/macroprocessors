@@ -73,7 +73,7 @@ const targetMin = Number(targetInput.min), targetMax = Number(targetInput.max);
 const targetRange = targetMin + '–' + targetMax + ' counts';
 const targetError = 'Enter a whole number from ' + targetMin + ' to ' + targetMax + '.';
 el('goal').textContent = 'Accepted range: ' + targetRange + '.';
-const historyMs = 60000, pollMs = 100, staleMs = 1500;
+const historyMs = 60000, pollMs = 1000 / 30, retryMs = 500, staleMs = 1500;
 const demo = new URLSearchParams(location.search).get('demo') === '1';
 const demoStart = Date.now();
 let history = [], previousStatus = null, lastContact = 0;
@@ -208,6 +208,8 @@ function sampleDemo() {
 }
 
 async function poll() {
+  const started = performance.now();
+  let succeeded = false;
   const target = queuedTarget;
   queuedTarget = null;
   const controller = new AbortController();
@@ -243,6 +245,7 @@ async function poll() {
         el('command-message').textContent = messages[data.result] ?? 'Target request failed.';
       }
     }
+    succeeded = true;
   } catch (error) {
     showDisconnected(error.message);
     if (target !== null) el('command-message').textContent = 'Target not confirmed. Check the reported goal.';
@@ -252,7 +255,9 @@ async function poll() {
       settingTarget = false;
       updateControls();
     }
-    setTimeout(poll, pollMs);
+    // Keep one request in flight; include its duration in the 30 Hz period.
+    // Slow replies skip their missed interval instead of queuing more requests.
+    setTimeout(poll, succeeded ? Math.max(0, pollMs - (performance.now() - started)) : retryMs);
   }
 }
 

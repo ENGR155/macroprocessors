@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "mcu/src/main.c": {
-    "mtime": 1796330310.5256872,
-    "seen": 1796330419.0000997,
-    "ast_hash": "d57c232d9b60ebb1c072d6c55d87f4e2",
+    "mtime": 1796624243.8395605,
+    "seen": 1796624359.032759,
+    "ast_hash": "7ae1ee7ee090d45bda95883a91185e71",
     "semantic_hash": ""
   },
   "web_monitor/build_dashboard.mjs": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "web_monitor/esp32/MaglevWebESP32/dashboard.h": {
-    "mtime": 1796330312.300216,
-    "seen": 1796330419.0001013,
-    "ast_hash": "df46483f760498e1b05094064e4409ad",
+    "mtime": 1796624294.4229963,
+    "seen": 1796624359.032761,
+    "ast_hash": "5629020776aef69c9fbe3d36a053fb95",
     "semantic_hash": ""
   },
   "web_monitor/esp32/MaglevWebESP32/json_reply.h": {
@@ -510,15 +510,15 @@
     "semantic_hash": ""
   },
   "web_monitor/esp32/MaglevWebESP32/web_server.cpp": {
-    "mtime": 1796327255.6730752,
-    "seen": 1796327285.6653051,
-    "ast_hash": "4d24ee619fe87a63e578d81a04c83658",
+    "mtime": 1796624243.4117947,
+    "seen": 1796624359.0327628,
+    "ast_hash": "f5a4a7affcbe80ae4ab67d0d17cf17b7",
     "semantic_hash": ""
   },
   "web_monitor/esp8266/MaglevWeb/dashboard.h": {
-    "mtime": 1796330312.300216,
-    "seen": 1796330419.000104,
-    "ast_hash": "df46483f760498e1b05094064e4409ad",
+    "mtime": 1796624294.4229963,
+    "seen": 1796624359.0327637,
+    "ast_hash": "5629020776aef69c9fbe3d36a053fb95",
     "semantic_hash": ""
   },
   "web_monitor/esp8266/MaglevWeb/json_reply.h": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "web_monitor/test_dashboard.mjs": {
-    "mtime": 1796330310.9357493,
-    "seen": 1796330419.0001068,
-    "ast_hash": "f0e3190aec3086408f70962539867650",
+    "mtime": 1796624244.234758,
+    "seen": 1796624359.0327668,
+    "ast_hash": "bd8936bf6334ba542397348805c0a827",
     "semantic_hash": ""
   },
   "web_monitor/test_json_reply.cpp": {
@@ -558,21 +558,27 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796330415.6122887,
-    "seen": 1796330419.0001087,
-    "ast_hash": "2eb637dcb2c4cc3e8f556bcc89fb9a57",
+    "mtime": 1796624294.3832436,
+    "seen": 1796624359.0327704,
+    "ast_hash": "d75e0bf0887e7881308485504107f5e0",
     "semantic_hash": ""
   },
   "web_monitor/dashboard.html": {
-    "mtime": 1796330310.054354,
-    "seen": 1796330419.0001097,
-    "ast_hash": "b659dd02fccd133c99a32f361d2e001b",
+    "mtime": 1796624243.005229,
+    "seen": 1796624359.0327709,
+    "ast_hash": "b38edde7e954bb279f81e8a289e931bf",
     "semantic_hash": ""
   },
   "web_monitor/esp8266/README.md": {
     "mtime": 1796327189.8081803,
     "seen": 1796327215.131339,
     "ast_hash": "3b8687bb56889ddb23d1e4379e485afc",
+    "semantic_hash": ""
+  },
+  "web_monitor/test_update_rate.mjs": {
+    "mtime": 1796624292.921743,
+    "seen": 1796624359.0327692,
+    "ast_hash": "189a2a95d314e1f39529ede3f8e964de",
     "semantic_hash": ""
   }
 }

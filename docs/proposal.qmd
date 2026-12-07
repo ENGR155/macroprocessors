@@ -8,7 +8,9 @@ body-classes: guide-page
 ::: {.callout-note}
 ## Proposal baseline
 
-This page preserves the proposal and its assumptions. The [November 15 midpoint report](../progress.qmd) documents assembly and early bench tests. The [latest update](../updates.qmd) records the later FPGA-owned acquisition/conversion/PID loop, stable-levitation report, and DMA-based duty monitor. Proposal features remain acceptance targets where the current build does not provide them.
+The completed project has working levitation and a website that passes all website specifications, as confirmed by the team. The [final report](../final-report.qmd) describes the final count-based ESP32 interface; the [specification record](checkoff.qmd) compares it with the original commitments below. PID controls were removed from the final dashboard. This proposal remains a historical record.
+
+The [November 15 midpoint report](../progress.qmd) documents assembly and early bench tests. The [November development update](../updates.qmd) records the later FPGA-owned acquisition/conversion/PID loop and the earlier DMA duty monitor.
 :::
 
 {{< include proposal.md >}}

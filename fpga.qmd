@@ -1,60 +1,55 @@
 ---
 title: "FPGA Design"
-description: "Current ADC timing, pipelined position conversion and PID, duty telemetry, and pin assignments."
+description: "Final acquisition, position conversion, pipelined PID, PWM, and communication source record."
 ---
 
-## Current bench implementation
+## Feedback implementation
 
-The UPduino reads the MCP3204, forms the Hall-channel difference, converts it to an internal position representation, and runs PID to control the electromagnet. The team identifies the current pipelined conversion/controller batch as the working stable-levitation version. The [top module](fpga/pwm_sweeper/top.sv) also sends **PID duty** to the MCU over a separate SPI link.
+The UPduino iCE40UP5K reads the Hall sensors through the MCP3204, converts their difference to position counts, runs PID, and generates PWM. The team confirms successful physical levitation. The final implementation workspace is `final_test1/fpga/`.
 
-| Block | Source | Purpose |
+| Block | Source | Role |
 |---|---|---|
-| ADC SPI master | [adc_spi.sv](fpga/pwm_sweeper/adc_spi.sv) | Channel selection, separate sampling/transaction states, and subtraction |
-| Position conversion | [pipelined_conversion.sv](fpga/pwm_sweeper/pipelined_conversion.sv) | Integer reciprocal conversion and `conversion_stable` signal |
-| PID | [pipelined_pid_controller.sv](fpga/pwm_sweeper/pipelined_pid_controller.sv) | DSP-based arithmetic and bounded 8-bit duty |
-| Arithmetic support | [dsp_mac.sv](fpga/pwm_sweeper/dsp_mac.sv), [dsp_addsub.sv](fpga/pwm_sweeper/dsp_addsub.sv) | Multiplication/accumulation and addition/subtraction |
-| MCU-facing sender | [spi_word_tx.sv](fpga/pwm_sweeper/spi_word_tx.sv) | 16-bit mode-0 sender, currently carrying duty |
-| Setpoint sweep | [sweep_8bit.sv](fpga/pwm_sweeper/sweep_8bit.sv) | Supplies the 0–52-count position-target offset |
-| PWM | [pwm.sv](fpga/pwm_sweeper/pwm.sv) and [counter.sv](fpga/pwm_sweeper/counter.sv) | Counter-based output generation |
-| Pin assignments | [pins.pcf](fpga/pwm_sweeper/pins.pcf) | ADC pads 44/13/18/9, MCU pads 21/20/12, PWM pad 48, reset pad 43 |
+| Top | [top.sv](final_test1/fpga/pwm_sweeper/top.sv) | Connects acquisition, conversion, PID, target, PWM, and saved SPI link |
+| ADC | [adc_spi.sv](final_test1/fpga/pwm_sweeper/adc_spi.sv) | Alternating channels, sampling states, and 12-bit difference |
+| Conversion | [pipelined_conversion.sv](final_test1/fpga/pwm_sweeper/pipelined_conversion.sv) | Integer reciprocal conversion and completion signal |
+| PID | [pipelined_pid_controller.sv](final_test1/fpga/pwm_sweeper/pipelined_pid_controller.sv) | DSP-based arithmetic and bounded duty |
+| Saved SPI link | [gap_link.sv](final_test1/fpga/pwm_sweeper/gap_link.sv) | Earlier 112-bit telemetry and acknowledged target protocol |
+| PWM | [pwm.sv](final_test1/fpga/pwm_sweeper/pwm.sv) | 256-level output with nine-clock prescaler |
+| Constraints | [pins.pcf](final_test1/fpga/pwm_sweeper/pins.pcf) | Final signal assignments |
 
 ## ADC acquisition
 
-Hall A and Hall B connect to MCP3204 CH0 and CH1. The code alternates channels and forms a 12-bit difference. Its current defaults are `SAMPLING_COUNTS = 9600` and `TRANSACTION_COUNTS = 24`, with separate sampling and serial-transaction states. The team reported more stable position readings after increasing sampling time. Clock counts alone do not establish the measured acquisition rate or accuracy.
-
-Keep the ADC's native 12-bit result, the 16-bit internal position/transport fields, and the 8-bit duty output distinct. A wider SPI frame does not improve ADC resolution. The earlier zero readings and large spikes are development history; the current duty-monitor word must not be decoded using the earlier raw-field or signed-position assumptions.
+Two Hall outputs connect to MCP3204 CH0 and CH1. The FPGA alternates channels and forms a 12-bit difference. Default sampling and transaction parameters are **9600** and **24** counts. Longer sampling improved position-readout stability during development. These parameters do not themselves establish a measured acquisition frequency.
 
 ## Pipelined position and PID
 
-The converter implements `position = floor(511630 / (433 + v_diff))` using iterative integer arithmetic and indicates a completed conversion through `conversion_stable`. The top uses that signal to enable the PID pipeline. The position scale and origin require validation against physical gap; the current monitor does not export this value.
+The converter calculates $p=\lfloor511630/(433+v_\Delta)\rfloor$, returning a 16-bit internal position count. Its `conversion_stable` signal marks a complete conversion for feedback.
 
-The PID defaults are **KP 1200, KI 30, KD 11042**. The implementation combines proportional, accumulated-error, and measurement-difference terms using the DSP support modules. The measurement difference uses a four-stage state history. Negative output is clamped to zero, large positive output to 255, and the remaining output uses bits 17:10 of the scaled result. These integer coefficients are tied to that arithmetic and sample cadence, not automatically to physical continuous-time gain units.
+The final checked-in PID coefficients are **KP 2000, KI 100, KD 14000**. The derivative uses error history in this revision. DSP helper modules implement multiplication/accumulation and addition/subtraction. The output is scaled and limited to 0–255. These gains depend on the fixed-point arithmetic and cadence and are not continuous-time gains in physical units.
 
-`setpoint = 260 + setpoint_offset`; the sweep's default `MAX_COUNT = 52` gives targets from 260 to 312 internal counts. Unlike the midpoint power-stage experiment, the sweep now changes the controller's target rather than directly driving duty. Bang-bang control and zero-integral/static-bias tests were discussed as experiments; the selected working batch remains PID.
+The saved top sweeps targets from **240 to 325 counts** after reset. Its `gap_link` can switch to a manually requested goal and ramp by one count per 1,524,288 clocks, approximately 31.8 ms at 48 MHz. This describes the saved 112-bit implementation; the local MCU's 24-bit revision instead steps transmitted targets in software.
 
 ## SPI telemetry and pins
 
-The current sender snapshots `word_in` when CS falls, advances the bit index on falling SCK edges, sends bits 15 through 0, and releases MISO when CS is high. The top zero-extends the PID's 8-bit duty into this 16-bit transfer. Position, setpoint, gains, current, and controller fault state are not included. There is no FPGA MOSI command input in this top.
+**The saved `top.sv` / `gap_link.sv` interface uses seven 16-bit words (112 clocks) and is not compatible with the current local three-byte MCU source.** The 112-bit interface includes a header, XOR checksum, command ID, and acknowledgment. The MCU expects duty plus position in 24 bits and does not receive acknowledgment. Archive the matching bench HDL/bitstream with the MCU for reproducibility; see [the final report](final-report.qmd#source-reproducibility).
 
-| Signal | FPGA silicon pad | Endpoint |
-|---|---:|---|
-| ADC clock / CS / MOSI / MISO | 44 / 13 / 18 / 9 | MCP3204 SPI |
-| MCU clock / CS / MISO | 21 / 20 / 12 | STM32 PB3 / PA11 / PB4 |
-| PWM | 48 | MOSFET gate network |
-| Active-low reset | 43 | Pull-up enabled in current constraints |
+| Signal | FPGA pad |
+|---|---|
+| ADC SCK / CS / MOSI / MISO | 44 / 13 / 18 / 9 |
+| MCU SCK / CS / MISO / MOSI | 21 / 20 / 12 / 26 |
+| PWM | 48 |
+| Active-low reset | 43 |
 
-Midpoint drawings use PWM pad 10, and still earlier experiments used pad 36. Use the current constraints with the matching bitstream.
+Midpoint PWM pad 10 and earlier pad 36 are historical. Use the constraints belonging to the programmed bitstream.
 
 ## PWM output
 
-The PWM block compares an 8-bit counter against the duty command. Its prescaler and 256-count cycle give a nominal period of **2304 FPGA clock ticks**. At an assumed 48 MHz input this corresponds to approximately **20.8 kHz**; this is a calculation from the source, not a measured scope result. The oscillator setting and actual output frequency must be checked for the programmed build.
+The nominal period is $9\times256=2304$ FPGA clocks, approximately **20.8 kHz at 48 MHz**. A duty command $u$ gives ideal duty $100u/256$ percent. These are source calculations rather than new oscilloscope measurements.
 
-Current PWM uses pad 48 and compares the counter with PID duty. Its ideal duty fraction is `duty / 256`, so 255 is approximately 99.6 percent. The [midpoint power-stage schematic](progress.qmd#electromagnet-and-pwm-testing) documents the earlier wiring revision; see [Hardware](hardware.qmd) for the pin correction and later coil discussion.
+## Verification and earlier HDL
 
-## Evidence and earlier HDL
+The existing `tb_gap_link` bench tests the saved 112-bit framing, checksum, acknowledgment, ramp, and reset behavior. `tb_pipelined_conversion` checks all 4096 ADC codes, completion timing, and restart behavior. Commands are in the [final workspace README](final_test1/README.md). Those tests do not validate a different 24-bit receiver.
 
-Stable levitation with this pipelined batch is reported in the November 30 project update. Independent gap accuracy, sustained hold time, thermal limits, actual update timing, and shutdown behaviour still need recorded measurements. This documentation edit preserves the working HDL.
+The root `fpga/rtl` current-PI application and root `fpga/pwm_sweeper` duty-only monitor are earlier revisions. Their timing and resource counts are not final-build measurements.
 
-[lev_core.sv](fpga/rtl/lev_core.sv), [current_pi.sv](fpga/rtl/current_pi.sv), and [spi_frame.sv](fpga/rtl/spi_frame.sv) implement the earlier full application. Their [October 26 verification](docs/verification.qmd) does not establish the behavior or resource use of the current ADC/PWM build. The separate [fixed-byte sender](simple_byte/spi_byte.sv) and [testbench](simple_byte/tb_spi_byte.sv) record the earlier communication experiment.
-
-[Progress report](progress.qmd) | [MCU readout](mcu.qmd) | [Results](results.qmd)
+[Final report](final-report.qmd) | [MCU](mcu.qmd) | [Results](results.qmd)
