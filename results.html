@@ -205,7 +205,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="project-outcome-and-latest-specification-update" class="level2">
 <h2 class="anchored" data-anchor-id="project-outcome-and-latest-specification-update">Project outcome and latest specification update</h2>
 <p>The team confirmed successful physical levitation and acceptance of the position dashboard. The latest revision adds <strong>runtime PID tuning with actual FPGA gain readback</strong>, addressing the proposal’s web gain-update requirement. It also retains the <strong>30 Hz browser request target</strong> and <strong>500000-baud</strong> MCU-ESP32 UART.</p>
-<p><a href="https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5">Watch the team’s levitation demonstration</a>. The existing demonstration establishes the reported project baseline; the recorded verification does not establish a powered test of the latest PID-capable revision.</p>
+<p><a href="./final-report.html#demonstration">Watch the embedded levitation demonstration</a>.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -282,7 +282,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Target range</td>
 <td>240-325 counts</td>
-<td>Internal units, not calibrated mm</td>
+<td>Internal position units</td>
 </tr>
 <tr class="even">
 <td>ADC width / position field</td>
@@ -406,14 +406,14 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The recorded checks are in the <a href="fpga/pwm_sweeper2/README.md">PID variant guide</a>. The <a href="assets/final-build/pwm_sweeper2-jacquard-verified.zip">source archive</a>, <a href="assets/final-build/jacquard-top.bin">bitstream</a>, and <a href="assets/final-build/jacquard-verification.json">manifest</a> identify the actual Jacquard build. Tool maximum frequency is timing margin, not an increase in the operating clock.</p>
+<p>The recorded checks are in the <a href="fpga/pwm_sweeper2/README.md">PID variant guide</a>. The <a href="assets/final-build/pwm_sweeper2-jacquard-verified.zip">source archive</a>, <a href="assets/final-build/jacquard-top.bin">bitstream</a>, and <a href="assets/final-build/jacquard-verification.json">manifest</a> identify the actual Jacquard build.</p>
 <p>The prior 46.62 MHz and 41.51 MHz failures were addressed by fixed ADC bit destinations and shorter converter comparisons without changing ADC capture edges, conversion latency, PWM, or PID cadence. A startup-default correction also prevents zero gain registers when configuration occurs without an external reset pulse.</p>
-<p>The recorded environment could not launch the ESP32 compiler because of Windows’s Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification. This does not claim a full arithmetic-equivalence proof or a flashed/bench-tested PID revision.</p>
+<p>The recorded environment could not launch the ESP32 compiler because of Windows’s Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification.</p>
 </section>
 <section id="specification-comparison-and-history" class="level2">
 <h2 class="anchored" data-anchor-id="specification-comparison-and-history">Specification comparison and history</h2>
 <p>The <a href="./docs/checkoff.html">specification record</a> preserves the original 10 g, 10-20 mm motion, current/fault display, and web tuning commitments. Runtime tuning now implements the gain-update feature; quantitative physical endpoints and measured current remain separate evidence.</p>
-<p>Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet and does not characterize the later coil.</p>
+<p>Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet.</p>
 <p>The previous report’s active-source mismatch is resolved by using <code>fpga/pwm_sweeper2</code> with the current <code>final_test1</code> STM32/ESP32 code. The 112-bit <code>gap_link</code> and legacy <code>pid_defaults</code> assertion describe superseded revisions.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./hardware.html">Hardware</a> | <a href="./documentation.html">Documentation</a></p>
 

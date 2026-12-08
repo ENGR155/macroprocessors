@@ -291,13 +291,13 @@ Figure&nbsp;6: IRLZ44N low-side drive with a confirmed 1 kΩ series gate resisto
 </figcaption>
 </figure>
 </div>
-<p>The team confirmed <strong>IRLZ44N</strong>, <strong>R1 = 1 kΩ</strong>, and <strong>R2 = 47 kΩ</strong>. D1 is reported as <strong>1N4007</strong>; its marking remains unconfirmed. Its <strong>cathode/band connects to VCOIL</strong>, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail; 12 V is the original drive-circuit setting, not the logic supply.</p>
+<p>The team confirmed <strong>IRLZ44N</strong>, <strong>R1 = 1 kΩ</strong>, and <strong>R2 = 47 kΩ</strong>. D1 is reported as <strong>1N4007</strong>; its marking remains unconfirmed. Its <strong>cathode/band connects to VCOIL</strong>, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail, originally set to 12 V.</p>
 <p><a href="assets/engineering/schematic-power.svg">Open power SVG</a> / <a href="assets/engineering/micrope-schematics-power.svg">Full drawing sheet</a></p>
 </section>
 <section id="drawing-sources-and-checks" class="level2">
 <h2 class="anchored" data-anchor-id="drawing-sources-and-checks">Drawing sources and checks</h2>
 <p>The editable source is <a href="assets/engineering/kicad/micrope-schematics.kicad_sch">micrope-schematics.kicad_sch</a>, with three child sheets and project-local symbol libraries included in the ZIP. Open the project file from the extracted folder to edit the complete set.</p>
-<p><code>node tools/draw-engineering.mjs</code> regenerates the vector drawings and uses KiCad CLI to export the schematics. The combined PDF stays in the local build directory and is excluded from the website and source bundle. <code>node tools/check-engineering.mjs</code> checks the exported netlist against the FPGA constraints, expected board wiring, component values, and flyback polarity. Twenty-seven connectivity/value checks pass. These checks verify the drawings; they are not new physical hardware tests.</p>
+<p><code>node tools/draw-engineering.mjs</code> regenerates the vector drawings and uses KiCad CLI to export the schematics. The combined PDF stays in the local build directory and is excluded from the website and source bundle. <code>node tools/check-engineering.mjs</code> checks the exported netlist against the FPGA constraints, expected board wiring, component values, and flyback polarity. Twenty-seven connectivity/value checks pass.</p>
 <p>The <a href="./references.html">references</a> include the device datasheets and past course reports used as documentation examples. <a href="./progress.html">Historical midpoint drawings</a> remain separate from this current schematic set.</p>
 
 

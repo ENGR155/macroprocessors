@@ -313,7 +313,7 @@ Figure&nbsp;2: An earlier adjustment iteration used separate sliding holders for
 </div>
 </div>
 </div>
-<p>The CAD work has therefore become part of the experimental process: changing sensor position or magnet placement can be tested on a supported assembly rather than with loose components. A position change also changes the measured field, so the final sensor configuration will be fixed before collecting the calibration dataset.</p>
+<p>The printed assembly supports experiments with sensor position and magnet placement. A position change also changes the measured field, so the final sensor configuration will be fixed before collecting the calibration dataset.</p>
 </section>
 <section id="parts-received-and-put-to-use" class="level2">
 <h2 class="anchored" data-anchor-id="parts-received-and-put-to-use">Parts received and put to use</h2>
@@ -352,7 +352,7 @@ Figure&nbsp;2: An earlier adjustment iteration used separate sliding holders for
 </tr>
 </tbody>
 </table>
-<p>The latest drawings identify the Hall family as <strong>DRV5056</strong>, replacing the DRV5055 name used on older website pages. CAD accommodates the A3/A4 package variants; the final record still needs to identify which installed sensor occupies each position. The proposal BOM and budget remain historical planning documents rather than a final receipt total.</p>
+<p>The latest drawings identify the Hall family as <strong>DRV5056</strong>, replacing the DRV5055 name used on older website pages. CAD accommodates the A3/A4 package variants; the final record still needs to identify which installed sensor occupies each position. The proposal BOM and budget preserve the original planning estimates.</p>
 </section>
 <section id="hall-sensors-adc-and-data-width" class="level2">
 <h2 class="anchored" data-anchor-id="hall-sensors-adc-and-data-width">Hall sensors, ADC, and data width</h2>
@@ -400,8 +400,8 @@ Figure&nbsp;3: Updated system block diagram used for the design review. Acquisit
 </figcaption>
 </figure>
 </div>
-<p>The earlier standalone test returned decimal <strong>165</strong>, or <strong>0xA5</strong>, from the FPGA to the MCU. We have since written a 16-bit MCU receive routine and FPGA word sender and connected the ADC readout path in the FPGA top module. Successful reception of live samples still needs repeatability checks; the earlier fixed-byte result alone does not validate the complete acquisition path.</p>
-<p>The current MCU test uses SPI mode 0, MSB first, at a nominal <strong>125 kHz</strong>, and exposes the received value as <code>fpga_word</code> for debugger inspection. The debug loop reads roughly twice per second. It is a bring-up loop, so this polling rate is not a demonstrated control-loop rate.</p>
+<p>The earlier standalone test returned decimal <strong>165</strong>, or <strong>0xA5</strong>, from the FPGA to the MCU. We have since written a 16-bit MCU receive routine and FPGA word sender and connected the ADC readout path in the FPGA top module. Successful reception of live samples still needs repeatability checks.</p>
+<p>The current MCU test uses SPI mode 0, MSB first, at a nominal <strong>125 kHz</strong>, and exposes the received value as <code>fpga_word</code> for debugger inspection. The debug loop reads roughly twice per second. This polling rate was used for bring-up.</p>
 <div id="fig-internal-block" class="quarto-float quarto-figure quarto-figure-center anchored" alt="MCU and FPGA internal functional diagram with the ADC SPI interface, MCU SPI interface, and PWM path.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-internal-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -478,11 +478,11 @@ Figure&nbsp;4: Presentation view of the MCU and FPGA functions and their separat
 <h2 class="anchored" data-anchor-id="electromagnet-and-pwm-testing">Electromagnet and PWM testing</h2>
 <p>We assembled and tested a low-side MOSFET circuit for the electromagnet. The coil connects to the 12 V supply and the MOSFET drain, while the source connects to the common ground. The FPGA drives the gate through a resistor. A gate-to-source resistor pulls the gate down, and a flyback diode across the coil provides a recirculation path when the MOSFET switches off.</p>
 <p>The latest schematic shows a <strong>1 kΩ gate series resistor</strong>, a <strong>47 kΩ gate-to-source resistor</strong>, and PWM on <strong>FPGA pad 10</strong>. The diode cathode connects to +12 V and its anode to the drain. Earlier fixed-frequency experiments used pad 36; those pin assignments should not be mixed with the current sweeper build.</p>
-<p>The FPGA sweeper varies an 8-bit duty value up and down to exercise the output stage without position feedback. Bench discussion reported supply current rising to approximately <strong>28 mA</strong> and falling during the sweep, with input power around <strong>0.34 W</strong> near the reported maximum. These are approximate observations from the sweeping test rather than a rated coil-current or force measurement. They establish progress on actuation testing, while lifting force, thermal behavior, and a validated high-frequency switching waveform remain to be characterized.</p>
+<p>The FPGA sweeper varies an 8-bit duty value up and down to exercise the output stage without position feedback. Bench discussion reported supply current rising to approximately <strong>28 mA</strong> and falling during the sweep, with input power around <strong>0.34 W</strong> near the reported maximum. These are approximate observations from the sweeping test. They establish progress on actuation testing, while lifting force, thermal behavior, and a validated high-frequency switching waveform remain to be characterized.</p>
 </section>
 <section id="updated-schematic-and-design-review" class="level2">
 <h2 class="anchored" data-anchor-id="updated-schematic-and-design-review">Updated schematic and design review</h2>
-<p>We prepared a basic design-review presentation and diagrams at several levels: a system overview, a more detailed block diagram, and a compact view of the MCU and FPGA internals. The updated two-sheet schematic records the Hall-to-ADC wiring and the electromagnet power stage. It follows the current bench connections rather than the proposal’s earlier ADC ownership and assumed current-sense/driver hardware.</p>
+<p>We prepared a basic design-review presentation and diagrams at several levels: a system overview, a more detailed block diagram, and a compact view of the MCU and FPGA internals. The updated two-sheet schematic records the Hall-to-ADC wiring and the electromagnet power stage. It follows the midpoint bench connections.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Hall sensing</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Electromagnet drive</a></li></ul>
 <div class="tab-content">

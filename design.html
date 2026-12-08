@@ -258,7 +258,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The FPGA loop operates independently of browser polling. The current source set is <code>fpga/pwm_sweeper2</code> with the STM32/ESP32 under <code>final_test1</code>. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications rather than sampling the ADC or scheduling PID. This is a change from the proposal’s MCU-owned sensing and earlier cascaded current-control design.</p>
+<p>The FPGA loop operates independently of browser polling. The current source set is <code>fpga/pwm_sweeper2</code> with the STM32/ESP32 under <code>final_test1</code>. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications. This is a change from the proposal’s MCU-owned sensing and earlier cascaded current-control design.</p>
 </section>
 <section id="system-block-diagram" class="level2">
 <h2 class="anchored" data-anchor-id="system-block-diagram">System block diagram</h2>
@@ -288,7 +288,7 @@ Figure&nbsp;1: System interfaces and feedback ownership. Arrow directions distin
 </section>
 <section id="stability-calculation" class="level2">
 <h2 class="anchored" data-anchor-id="stability-calculation">Stability calculation</h2>
-<p>The <a href="overleaf_10mm/calculation_summary.pdf">proposal calculation summary</a> used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains design risk; it does not identify the final plant’s parameters or gains.</p>
+<p>The <a href="overleaf_10mm/calculation_summary.pdf">proposal calculation summary</a> used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains the design risk.</p>
 </section>
 <section id="implementation-status" class="level2">
 <h2 class="anchored" data-anchor-id="implementation-status">Implementation status</h2>

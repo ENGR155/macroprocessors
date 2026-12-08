@@ -262,7 +262,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The enabled FPGA check overrides <code>top.COMMISSIONED=1</code>, <code>top.CURRENT_KP_Q8=256</code>, and <code>top.CURRENT_KI_Q8=16</code> before synthesis. These are verification gains, not calibrated plant settings. Shipped source defaults remain disabled with zero gains. The arithmetic simulation uses those same nonzero test gains. Tools: YoWASP Yosys 0.70 and nextpnr-ice40 0.11.1.</p>
+<p>The enabled FPGA check overrides <code>top.COMMISSIONED=1</code>, <code>top.CURRENT_KP_Q8=256</code>, and <code>top.CURRENT_KI_Q8=16</code> before synthesis. These gains are used for verification. Shipped source defaults remain disabled with zero gains. The arithmetic simulation uses those same nonzero test gains. Tools: YoWASP Yosys 0.70 and nextpnr-ice40 0.11.1.</p>
 <p>Run <code>./tests/run.ps1</code> with GCC, Icarus/VVP, Python, and NumPy available; compiler/simulator paths can be supplied as parameters. The script runs firmware tests, both HDL benches, and calibration tests. The MCU source compilation additionally needs the course CMSIS/device headers and embedded C runtime. Build logs/tool downloads remain in ignored <code>build/</code>.</p>
 </section>
 <section id="limits" class="level2">

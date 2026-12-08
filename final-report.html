@@ -171,6 +171,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
   <li><a href="#final-outcome-and-specifications" id="toc-final-outcome-and-specifications" class="nav-link" data-scroll-target="#final-outcome-and-specifications">Final outcome and specifications</a></li>
+  <li><a href="#demonstration" id="toc-demonstration" class="nav-link" data-scroll-target="#demonstration">Demonstration</a></li>
   <li><a href="#system-architecture" id="toc-system-architecture" class="nav-link" data-scroll-target="#system-architecture">System architecture</a></li>
   <li><a href="#hardware-and-mechanical-design" id="toc-hardware-and-mechanical-design" class="nav-link" data-scroll-target="#hardware-and-mechanical-design">Hardware and mechanical design</a></li>
   <li><a href="#electrical-schematics" id="toc-electrical-schematics" class="nav-link" data-scroll-target="#electrical-schematics">Electrical schematics</a></li>
@@ -288,6 +289,20 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>The <a href="./docs/checkoff.html">specification record</a> distinguishes the final interface from the original proposal. The original proposed millimetre range, payload mass, and current graph remain part of the proposal history. The web gain-update requirement is now addressed by the runtime PID feature. The final confirmation does not supply a measured gap calibration, mass, hold duration, latency, or temperature dataset, so this report does not assign numerical results to those quantities.</p>
 </section>
+<section id="demonstration" class="level2">
+<h2 class="anchored" data-anchor-id="demonstration">Demonstration</h2>
+<figure class="figure">
+<video controls="" playsinline="" preload="metadata" aria-label="MicroPEs magnetic levitation demonstration" style="display:block;width:100%;max-height:70vh;background:#111;">
+<source src="assets/video/levitation-demo.mp4" type="video/mp4">
+<a href="assets/video/levitation-demo.mp4">Download the levitation demonstration video</a>. </video>
+<p>
+<a href="assets/video/levitation-demo.mp4">Download the video</a>
+</p>
+<figcaption>
+Magnetic levitation demonstration, December 3, 2026.
+</figcaption>
+</figure>
+</section>
 <section id="system-architecture" class="level2">
 <h2 class="anchored" data-anchor-id="system-architecture">System architecture</h2>
 <p>The FPGA owns the feedback loop, keeping sensor acquisition and actuation independent of Wi-Fi requests. The STM32 manages communication and target transmission. The ESP32 provides the browser interface.</p>
@@ -307,9 +322,9 @@ Figure&nbsp;1: System block diagram with labeled signal directions, protocols, a
 <section id="hardware-and-mechanical-design" class="level2">
 <h2 class="anchored" data-anchor-id="hardware-and-mechanical-design">Hardware and mechanical design</h2>
 <p>The printed frame supports the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved sensor fit, soldered-wire access, and adjustment. Two Hall sensors connect to separate MCP3204 channels. Taking their difference provides the input to position conversion, although alignment and the electromagnet’s own field still affect the resulting estimate.</p>
-<p>The power stage uses a low-side N-channel MOSFET to switch coil current. A flyback diode provides a path for inductive current when the MOSFET turns off. Logic and power share a ground reference. The later coil experiments used approximately <strong>350 turns of 28-AWG wire</strong>, with reported resistance <strong>7.3 Ω</strong>; these are construction observations rather than a final current or thermal rating.</p>
+<p>The power stage uses a low-side N-channel MOSFET to switch coil current. A flyback diode provides a path for inductive current when the MOSFET turns off. Logic and power share a ground reference. The later coil experiments used approximately <strong>350 turns of 28-AWG wire</strong>, with reported resistance <strong>7.3 Ω</strong>.</p>
 <p>The new hardware extends the course’s digital interfaces into analog magnetic sensing, inductive power switching, and a mechanically unstable feedback plant. The ESP32 also supplies a dedicated Wi-Fi access point and a separate runtime UART, replacing the earlier ESP8266 programming setup.</p>
-<p>See <a href="./hardware.html">Hardware</a>, the <a href="hardware/final-components.csv">component inventory</a>, and the <a href="./progress.html">midpoint CAD and schematic record</a>. The inventory distinguishes identified components from unresolved ordering codes and purchase prices. The earlier <a href="hardware/bom.csv">budget BOM</a> contains planning allowances, not final expenditure.</p>
+<p>See <a href="./hardware.html">Hardware</a>, the <a href="hardware/final-components.csv">component inventory</a>, and the <a href="./progress.html">midpoint CAD and schematic record</a>.</p>
 </section>
 <section id="electrical-schematics" class="level2">
 <h2 class="anchored" data-anchor-id="electrical-schematics">Electrical schematics</h2>
@@ -361,8 +376,8 @@ Figure&nbsp;5: FPGA acquisition and feedback datapath, with clock distribution, 
 <p>The ADC interface alternates Hall channels and forms a 12-bit difference. Sampling and serial-transaction timing are separated; the checked-in defaults are 9600 sampling counts and 24 transaction counts. Increasing sampling time was a key improvement in readout stability during development.</p>
 <p>The position converter implements</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mn>511630</mn><mrow><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p=\left\lfloor\frac{511630}{433+v_\Delta}\right\rfloor.</annotation></semantics></math></p>
-<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">v_\Delta</annotation></semantics></math> is the ADC difference and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is an internal position count. This fitted representation is used by the controller and dashboard; a count is not a measured millimetre. Integer division runs over several clock cycles, and <code>conversion_stable</code> identifies the completed result.</p>
-<p>The pipelined PID uses DSP arithmetic with configuration/reset defaults <strong>Kp = 1800, Ki = 1000, Kd = 15000</strong>. Each runtime gain accepts integers from <strong>0 to 32767</strong>. All three apply together while the pipeline is idle; the integral accumulator is retained. Configuration-time initialization corrects the earlier zero-gain startup case without requiring an external reset pulse. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation’s scaling and update cadence and should not be interpreted as continuous-time gains in physical units.</p>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">v_\Delta</annotation></semantics></math> is the ADC difference and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is an internal position count. This fitted representation is used by the controller and dashboard. Integer division runs over several clock cycles, and <code>conversion_stable</code> identifies the completed result.</p>
+<p>The pipelined PID uses DSP arithmetic with configuration/reset defaults <strong>Kp = 1800, Ki = 1000, Kd = 15000</strong>. Each runtime gain accepts integers from <strong>0 to 32767</strong>. All three apply together while the pipeline is idle; the integral accumulator is retained. Configuration-time initialization corrects the earlier zero-gain startup case without requiring an external reset pulse. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation’s scaling and update cadence.</p>
 <p>The PWM counter has 256 duty levels with a nine-clock prescaler. Its nominal period is <strong>2304 FPGA clocks</strong>, giving approximately <strong>20.8 kHz at 48 MHz</strong>. This is a source calculation. Duty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> corresponds ideally to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">100u/256</annotation></semantics></math> percent, with 255 approximately 99.6 percent. The final pin assignments are PWM <strong>P48</strong>, reset <strong>P43</strong>, ADC SCK/CS/MOSI/MISO <strong>P44/P13/P18/P9</strong>, and MCU SCK/CS/MISO/MOSI <strong>P21/P20/P12/P10</strong>.</p>
 <p>See <a href="./fpga.html">FPGA Design</a> for source links and the differences between the saved interfaces.</p>
 </section>
@@ -477,7 +492,7 @@ Figure&nbsp;6: Complete target, coefficient, and readback buses between mcu_inte
 </tr>
 <tr class="odd">
 <td>FPGA arithmetic timing</td>
-<td>Multi-cycle position conversion and DSP-based PID spread arithmetic across clock cycles; source structure alone is not a routed timing measurement</td>
+<td>Multi-cycle position conversion and DSP-based PID spread arithmetic across clock cycles</td>
 </tr>
 <tr class="even">
 <td>Moving from a monitor to web control</td>
@@ -504,16 +519,16 @@ Figure&nbsp;6: Complete target, coefficient, and readback buses between mcu_inte
 </section>
 <section id="results-and-interpretation" class="level2">
 <h2 class="anchored" data-anchor-id="results-and-interpretation">Results and interpretation</h2>
-<p>The principal baseline outcome is successful physical levitation with the position dashboard accepted by the team. The current revision adds runtime PID tuning with recorded software/RTL verification; a powered demonstration of this new tuning revision is not established by those checks. The system now combines sensing, FPGA feedback, power actuation, MCU communication, and a browser interface in one operating project.</p>
-<p>Source-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 500000 baud, and the dashboard retains 60 seconds of data. The browser targets 30 Hz and gains default to 1800/1000/15000. The recorded Jacquard/Slang build achieved <strong>51.58 MHz</strong> against the unchanged <strong>48 MHz</strong> requirement; a separate native routed build achieved <strong>49.92 MHz</strong>. Recorded checks include a 48-assertion MCU PID simulator, synthesized SPI/register regressions, 66-cell bounded ADC equivalence, and the earlier 83-cell converter proof. These are implementation/build results; no new powered test was performed for this documentation revision.</p>
-<p>Earlier coil readings, software tests, and proposed physical targets remain dated evidence. The approximately 28 mA / 0.34 W midpoint sweep belongs to the earlier small-electromagnet experiment and does not describe the later coil. The original 10 g and 10–20 mm commitments are not inferred from internal counts. See <a href="./results.html">Results</a> for the final evidence record.</p>
+<p>The principal baseline outcome is successful physical levitation with the position dashboard accepted by the team. The current revision adds runtime PID tuning. The system now combines sensing, FPGA feedback, power actuation, MCU communication, and a browser interface in one operating project.</p>
+<p>Source-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 500000 baud, and the dashboard retains 60 seconds of data. The browser targets 30 Hz and gains default to 1800/1000/15000. The recorded Jacquard/Slang build achieved <strong>51.58 MHz</strong> against the unchanged <strong>48 MHz</strong> requirement; a separate native routed build achieved <strong>49.92 MHz</strong>.</p>
+<p>Earlier coil readings, software tests, and proposed physical targets remain dated evidence. The approximately 28 mA / 0.34 W midpoint sweep belongs to the earlier small-electromagnet experiment. The original 10 g and 10–20 mm commitments are not inferred from internal counts. See <a href="./results.html">Results</a> for the final evidence record.</p>
 </section>
 <section id="source-reproducibility" class="level2">
 <h2 class="anchored" data-anchor-id="source-reproducibility">Source reproducibility</h2>
-<p>The current matching build uses <strong>fpga/pwm_sweeper2</strong>, <strong>final_test1/mcu</strong>, and <strong>final_test1/web_monitor/esp32/MaglevWebESP32</strong>. Position transfers remain 24 bits; PID queries/writes use 152 bits. Runtime UART is 500000 baud on both boards. The old <code>final_test1/fpga/pwm_sweeper</code> seven-word interface is a historical alternative, not the current target.</p>
+<p>The current matching build uses <strong>fpga/pwm_sweeper2</strong>, <strong>final_test1/mcu</strong>, and <strong>final_test1/web_monitor/esp32/MaglevWebESP32</strong>. Position transfers remain 24 bits; PID queries/writes use 152 bits. Runtime UART is 500000 baud on both boards. The old <code>final_test1/fpga/pwm_sweeper</code> seven-word interface remains in the development archive.</p>
 <p>The <a href="assets/final-build/pwm_sweeper2-jacquard-verified.zip">verified Jacquard source archive</a>, <a href="assets/final-build/jacquard-top.bin">downloaded bitstream</a>, and <a href="assets/final-build/jacquard-verification.json">verification manifest</a> identify the recorded passing build. The manifest contains source and bitstream hashes. The working original <code>fpga/pwm_sweeper</code> and a buildable pre-PID baseline under <code>final_test1/workingcopy</code> remain preserved.</p>
 <p>The <a href="fpga/pwm_sweeper2/README.md">variant guide</a> provides build, protocol, and test details. The <a href="./documentation.html">documentation page</a> links software sources and checks. The earlier PID-field regression is superseded: current firmware removes <code>pid_defaults</code> and reports actual register readback.</p>
-<p>The team supplied a <a href="https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5">levitation demonstration video</a>. The recorded PID/timing verification did not flash a board; it does not establish a powered test of the latest tuning revision. Final assembly photographs, independent calibration/thermal traces, and exact purchase totals remain unspecified.</p>
+<p>The <a href="#demonstration">demonstration above</a> shows the levitator in operation. Final assembly photographs, independent calibration/thermal traces, and exact purchase totals remain unspecified.</p>
 </section>
 <section id="team-references-and-acknowledgements" class="level2">
 <h2 class="anchored" data-anchor-id="team-references-and-acknowledgements">Team, references, and acknowledgements</h2>
