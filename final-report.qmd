@@ -4,30 +4,30 @@ subtitle: "MicroPEs: web-controlled magnetic levitation"
 author:
   - Stephen Kanti Mahanty
   - Ben Lertwachara
-date: 2026-12-05
+date: 2026-12-07
 date-format: "MMMM D, YYYY"
 description: "Completed levitation and ESP32 dashboard, system operation, implementation, results, and source archive."
 ---
 
 ## Abstract
 
-MicroPEs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirms that the physical levitator works and the website passes all of its specifications. This report describes the final operating system and the development decisions that led to it.
+MicroPEs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it.
 
 ## Final outcome and specifications
 
-The completed project combines physical levitation with the working web interface. The final dashboard accepts position targets in **240–325 internal counts** and displays position, target, and PWM duty. PID constants are fixed in the FPGA implementation and are omitted from the dashboard's controls and display.
+The completed project combines physical levitation with the working web interface. The final dashboard accepts position targets in **240–325 internal counts** and displays position, target, and PWM duty. The dashboard now displays actual FPGA PID gains and applies runtime Kp/Ki/Kd changes with matching-ID readback confirmation.
 
 | Final feature | Outcome | Basis |
 |---|---|---|
 | Physical levitation | Working | Team's final hardware confirmation |
-| Website specifications | All pass | Team's final acceptance confirmation |
+| Position website | Accepted baseline | Team's earlier acceptance confirmation |
 | Browser position command | Implemented in the final interface | Integer target field and `POST /api/target` |
 | Live monitoring | Implemented | Position/target traces, PWM plot, sample age, communication status |
 | Data export | Implemented | Rolling 60-second CSV export |
-| PID display and adjustment | Removed from final dashboard | Final interface requirement |
+| PID display and adjustment | Implemented with FPGA readback | Gain bounds, atomic update, and matching-ID/value checks |
 | Local operation | Implemented | ESP32 access point and embedded dashboard; no internet required |
 
-The [specification record](docs/checkoff.qmd) distinguishes the final interface from the original proposal. The original proposed millimetre range, payload mass, current graph, and web gain updates are preserved as proposal history. The final confirmation does not supply a measured gap calibration, mass, hold duration, latency, or temperature dataset, so this report does not assign numerical results to those quantities.
+The [specification record](docs/checkoff.qmd) distinguishes the final interface from the original proposal. The original proposed millimetre range, payload mass, and current graph remain part of the proposal history. The web gain-update requirement is now addressed by the runtime PID feature. The final confirmation does not supply a measured gap calibration, mass, hold duration, latency, or temperature dataset, so this report does not assign numerical results to those quantities.
 
 ## System architecture
 
@@ -40,18 +40,19 @@ flowchart TD
     S["ADC SPI master"] -->|"12-bit difference"| C["Position conversion"]
     C -->|"16-bit position"| P["Pipelined PID"]
     T["Position target"] --> P
+    R["Runtime gain registers"] --> P
     P -->|"8-bit duty"| W["PWM"]
   end
   A <-->|"SPI: SCK / CS / MOSI / MISO"| S
-  F <-->|"SPI mode 0: target / telemetry"| M["STM32L432KC: DMA bridge"]
-  M <-->|"UART: 125000 baud, 8N1"| E["ESP32: HTTP dashboard"]
+  F <-->|"SPI mode 0: target / gains / telemetry"| M["STM32L432KC: DMA bridge"]
+  M <-->|"UART: 500000 baud, 8N1"| E["ESP32: HTTP dashboard"]
   E <-->|"Wi-Fi / HTTP"| B["Browser"]
   W --> G["MOSFET and flyback diode"]
   G --> K["Electromagnet and suspended magnet"]
   K -.->|"Magnetic field"| H
 ```
 
-The diagram describes system responsibilities. The two SPI source revisions currently in the checkout are documented under [source reproducibility](#source-reproducibility); they must be matched before rebuilding a complete system.
+The matching source set is `fpga/pwm_sweeper2` with the STM32 and ESP32 under `final_test1`. Normal position exchanges are 24 bits; extended PID write/readback exchanges are 152 bits. Older alternative interfaces remain in the repository as development history.
 
 ## Hardware and mechanical design
 
@@ -73,17 +74,17 @@ $$p=\left\lfloor\frac{511630}{433+v_\Delta}\right\rfloor.$$
 
 Here $v_\Delta$ is the ADC difference and $p$ is an internal position count. This fitted representation is used by the controller and dashboard; a count is not a measured millimetre. Integer division runs over several clock cycles, and `conversion_stable` identifies the completed result.
 
-The pipelined PID uses DSP arithmetic with checked-in coefficients **Kp = 2000, Ki = 100, Kd = 14000**. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation's scaling and update cadence and should not be interpreted as continuous-time gains in physical units.
+The pipelined PID uses DSP arithmetic with configuration/reset defaults **Kp = 1800, Ki = 1000, Kd = 15000**. Each runtime gain accepts integers from **0 to 32767**. All three apply together while the pipeline is idle; the integral accumulator is retained. Configuration-time initialization corrects the earlier zero-gain startup case without requiring an external reset pulse. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation's scaling and update cadence and should not be interpreted as continuous-time gains in physical units.
 
-The PWM counter has 256 duty levels with a nine-clock prescaler. Its nominal period is **2304 FPGA clocks**, giving approximately **20.8 kHz at 48 MHz**. This is a source calculation. Duty $u$ corresponds ideally to $100u/256$ percent, with 255 approximately 99.6 percent. The final pin assignments are PWM **P48**, reset **P43**, ADC SCK/CS/MOSI/MISO **P44/P13/P18/P9**, and MCU SCK/CS/MISO/MOSI **P21/P20/P12/P26**.
+The PWM counter has 256 duty levels with a nine-clock prescaler. Its nominal period is **2304 FPGA clocks**, giving approximately **20.8 kHz at 48 MHz**. This is a source calculation. Duty $u$ corresponds ideally to $100u/256$ percent, with 255 approximately 99.6 percent. The final pin assignments are PWM **P48**, reset **P43**, ADC SCK/CS/MOSI/MISO **P44/P13/P18/P9**, and MCU SCK/CS/MISO/MOSI **P21/P20/P12/P10**.
 
 See [FPGA Design](fpga.qmd) for source links and the differences between the saved interfaces.
 
 ## MCU implementation and communication
 
-The STM32 uses SPI RX/TX DMA to exchange data with the FPGA every **25 ms**, nominally **40 Hz**, independently of FPGA feedback. UART requests arrive through an interrupt-backed buffer; UART replies use TX DMA. The runtime UART runs at **125000 baud, 8N1**. USB/RTT diagnostics remain separate from the ESP32 data link.
+The STM32 uses SPI RX/TX DMA to exchange data with the FPGA every **25 ms**, nominally **40 Hz**, independently of FPGA feedback. UART requests arrive through an interrupt-backed buffer; UART replies use TX DMA. The runtime UART runs at **500000 baud, 8N1**. STM32 CS is **PA11**, with PB5 MOSI connected to FPGA P10. USB/RTT diagnostics remain separate from the ESP32 data link.
 
-The current local MCU source exchanges **three bytes per CS assertion** in SPI mode 0, MSB first, nominally 125 kHz:
+Normal position transfers exchange **three bytes per CS assertion** in SPI mode 0, MSB first, nominally 125 kHz:
 
 | Byte | STM32 to FPGA | FPGA to STM32 |
 |---:|---|---|
@@ -92,6 +93,12 @@ The current local MCU source exchanges **three bytes per CS assertion** in SPI m
 | 2 | Target low byte | Position low byte |
 
 The MCU source expects a received target to take effect on the next CS falling edge. It limits later transmitted target steps to **19 counts** per transaction. The target fields in its UART reply are software estimates: `setpoint_confirmed:false`, `target_source:"software_estimate"`. The frame carries no checksum, command acknowledgment, or conversion-valid bit. A completed DMA transaction alone therefore cannot establish that the FPGA applied a command. Physical operation is established by the team's bench result, separately from this transport status.
+
+## Runtime PID write and readback
+
+The MCU probes gains every **250 ms**, between normal 25 ms position polls. Extended **19-byte / 152-clock** SPI transactions retain the ordinary target prefix and add an opcode, request ID, gain values, complement, checksum, and trailer. The FPGA validates a complete packet before staging gains; malformed, partial, oversized, or out-of-range writes are rejected.
+
+The FPGA applies the full gain set at an idle boundary and reports its applied ID and active gains in a later query. The MCU waits up to **200 ms** for matching ID and values. Only a match produces `pid_applied`; otherwise the result is `pid_unconfirmed`. Status includes `pid_supported`, `pid_confirmed`, `pid_id`, and a `pid` object from register readback. Gain samples expire after 1000 ms. This is PID acknowledgment; ordinary position targets remain software estimates.
 
 ## ESP32 dashboard
 
@@ -103,10 +110,11 @@ The classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB 
 | `GET /api/health` | ESP uptime, access-point address, and UART configuration |
 | `GET /api/status` | Request fresh STM32 telemetry |
 | `POST /api/target` | Send an integer target from 240 to 325 with `X-Maglev-Command: 1` |
+| `POST /api/pid` | Apply `kp`, `ki`, `kd`, each 0-32767, with the same command header |
 
-UART uses `@M1 <requestId> GET` or `SET <target>` requests and a matching request ID followed by a JSON reply. The schema is `maglev-gap-v1`. The ESP waits up to **360 ms** for a matching reply. Browser polling begins its next request 100 ms after the previous response, rather than setting the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.
+UART uses `@M1 <requestId> GET`, `SET <target>`, or `PID <kp> <ki> <kd>` requests and a matching request ID followed by a JSON reply. The schema is `maglev-gap-v1`. The ESP waits up to **360 ms** for a matching reply. Browser polling targets **30 requests/s**, including response time inside each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate without queuing a backlog. Failures retry after 500 ms. This scheduler does not set the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.
 
-The dashboard omits PID constants. The current local MCU still includes a legacy `pid_defaults` field, which the dashboard does not consume. Removing that field from the MCU is not necessary to display the final interface, but its presence differs from the earlier README's claim that it had been removed.
+The PID fields initialize from FPGA readback and preserve draft edits while plots run. **Apply PID gains** sends all three values together; editing alone sends nothing. Missing or stale readback disables the gain button. The former `pid_defaults` field is removed.
 
 ## Development and design decisions
 
@@ -117,23 +125,28 @@ The dashboard omits PID constants. The current local MCU still includes a legacy
 | FPGA arithmetic timing | Multi-cycle position conversion and DSP-based PID spread arithmetic across clock cycles; source structure alone is not a routed timing measurement |
 | Moving from a monitor to web control | Added position telemetry and target requests through the STM32/ESP link |
 | ESP8266 flashing and serial bring-up | Replaced the runtime web board with a USB-C ESP32 and dedicated UART1 pins |
-| Interface complexity | Removed PID controls and kept the final dashboard focused on position, PWM, communication state, and export |
+| Web gain-update specification | Added actual gain readback, bounded inputs, atomic idle-boundary updates, and matching-ID confirmation |
+| Startup gains | Initialized the gain registers during configuration as well as reset |
+| 48 MHz critical path | Replaced variable ADC bit writes with fixed destinations and shortened converter comparisons; recorded Jacquard timing passes at 51.58 MHz |
 
 ## Results and interpretation
 
-The principal outcome is successful physical levitation with a working website that the team confirms passes all website specifications. The system now combines sensing, FPGA feedback, power actuation, MCU communication, and a browser interface in one operating project.
+The principal baseline outcome is successful physical levitation with the position dashboard accepted by the team. The current revision adds runtime PID tuning with recorded software/RTL verification; a powered demonstration of this new tuning revision is not established by those checks. The system now combines sensing, FPGA feedback, power actuation, MCU communication, and a browser interface in one operating project.
 
-Source-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 125000 baud, and the dashboard retains 60 seconds of data. These parameters describe the implementation. No new powered test or independent timing measurement was performed for this documentation revision.
+Source-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 500000 baud, and the dashboard retains 60 seconds of data. The browser targets 30 Hz and gains default to 1800/1000/15000. The recorded Jacquard/Slang build achieved **51.58 MHz** against the unchanged **48 MHz** requirement; a separate native routed build achieved **49.92 MHz**. Recorded checks include a 48-assertion MCU PID simulator, synthesized SPI/register regressions, 66-cell bounded ADC equivalence, and the earlier 83-cell converter proof. These are implementation/build results; no new powered test was performed for this documentation revision.
 
 Earlier coil readings, software tests, and proposed physical targets remain dated evidence. The approximately 28 mA / 0.34 W midpoint sweep belongs to the earlier small-electromagnet experiment and does not describe the later coil. The original 10 g and 10–20 mm commitments are not inferred from internal counts. See [Results](results.qmd) for the final evidence record.
 
 ## Source reproducibility
 
-The final project workspace is [final_test1](https://github.com/ENGR155/macroprocessors/tree/main/final_test1). It contains the STM32 application, FPGA control modules, ESP32 sketch, shared dashboard source, and testbenches. The repository's top-level `mcu`, `fpga`, and `web_monitor` directories retain earlier implementations.
+The current matching build uses **fpga/pwm_sweeper2**, **final_test1/mcu**, and **final_test1/web_monitor/esp32/MaglevWebESP32**. Position transfers remain 24 bits; PID queries/writes use 152 bits. Runtime UART is 500000 baud on both boards. The old `final_test1/fpga/pwm_sweeper` seven-word interface is a historical alternative, not the current target.
 
-**The local MCU and checked-in FPGA communication sources currently differ.** The MCU described above uses a 24-bit duty/position/target exchange. The saved `final_test1/fpga/pwm_sweeper/top.sv` instantiates `gap_link.sv`, which uses a 112-bit frame with header, checksum, command ID, and acknowledgment. The saved README and FPGA link tests describe that earlier protocol. These are distinct revisions and cannot be rebuilt together as a matching pair. The exact HDL/bitstream used for the successful bench demonstration needs to accompany the final source archive. This documentation update preserves the existing firmware and HDL.
+The [verified Jacquard source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [downloaded bitstream](assets/final-build/jacquard-top.bin), and [verification manifest](assets/final-build/jacquard-verification.json) identify the recorded passing build. The manifest contains source and bitstream hashes. The working original `fpga/pwm_sweeper` and a buildable pre-PID baseline under `final_test1/workingcopy` remain preserved.
 
-Build and setup instructions are linked from [Documentation](documentation.qmd). The dashboard freshness check passed for this revision; the existing dashboard regression stopped because the local MCU retains the legacy PID telemetry field. These source checks are separate from the team's final website acceptance and do not resolve the SPI revision difference. Final assembly photographs, a demonstration video, measured calibration/thermal traces, and exact purchase totals were not supplied for this revision. Existing CAD images are labeled as model views rather than final hardware photographs.
+The [variant guide](fpga/pwm_sweeper2/README.md) provides build, protocol, and test details. The [documentation page](documentation.qmd) links software sources and checks. The earlier PID-field regression is superseded: current firmware removes `pid_defaults` and reports actual register readback.
+
+The team supplied a [levitation demonstration video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5). The recorded PID/timing verification did not flash a board; it does not establish a powered test of the latest tuning revision. Final assembly photographs, independent calibration/thermal traces, and exact purchase totals remain unspecified.
+
 
 ## Team, references, and acknowledgements
 

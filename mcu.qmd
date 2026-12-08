@@ -1,42 +1,54 @@
 ---
 title: "MCU Design"
-description: "Final STM32L432KC SPI and UART DMA bridge for ESP32 web control."
+description: "STM32 DMA bridge for position telemetry and validated runtime PID tuning."
 ---
 
 ## Final role
 
-The STM32L432KC exchanges target and telemetry data between the FPGA and ESP32. The FPGA owns ADC acquisition, position conversion, PID, and PWM. The final runtime project is [finalprojectsp.emProject](final_test1/mcu/finalprojectsp.emProject), selecting [main.c](final_test1/mcu/src/main.c). Supporting headers, startup code, and linker files require the full repository checkout.
+The STM32L432KC bridges the FPGA controller to the ESP32. The current firmware is [main.c](final_test1/mcu/src/main.c), built by [finalprojectsp.emProject](final_test1/mcu/finalprojectsp.emProject). Its matching PID-capable FPGA is **fpga/pwm_sweeper2**. The FPGA owns acquisition, position conversion, PID, and PWM.
 
 ## SPI framing and target handling
 
-The current local MCU source sends **three bytes under one CS assertion**, mode 0, MSB first, nominally 125 kHz. It schedules a transfer every **25 ms**.
+Normal position transfers retain **three bytes under one CS assertion**, SPI mode 0, MSB first, nominally **125 kHz**. Position polls run every **25 ms**, nominally **40 Hz**.
 
 | Byte | MOSI | MISO |
 |---:|---|---|
-| 0 | Ignored | Duty |
+| 0 | Ignored | PWM duty |
 | 1 | Target high byte | Position high byte |
 | 2 | Target low byte | Position low byte |
 
-The source expects target application at the next CS falling edge and limits subsequent steps to 19 counts per transaction. User targets are integers from 240 to 325. Target fields are software estimates; replies explicitly contain `setpoint_confirmed:false` and `target_source:"software_estimate"`. SET replies remain `unconfirmed` because this protocol carries no FPGA acknowledgment.
+A received target commits at the next CS falling edge. Subsequent transmitted changes are limited to 19 counts per transaction, with user targets from 240 to 325 counts. Target fields remain software estimates: `setpoint_confirmed:false`, `target_source:"software_estimate"`. Normal SET replies remain `unconfirmed` because the ordinary position packet has no target acknowledgment or checksum.
 
-The frame has no checksum, header, or conversion-valid bit. The MCU rejects an all-ones response and tracks transport errors, but those checks do not prove data integrity. The team's working levitation result is separate from transport plausibility.
+## PID write and readback
 
-**Source revision:** the saved FPGA top uses a 112-bit `gap_link`, which differs from this MCU. See [source reproducibility](final-report.qmd#source-reproducibility). The earlier seven-word framing and acknowledgment tests describe that other revision.
+PID transfers use **19 bytes / 152 clocks**. Their first three bytes preserve the position-target prefix; the extension carries an opcode, request ID, Kp/Ki/Kd, ID complement, checksum, and trailer. Gains are integers from **0 to 32767**.
+
+The MCU probes gains every **250 ms**, between normal position polls. After a write it queries for the applied ID and gain values, allowing up to **200 ms**. Only matching ID and values produce `pid_applied`; otherwise the result is `pid_unconfirmed`. Gain samples expire after **1000 ms**. Status includes `pid_supported`, `pid_confirmed`, `pid_id`, and `pid:{kp,ki,kd}` from FPGA readback. The old `pid_defaults` field is removed.
+
+This acknowledgment applies to PID gains. The ordinary position target is still estimated. See the [FPGA protocol guide](fpga/pwm_sweeper2/README.md) for the full wire format.
 
 ## DMA and UART
 
-DMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. DMA buffers are placed in accessible SRAM. USART1 reception uses interrupts and a ring buffer; timeouts clear incomplete transfers.
+DMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers accommodate either three-byte or 19-byte transfers without changing the SPI clock.
 
 | Signal | STM32 | Endpoint |
 |---|---|---|
 | SPI SCK | PB3 | FPGA P21 |
-| CS | PA12 | FPGA P20 |
+| CS | PA11 | FPGA P20 |
 | MISO | PB4 | FPGA P12 |
-| MOSI | PB5 | FPGA P26 |
+| MOSI | PB5 | FPGA P10 |
 | UART TX | PA9 / D1 | ESP32 GPIO16 RX |
 | UART RX | PA10 / D0 | ESP32 GPIO17 TX |
 | Ground | GND | ESP32 and FPGA ground |
 
-UART runs at **125000 baud, 8N1**. Requests use `@M1 <requestId> GET` or `SET <target>`; replies echo the ID and carry JSON with schema `maglev-gap-v1`. Telemetry includes position, estimated active target, goal, duty, sample age, and error counters. The local MCU retains a legacy `pid_defaults` field; the final dashboard ignores it and displays no PID constants.
+Runtime UART is **500000 baud, 8N1** on both boards. USB diagnostics remain at 115200 baud. Rebuild and load the STM32 and ESP32 together when changing from the earlier UART rate.
+
+UART requests use `@M1 <requestId> GET`, `SET <target>`, or `PID <kp> <ki> <kd>`; replies echo the ID with schema `maglev-gap-v1`. PID and position requests are serialized.
+
+## Source and verification
+
+Use `fpga/pwm_sweeper2` with `final_test1/mcu`. The older `final_test1/fpga/pwm_sweeper` 112-bit interface is a historical alternative, not the current build target. A buildable pre-PID baseline is preserved in `final_test1/workingcopy`.
+
+The recorded STM32 Debug build and PID protocol simulator passed **48 assertions**. The simulator checks framing, bounds, serialization, corrupted readback, matching IDs/values, pending state, timeout, and ID wrap. The [results page](results.qmd) distinguishes these software checks from physical acceptance.
 
 [Final report](final-report.qmd) | [Web interface](web.qmd) | [FPGA](fpga.qmd)

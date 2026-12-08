@@ -1,65 +1,70 @@
 ---
 title: "Results"
-description: "Final levitation and website acceptance, implementation parameters, and evidence boundaries."
+description: "Working levitation baseline, runtime PID tuning, 30 Hz dashboard scheduling, and passing 48 MHz FPGA timing."
 ---
 
-## Final outcome
+## Project outcome and latest specification update
 
-**Physical levitation works, and the website passes all website specifications**, as confirmed by the team for the completed project. The final system integrates Hall sensing, FPGA feedback and PWM, STM32 communication, and the ESP32 dashboard. The [final report](final-report.qmd) describes its operation and design decisions.
+The team confirmed successful physical levitation and acceptance of the position dashboard. The latest revision adds **runtime PID tuning with actual FPGA gain readback**, addressing the proposal's web gain-update requirement. It also retains the **30 Hz browser request target** and **500000-baud** MCU-ESP32 UART.
 
-| Result | Final status | Evidence |
+[Watch the team's levitation demonstration](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5). The existing demonstration establishes the reported project baseline; the recorded verification does not establish a powered test of the latest PID-capable revision.
+
+| Feature | Current result | Basis |
 |---|---|---|
-| Actual levitation | Working | Team's final hardware confirmation |
-| Website specifications | All pass | Team's final acceptance confirmation |
-| Position control interface | Implemented | Target input and HTTP/UART SET path |
-| Live plots and export | Implemented | Position/target/PWM traces and rolling CSV |
-| PID controls/display | Removed from final dashboard | Dashboard source |
-
-This final update supersedes earlier statements that web control and physical telemetry integration were still pending. It does not introduce a new measured mass, gap, hold-duration, latency, current, or thermal dataset.
+| Levitation and position dashboard | Working accepted baseline | Team confirmation and supplied demonstration link |
+| Position target and plots | Implemented | 240-325-count input, target/position/PWM plots |
+| Runtime PID tuning | Implemented | Gain fields, POST route, extended SPI, atomic gain commit |
+| Applied gain confirmation | Implemented | Actual FPGA ID and Kp/Ki/Kd must match |
+| Default-gain startup fix | Verified in recorded register tests | 1800 / 1000 / 15000 initialize at configuration and reset |
+| 30 Hz scheduling | Software target verified by regressions | One request at a time; reply duration included |
+| CSV export | Implemented | Rolling 60-second window |
+| Powered tuning acceptance | Separate from the preceding results | No new powered test in the recorded update |
 
 ## Implementation parameters
 
-| Quantity | Value | Interpretation |
+| Quantity | Current value | Interpretation |
 |---|---|---|
-| User target range | 240–325 counts, inclusive | Internal controller units |
-| ADC width | 12 bits | 4096 possible ADC codes |
-| Position field | 16 bits | Wider representation; not increased ADC resolution |
-| PWM levels | 256 | Duty $u/256$ |
-| PWM period | 2304 FPGA clocks | About 20.8 kHz at assumed 48 MHz; calculated |
-| MCU polling | 25 ms | Nominally 40 Hz |
-| SPI clock | 125 kHz nominal | MCU source configuration |
-| ESP runtime UART | 125000 baud, 8N1 | Separate from USB diagnostics |
-| Browser polling delay | 100 ms after response | Not the feedback period |
-| Plot / CSV window | 60 s | Rolling dashboard history |
-| ESP reply timeout | 360 ms | Communication deadline |
-| Checked-in PID gains | 2000 / 100 / 14000 | Integer RTL parameters |
+| Target range | 240-325 counts | Internal units, not calibrated mm |
+| ADC width / position field | 12 bits / 16 bits | Representation width does not increase ADC resolution |
+| PWM | 256 levels; 2304 FPGA clocks | About 20.8 kHz at 48 MHz, calculated |
+| MCU position polling | 25 ms / 40 Hz nominal | Independent of FPGA feedback |
+| SPI clock | 125 kHz nominal | Unchanged |
+| Position / PID packet | 3 bytes / 19 bytes | 24 clocks / 152 clocks |
+| Gain readback polling | 250 ms | Runs between position polls |
+| PID confirmation timeout | 200 ms | Requires matching applied ID and all gains |
+| PID defaults | 1800 / 1000 / 15000 | Initialized at configuration and reset |
+| Allowed gains | 0-32767 each | Integer scale |
+| Runtime UART | 500000 baud, 8N1 | STM32 and ESP32 must match |
+| Browser target | 30 requests/s | Approximately 33.3 ms including reply time |
+| Failed-request retry | 500 ms | No request backlog |
+| Plot/CSV window | 60 s | Rolling history |
 
-These values come from source rather than new scope or physical measurements.
+Physical achieved Wi-Fi rate, calibrated gap, mass, duration, current, and temperature are not inferred from source settings.
 
-## Specification record
+## Recorded FPGA and software verification
 
-The [checkoff record](docs/checkoff.qmd) records the final website acceptance and preserves the original proposal separately. Original commitments included 10 g, 10–20 mm movement, current/fault plots, and web gain changes. The final dashboard uses internal counts and omits PID controls. The final statement that website specifications pass does not independently document the original physical endpoint tests or removed features.
+| Check | Recorded result | Scope |
+|---|---|---|
+| Jacquard/Slang routed build | **51.58 MHz achieved, 48 MHz required**; zero errors | Downloaded verified source archive and bitstream |
+| Separate native Yosys/nextpnr build | **49.92 MHz** final routed timing | Separate build output; same 48 MHz target |
+| Synthesized SPI/register regressions | Passed | Packet validation, readback, bounds, duplicates, pending writes, atomic gain updates, startup/reset |
+| ADC equivalence | **66 cells, zero unproven** | Original reference bounded to valid inner-array data counts 7-18 |
+| Converter equivalence | Earlier **83-cell** proof remains applicable | Unchanged conversion result and latency |
+| STM32 PID simulator | **48 assertions passed** | Protocol, serialization, corrupt readback, matching IDs/values, timeout, ID wrap |
+| Dashboard, gain POST, and scheduling | Passed in recorded update | Validation, readback, input preservation, header freshness, 30 Hz scheduler |
 
-## Development evidence
+The recorded checks are in the [PID variant guide](fpga/pwm_sweeper2/README.md). The [source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [bitstream](assets/final-build/jacquard-top.bin), and [manifest](assets/final-build/jacquard-verification.json) identify the actual Jacquard build. Tool maximum frequency is timing margin, not an increase in the operating clock.
 
-| Stage | Observation |
-|---|---|
-| November 7 SPI bring-up | Team received 165 (`0xA5`) in the standalone byte test |
-| November 15 midpoint | Printed assembly, Hall/ADC wiring, MOSFET/PWM experiments, and diagrams |
-| November 17 sensing update | Longer sampling stabilized position readout |
-| November 20–21 coil tuning | Approximately 350 turns, 28 AWG, 7.3 Ω; early damping followed by growing oscillation |
-| November 30 control update | Team reported stable levitation with pipelined conversion/PID |
-| December 3 interface work | ESP32 port and position dashboard; PID controls/display removed |
-| Final confirmation | Levitation works; website passes all website specifications |
+The prior 46.62 MHz and 41.51 MHz failures were addressed by fixed ADC bit destinations and shorter converter comparisons without changing ADC capture edges, conversion latency, PWM, or PID cadence. A startup-default correction also prevents zero gain registers when configuration occurs without an external reset pulse.
 
-The earlier approximately 28 mA / 0.34 W sweep used the small electromagnet and does not measure the later coil's operating power. Older [October verification](docs/verification.qmd) and recorded simulator results remain evidence for their respective source revisions.
+The recorded environment could not launch the ESP32 compiler because of Windows's Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification. This does not claim a full arithmetic-equivalence proof or a flashed/bench-tested PID revision.
 
-## Reproducibility and further characterization
+## Specification comparison and history
 
-Documentation checks were run for this revision. The Quarto render completed, and the embedded dashboard freshness check passed. The existing dashboard regression stopped at its assertion that MCU telemetry must omit PID constants: the local MCU still contains the legacy field. This is a source regression finding, separate from the team's final website acceptance. The working firmware and HDL were not changed to make this documentation check pass.
+The [specification record](docs/checkoff.qmd) preserves the original 10 g, 10-20 mm motion, current/fault display, and web tuning commitments. Runtime tuning now implements the gain-update feature; quantitative physical endpoints and measured current remain separate evidence.
 
-The current local MCU uses **24-bit SPI**, while the saved FPGA link and its tests use **112-bit SPI**. The final report [identifies the mismatch](final-report.qmd#source-reproducibility); this edit preserves the working firmware and HDL. Source-only regression results must be interpreted for the revision they test.
+Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet and does not characterize the later coil.
 
-Independent calibration traces, actual hold duration, final mass, temperature/current logs, final assembly photos, and a demonstration video were not supplied for this revision. These would make the final performance record more quantitative without changing the team's confirmed operating outcome.
+The previous report's active-source mismatch is resolved by using `fpga/pwm_sweeper2` with the current `final_test1` STM32/ESP32 code. The 112-bit `gap_link` and legacy `pid_defaults` assertion describe superseded revisions.
 
 [Final report](final-report.qmd) | [Hardware](hardware.qmd) | [Documentation](documentation.qmd)

@@ -33,14 +33,14 @@ An INA240/shunt, separate gate driver, overcurrent comparator, and external inte
 | Connection | Final source assignment |
 |---|---|
 | ADC SCK / CS / MOSI / MISO | FPGA P44 / P13 / P18 / P9 |
-| MCU SCK / CS / MISO / MOSI | FPGA P21 / P20 / P12 / P26 |
-| MCU SPI endpoints | STM32 PB3 / PA12 / PB4 / PB5 |
+| MCU SCK / CS / MISO / MOSI | FPGA P21 / P20 / P12 / P10 |
+| MCU SPI endpoints | STM32 PB3 / PA11 / PB4 / PB5 |
 | PWM / active-low reset | FPGA P48 / P43 |
 | STM32 TX to ESP RX | PA9 / D1 to GPIO16 / D16 |
 | ESP TX to STM32 RX | GPIO17 / D17 to PA10 / D0 |
 | UART reference | Common GND; 3.3 V logic |
 
-See [current constraints](final_test1/fpga/pwm_sweeper/pins.pcf) and [web connections](web.qmd#connections). The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The earlier PA11 CS assignment is superseded by PA12.
+See [current constraints](fpga/pwm_sweeper2/pins.pcf) and [web connections](web.qmd#connections). The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The current runtime-PID build uses PA11 CS and FPGA P10 MOSI; PA12/P26 describe an earlier revision. Runtime UART is 500000 baud on the STM32 and ESP32.
 
 ## Power stage and drawings
 
@@ -52,6 +52,6 @@ The [midpoint schematic document](assets/progress-report/maglev_schematic.docx) 
 
 ## Characterization record
 
-Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are [proposal commitments](docs/proposal.qmd), while the final dashboard commands internal counts. Final assembly photographs and a demonstration video were also not supplied for this revision.
+Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are [proposal commitments](docs/proposal.qmd), while the final dashboard commands internal counts. A [team demonstration video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5) is available. Final assembly photographs and quantitative characterization datasets remain separate supporting material.
 
 [Final report](final-report.qmd) | [Results](results.qmd)

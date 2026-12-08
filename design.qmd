@@ -11,13 +11,13 @@ The team confirms working physical levitation and a website that passes all webs
 |---|---|---|
 | Hall acquisition | FPGA and MCP3204 | Separate analog CH0/CH1; SPI acquisition; 12-bit difference |
 | Position estimate | FPGA | Pipelined reciprocal conversion; 16-bit internal counts |
-| Feedback | FPGA | Pipelined PID; integer coefficients 2000 / 100 / 14000 |
+| Feedback | FPGA | Pipelined PID; runtime coefficients; defaults 1800 / 1000 / 15000 |
 | Actuation | FPGA and MOSFET | 8-bit PWM command on P48; flyback diode across coil |
 | Targets and telemetry | STM32L432KC | SPI DMA every 25 ms; mode 0 at nominally 125 kHz |
-| Browser interface | ESP32 | UART1 at 125000 baud, 8N1; Wi-Fi access point and HTTP |
-| User interaction | Browser | Position request, live plots, CSV export |
+| Browser interface | ESP32 | UART1 at 500000 baud, 8N1; Wi-Fi access point and HTTP |
+| User interaction | Browser | Position/PID requests, live plots, CSV export |
 
-The FPGA loop operates independently of browser polling. The MCU bridges communications rather than sampling the ADC or scheduling PID. This is a change from the proposal's MCU-owned sensing and earlier cascaded current-control design.
+The FPGA loop operates independently of browser polling. The current source set is `fpga/pwm_sweeper2` with the STM32/ESP32 under `final_test1`. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications rather than sampling the ADC or scheduling PID. This is a change from the proposal's MCU-owned sensing and earlier cascaded current-control design.
 
 ## Gap and position control
 
@@ -41,6 +41,8 @@ The [proposal calculation summary](overleaf_10mm/calculation_summary.pdf) used a
 
 ## Implementation status
 
-Current runtime materials are under `final_test1/`. The local MCU now implements a **24-bit** SPI exchange, while the saved FPGA top still instantiates the earlier **112-bit** `gap_link`. These revisions must be matched before a complete rebuild. See the [source reproducibility record](final-report.qmd#source-reproducibility) and [MCU page](mcu.qmd).
+Use **fpga/pwm_sweeper2** for the runtime-PID build. It retains normal 24-bit target/position transactions and adds 152-bit validated PID transactions with gain readback. This resolves the active-source mismatch described in the earlier report; `final_test1/fpga/pwm_sweeper` is a historical alternative. See [source reproducibility](final-report.qmd#source-reproducibility).
+
+The final recorded Jacquard build passes the unchanged 48 MHz target at **51.58 MHz**. ADC fixed bit selection and shorter converter comparisons preserve acquisition edges and conversion latency. The original working controller is preserved under `fpga/pwm_sweeper`, and the pre-PID software baseline under `final_test1/workingcopy`.
 
 [Final report](final-report.qmd) | [Results](results.qmd) | [Original proposal](docs/proposal.qmd)

@@ -33,7 +33,9 @@ Output is generated in the ignored `_site/` folder. Local rendering does not pub
 
 The final runtime workspace is `final_test1/`. Keep published resources explicitly listed in `_quarto.yml`; do not copy MCU dependency trees, build directories, CAD environments, or graph caches. Root-anchor all resource globs with `/` to prevent recursive dependency matching.
 
-The current local MCU uses 24-bit SPI while the saved FPGA top uses a 112-bit link. Keep this documented until the matching bench HDL/bitstream is archived. Do not describe estimates as target acknowledgment or internal counts as millimetres.
+The current matching source set is `fpga/pwm_sweeper2` with the STM32 and ESP32 in `final_test1`. It retains 24-bit position transfers and adds 152-bit PID transactions. The former 112-bit link is historical. Position targets remain estimates; PID gains have validated readback. Runtime UART is 500000 baud, and browser scheduling targets 30 Hz. Do not interpret internal counts as millimetres.
+
+Current verified Jacquard downloads are published under `assets/final-build`. Preserve the manifest with the source zip and bitstream; tool timing reports do not establish a powered tuning test. The report links the team's demonstration video separately from latest-revision acceptance.
 
 Historical pages keep dated wording below a current-status notice. CAD views and midpoint schematics retain their original labels; they are not final assembly photographs or updated power-stage drawings. Prices, measurements, and multimedia must come from the team.
 

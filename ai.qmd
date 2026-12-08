@@ -11,8 +11,8 @@ The final documentation update consolidates the completed levitator and ESP32 in
 
 ## Final report review
 
-The report records the current local MCU's 24-bit SPI protocol and the saved FPGA's earlier 112-bit interface rather than claiming they form a reproducible pair. No working control code was changed during this documentation update.
+The current documentation identifies `fpga/pwm_sweeper2` with the matching STM32/ESP32 sources, including runtime PID tuning, 152-bit gain transactions, 30 Hz browser scheduling, and 500000-baud UART. The old 112-bit interface is historical. No firmware or HDL was changed during this documentation revision.
 
-The report does not invent calibrated gaps, hold duration, current/temperature results, purchase prices, final photographs, or demonstration video. Midpoint CAD illustrations remain labeled as model views, and earlier diagrams retain their historical wiring context.
+The report links the team's supplied demonstration video and distinguishes baseline hardware acceptance from recorded verification of the latest PID revision. It does not invent calibrated gaps, hold duration, current/temperature results, purchase prices, or final photographs. Midpoint CAD illustrations remain labeled as model views, and earlier diagrams retain their historical wiring context.
 
 [Final report](final-report.qmd) | [Results](results.qmd) | [References](references.qmd)

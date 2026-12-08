@@ -2,16 +2,17 @@
 
 ## Final project
 
-The team confirms working physical levitation and a website that passes all website specifications. The final ESP32 dashboard supports 240–325-count targets, live position/target/PWM plots, communication status, and CSV export. PID controls/display are omitted. Start with the [final report](final-report.qmd), [results](results.qmd), [documentation](documentation.qmd), and [final workspace](final_test1/README.md).
+The team confirmed working physical levitation and the position dashboard. The latest revision adds runtime PID tuning with actual FPGA readback, 30 Hz browser scheduling, and 500000-baud UART. The ESP32 interface retains 240-325-count targets, position/target/PWM plots, communication status, and CSV export. Start with the [final report](final-report.qmd), [results](results.qmd), [documentation](documentation.qmd), and [runtime setup](final_test1/README.md). [Demonstration video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5).
 
-The current local `final_test1/mcu/src/main.c` uses a three-byte SPI exchange; the saved `final_test1/fpga/pwm_sweeper/top.sv` still uses the earlier 112-bit `gap_link`. The final report documents this source mismatch and the need to archive the matching bench HDL/bitstream. Working firmware and HDL are preserved by this documentation update.
+Use **fpga/pwm_sweeper2** with **final_test1/mcu** and the **ESP32 sketch** for PID tuning. The matching design retains ordinary 24-bit position packets and adds validated 152-bit PID packets. Defaults are 1800 / 1000 / 15000. The earlier `final_test1/fpga/pwm_sweeper` 112-bit interface is historical. The [variant guide](fpga/pwm_sweeper2/README.md) records the passing 51.58 MHz Jacquard build against the unchanged 48 MHz target and links its source/bitstream verification.
 
 ## Final repository map
 
 | Location | Contents |
 |---|---|
 | `final_test1/mcu` | Final STM32 DMA bridge and SEGGER project |
-| `final_test1/fpga` | Pipelined sensing/control modules, saved link revision, and tests |
+| `fpga/pwm_sweeper2` | Current runtime-PID FPGA, timing correction, and verification |
+| `fpga/pwm_sweeper`, `final_test1/workingcopy` | Preserved original controller and pre-PID software baseline |
 | `final_test1/web_monitor/esp32/MaglevWebESP32` | Final ESP32 sketch and server |
 | `final_test1/web_monitor/dashboard.html` | Shared dashboard source |
 | `final-report.qmd`, `*.qmd`, `docs` | Quarto report and engineering history |
@@ -66,6 +67,6 @@ These steps describe the older `firmware/` and `fpga/rtl/` application. For the 
 | `*.qmd`, `_quarto.yml`, `assets` | Quarto project website, theme settings, and navigation |
 | `data/results` | Measurement log schema; no fabricated measurements |
 
-The report site can be rendered with `quarto render` and checked with `node tools/check-site.mjs`. See [website editing and preview](WEBSITE.md) for the page map and workflow. The `gh-pages` branch contains a prior website build; a local render does not publish changes. Current CAD illustrations and schematics are included, while assembly photographs, calibrated traces, and a levitation demonstration video remain to be added.
+The report site can be rendered with `quarto render` and checked with `node tools/check-site.mjs`. See [website editing and preview](WEBSITE.md) for the page map and workflow. The `gh-pages` branch contains a prior website build; a local render does not publish changes. CAD illustrations and historical schematics are included. The demonstration video is linked above; final assembly photos and calibrated traces remain separate supporting material.
 
 Codex state, `AGENTS.md`, scratch folders, build outputs, and local environment files are ignored. Firmware, HDL, documentation, and tests remain trackable. See [references](docs/references.md) for course and manufacturer sources.

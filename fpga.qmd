@@ -1,55 +1,61 @@
 ---
 title: "FPGA Design"
-description: "Final acquisition, position conversion, pipelined PID, PWM, and communication source record."
+description: "Runtime PID gains, validated SPI readback, and the final 48 MHz timing correction."
 ---
 
 ## Feedback implementation
 
-The UPduino iCE40UP5K reads the Hall sensors through the MCP3204, converts their difference to position counts, runs PID, and generates PWM. The team confirms successful physical levitation. The final implementation workspace is `final_test1/fpga/`.
+The current PID-capable FPGA is **fpga/pwm_sweeper2**, based on the working `fpga/pwm_sweeper`. It reads two Hall channels through the MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. The original working source remains preserved.
 
 | Block | Source | Role |
 |---|---|---|
-| Top | [top.sv](final_test1/fpga/pwm_sweeper/top.sv) | Connects acquisition, conversion, PID, target, PWM, and saved SPI link |
-| ADC | [adc_spi.sv](final_test1/fpga/pwm_sweeper/adc_spi.sv) | Alternating channels, sampling states, and 12-bit difference |
-| Conversion | [pipelined_conversion.sv](final_test1/fpga/pwm_sweeper/pipelined_conversion.sv) | Integer reciprocal conversion and completion signal |
-| PID | [pipelined_pid_controller.sv](final_test1/fpga/pwm_sweeper/pipelined_pid_controller.sv) | DSP-based arithmetic and bounded duty |
-| Saved SPI link | [gap_link.sv](final_test1/fpga/pwm_sweeper/gap_link.sv) | Earlier 112-bit telemetry and acknowledged target protocol |
-| PWM | [pwm.sv](final_test1/fpga/pwm_sweeper/pwm.sv) | 256-level output with nine-clock prescaler |
-| Constraints | [pins.pcf](final_test1/fpga/pwm_sweeper/pins.pcf) | Final signal assignments |
+| Top | [top.sv](fpga/pwm_sweeper2/top.sv) | Acquisition, conversion, PID, target, and runtime gain connections |
+| ADC | [adc_spi.sv](fpga/pwm_sweeper2/adc_spi.sv) | Alternating channels and fixed bit destinations on the original sample edges |
+| Conversion | [pipelined_conversion.sv](fpga/pwm_sweeper2/pipelined_conversion.sv) | Reciprocal position conversion with shorter comparison paths |
+| PID | [pipelined_pid_controller.sv](fpga/pwm_sweeper2/pipelined_pid_controller.sv) | Runtime gain registers, DSP arithmetic, and bounded duty |
+| MCU interface | [mcu_interface.sv](fpga/pwm_sweeper2/mcu_interface.sv) | Ordinary 24-bit position packets and 152-bit PID packets |
+| PWM | [pwm.sv](fpga/pwm_sweeper2/pwm.sv) | Unchanged 256-level drive |
+| Constraints | [pins.pcf](fpga/pwm_sweeper2/pins.pcf) | Current wiring |
 
 ## ADC acquisition
 
-Two Hall outputs connect to MCP3204 CH0 and CH1. The FPGA alternates channels and forms a 12-bit difference. Default sampling and transaction parameters are **9600** and **24** counts. Longer sampling improved position-readout stability during development. These parameters do not themselves establish a measured acquisition frequency.
+Hall sensors connect to MCP3204 CH0/CH1. Acquisition uses sampling and transaction defaults of **9600** and **24** counts. The timing correction decodes ADC data counts 7 through 18 into fixed bit destinations, replacing the variable packed-array write that produced the critical path. Capture edges and sampling intervals are unchanged.
 
 ## Pipelined position and PID
 
-The converter calculates $p=\lfloor511630/(433+v_\Delta)\rfloor$, returning a 16-bit internal position count. Its `conversion_stable` signal marks a complete conversion for feedback.
+Position remains $p=\lfloor511630/(433+v_\Delta)\rfloor$, with 16-bit internal counts and a conversion-complete signal. Parallel comparisons shorten the quotient-decision path without changing conversion latency.
 
-The final checked-in PID coefficients are **KP 2000, KI 100, KD 14000**. The derivative uses error history in this revision. DSP helper modules implement multiplication/accumulation and addition/subtraction. The output is scaled and limited to 0–255. These gains depend on the fixed-point arithmetic and cadence and are not continuous-time gains in physical units.
+Default gains are **Kp 1800, Ki 1000, Kd 15000**, using the controller's integer scaling. Runtime requests accept **0-32767** for each coefficient. The FPGA applies all three together while the PID pipeline is idle, retains the integral accumulator, and leaves the target and calculation schedule intact.
 
-The saved top sweeps targets from **240 to 325 counts** after reset. Its `gap_link` can switch to a manually requested goal and ramp by one count per 1,524,288 clocks, approximately 31.8 ms at 48 MHz. This describes the saved 112-bit implementation; the local MCU's 24-bit revision instead steps transmitted targets in software.
+Gains are initialized at configuration as well as reset. This corrects the earlier startup case where configuration without an external reset pulse could leave gains at zero. Reset restores the compiled defaults.
 
 ## SPI telemetry and pins
 
-**The saved `top.sv` / `gap_link.sv` interface uses seven 16-bit words (112 clocks) and is not compatible with the current local three-byte MCU source.** The 112-bit interface includes a header, XOR checksum, command ID, and acknowledgment. The MCU expects duty plus position in 24 bits and does not receive acknowledgment. Archive the matching bench HDL/bitstream with the MCU for reproducibility; see [the final report](final-report.qmd#source-reproducibility).
+Ordinary position transfers remain **24 bits**: duty plus position on MISO; ignored byte plus target on MOSI. Position targets commit at the next CS falling edge and have no readback acknowledgment.
+
+Extended gain transactions are **152 bits / 19 bytes**, preserving the ordinary target prefix. The FPGA checks length, opcode, request ID, ID complement, checksum, trailer, and gain bounds before staging a write. It returns the applied request ID, active gains, pending flag, and checksum. Telemetry is snapshotted at CS falling; write acknowledgment appears in a later query.
 
 | Signal | FPGA pad |
 |---|---|
 | ADC SCK / CS / MOSI / MISO | 44 / 13 / 18 / 9 |
-| MCU SCK / CS / MISO / MOSI | 21 / 20 / 12 / 26 |
+| MCU SCK / CS / MISO / MOSI | 21 / 20 / 12 / 10 |
 | PWM | 48 |
 | Active-low reset | 43 |
 
-Midpoint PWM pad 10 and earlier pad 36 are historical. Use the constraints belonging to the programmed bitstream.
+STM32 CS is **PA11**. Earlier PA12/P26 assignments describe prior revisions. P10 is now MCU MOSI; midpoint drawings that label P10 as PWM are historical.
 
 ## PWM output
 
-The nominal period is $9\times256=2304$ FPGA clocks, approximately **20.8 kHz at 48 MHz**. A duty command $u$ gives ideal duty $100u/256$ percent. These are source calculations rather than new oscilloscope measurements.
+The unchanged PWM period is $9\times256=2304$ FPGA clocks, approximately **20.8 kHz at 48 MHz**. Duty is ideally $u/256$ for an 8-bit command. These are source calculations, not new scope measurements.
 
-## Verification and earlier HDL
+## Timing and verification
 
-The existing `tb_gap_link` bench tests the saved 112-bit framing, checksum, acknowledgment, ramp, and reset behavior. `tb_pipelined_conversion` checks all 4096 ADC codes, completion timing, and restart behavior. Commands are in the [final workspace README](final_test1/README.md). Those tests do not validate a different 24-bit receiver.
+The final recorded **Jacquard/Slang** build achieved **51.58 MHz** against the unchanged **48 MHz** target, with zero errors. A separate native Yosys/nextpnr routed build achieved **49.92 MHz**. These are tool timing estimates rather than changes to the operating clock.
 
-The root `fpga/rtl` current-PI application and root `fpga/pwm_sweeper` duty-only monitor are earlier revisions. Their timing and resource counts are not final-build measurements.
+Recorded checks include synthesized SPI protocol and controller-register regressions, a **66-cell ADC equivalence proof** against the bounded original reference, and the earlier **83-cell converter proof**. The ADC reference explicitly restricts writes to valid data counts 7-18. These checks do not constitute a full PID arithmetic-equivalence result or physical tuning test.
+
+Download the [verified Jacquard source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [bitstream](assets/final-build/jacquard-top.bin), and [verification manifest](assets/final-build/jacquard-verification.json). Build and test commands are in the [variant README](fpga/pwm_sweeper2/README.md). The recorded verification did not flash a board; the new tuning revision needs its own powered bench confirmation.
+
+The former `final_test1/fpga/pwm_sweeper/gap_link.sv` seven-word protocol is historical. Use the matching `pwm_sweeper2`, STM32, and ESP32 revisions for the current interface.
 
 [Final report](final-report.qmd) | [MCU](mcu.qmd) | [Results](results.qmd)

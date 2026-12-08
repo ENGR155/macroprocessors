@@ -21,7 +21,7 @@ for (const [name, value] of [['MIN', targetMin], ['MAX', targetMax]]) {
 }
 // Preserve the proven framing, reply validation, HTTP guard, range and timeout
 // behavior across the two ports; only the protocol serial object may differ.
-const protocolBody=source=>source.slice(source.indexOf('void exchange('),source.indexOf('}  // namespace')).replace(/\r\n/g,'\n');
+const protocolBody=source=>source.slice(source.indexOf('void exchange('),source.includes('bool parseGain(')?source.indexOf('bool parseGain('):source.indexOf('}  // namespace')).replace(/\r\n/g,'\n').trim();
 assert.equal(protocolBody(esp32Server).replace(/\bstm32\./g,'Serial.'),protocolBody(webServer));
 assert.equal(readFileSync(new URL('esp32/MaglevWebESP32/json_reply.h',import.meta.url),'utf8').replace(/\r\n/g,'\n'),
   readFileSync(new URL('esp8266/MaglevWeb/json_reply.h',import.meta.url),'utf8').replace(/\r\n/g,'\n'));
@@ -41,8 +41,9 @@ for (const source of [webServer,esp32Server]) {
 }
 assert.match(webServer,/baud = 125000;/); // Legacy reference port.
 assert.match(esp32Server,/baud = 500000;/);
-assert.doesNotMatch(html,/pid_defaults|id="live(?:kp|ki|kd)"/,'Dashboard must not consume or display PID constants');
-assert.doesNotMatch(firmware,/pid_defaults|#define FPGA_K[PID]\b/,'MCU telemetry must not send PID constants');
+assert.doesNotMatch(html,/pid_defaults/,'Use FPGA gain readback rather than compiled MCU defaults');
+assert.doesNotMatch(firmware,/pid_defaults|#define FPGA_K[PID]\b/,'MCU must not advertise compiled defaults as active gains');
+assert.match(esp32Server,/server\.on\("\/api\/pid", HTTP_POST, setPid\)/);
 assert.equal((html.match(/<\/html>/g)||[]).length,1);
 assert(!/<script[^>]+src=|<link[^>]+href=https?:/.test(html),'Dashboard must work without internet');
 const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -111,4 +112,28 @@ element('export').events.click();
 assert.equal(await exported.text(),'sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent\n10,1,282,286,286,0,0.0000');
 assert(fetches.length>5);assert(queued.some(x=>x.fn.name==='poll' && x.ms===1000/30));
 assert.equal(fetches.filter(({options})=>options.method==='POST').length,2);
+// Gain editing is unavailable with old firmware, and comes from FPGA readback.
+assert(element('apply-pid').disabled);
+response={...data,ms:10000,sample_ms:9975,seq:30,pid_supported:true,pid_confirmed:true,pid:{kp:1800,ki:1000,kd:15000}};
+await tick();
+assert(!element('apply-pid').disabled);
+assert.equal(element('kp').value,'1800');
+assert.match(element('pid-live').textContent,/Kp 1800.*Ki 1000.*Kd 15000/);
+element('kp').value='32768';
+element('pid-form').events.submit({preventDefault(){}});
+assert.match(element('pid-message').textContent,/0 to 32767/);
+element('kp').value='0'; element('ki').value='32767'; element('kd').value='15001';
+element('pid-form').events.submit({preventDefault(){}});
+assert(element('apply').disabled && element('apply-pid').disabled);
+response={...response,result:'pid_applied',pid:{kp:0,ki:32767,kd:15001}};
+await tick();
+assert.equal(fetches.at(-1).url,'/api/pid');
+assert.equal(fetches.at(-1).options.body.toString(),'kp=0&ki=32767&kd=15001');
+assert.equal(fetches.at(-1).options.headers['X-Maglev-Command'],'1');
+assert.match(element('pid-message').textContent,/applied and read back/);
+// Do not overwrite edits on each telemetry poll, or claim success on mismatch.
+element('kp').value='1234'; await tick(); assert.equal(element('kp').value,'1234');
+element('pid-form').events.submit({preventDefault(){}});
+await tick(); assert.match(element('pid-message').textContent,/not confirmed/);
+response={...response,pid_supported:false}; await tick(); assert(element('apply-pid').disabled);
 console.log('PASS dashboard: both ESP ports, live position/PWM, target POST (325/286), FPGA acknowledgment, stale samples, reboot, and CSV');

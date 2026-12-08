@@ -9,9 +9,9 @@ date-format: "MMMM D, YYYY"
 ::: {.callout-note}
 ## Midpoint record — November 15, 2026
 
-The completed system now levitates successfully, and the team confirms all website specifications pass. See the [final report](final-report.qmd) for the ESP32 interface and final implementation. The text and drawings below preserve the midpoint status.
+The team confirmed working levitation and acceptance of the position dashboard. The latest source adds runtime PID tuning and faster ESP32 telemetry; see the [final report](final-report.qmd) and [current FPGA](fpga.qmd). The text and drawings below preserve the midpoint status.
 
-This report preserves the build and test status at the midpoint. The [November 30 update](updates.qmd) records the later pipelined PID controller and stable-levitation report, STM32 DMA, and ESP8266 duty monitor. Current [constraints](fpga/pwm_sweeper/pins.pcf) use PWM pad 48; the pad-10 diagrams and pin table below describe the earlier wiring. The current SPI word carries duty rather than the ADC difference.
+This report preserves midpoint build/test status. The [development update](updates.qmd) records subsequent changes. Current [constraints](fpga/pwm_sweeper2/pins.pcf) use PWM P48 and MCU MOSI P10; the pad-10 PWM diagrams below describe earlier wiring. The current position transfer carries duty and position, with a separate extended PID transaction.
 :::
 
 Since submitting the proposal, we have moved from selecting an architecture to building and testing its main subsystems. We drafted and iterated the mechanical CAD, printed and assembled a test setup, received components, wired and tested the Hall sensors and ADC, and exercised the electromagnet with a MOSFET and a sweeping PWM signal. We have also written MCU and FPGA code, prepared a basic design-review presentation, and updated the schematic to match the bench setup.

@@ -7,9 +7,11 @@ date-format: "MMMM D, YYYY"
 ---
 
 ::: {.callout-note}
-## Final project completed
+## Final specification update - December 7, 2026
 
-The team now confirms working physical levitation and a website that passes all website specifications. The final web board is an ESP32, with position targets, live plots, and CSV export; PID controls and display are omitted. Read the [final report](final-report.qmd) and [current interface](web.qmd). The November 30 text below is a historical development record, including the earlier duty-only monitor and gains.
+The working levitation baseline now has a PID-capable source revision in `fpga/pwm_sweeper2`. The ESP32 dashboard reads actual FPGA gains and applies Kp/Ki/Kd together, accepting 0-32767 and confirming the applied ID and values. Defaults are 1800 / 1000 / 15000. The runtime UART is 500000 baud, browser requests target 30 Hz, and position polls remain 40 Hz. Current wiring uses PA11 CS and FPGA P10 MOSI.
+
+The recorded Jacquard build passes at 51.58 MHz against the unchanged 48 MHz target. Startup defaults and the ADC critical path were corrected; software/RTL checks are recorded separately from powered tuning acceptance. Read the [final report](final-report.qmd), [current interface](web.qmd), and [verification results](results.qmd). The November 30 text below preserves the earlier duty-only monitor and gains as history.
 :::
 
 The latest project tests have progressed from separate sensing and actuation experiments to **working FPGA PID control and stable levitation**, as reported by the team on November 30. The current controller uses the pipelined position-conversion and PID modules. A separate STM32/ESP8266 application now provides a web monitor without moving the feedback loop out of the FPGA.

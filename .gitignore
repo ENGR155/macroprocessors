@@ -19,6 +19,8 @@ __pycache__/
 *.o
 *.elf
 *.bin
+# Published, hash-verified FPGA release referenced by the final report.
+!/assets/final-build/jacquard-top.bin
 *.hex
 *.vcd
 *.fst

@@ -2,9 +2,19 @@
 
 ## Final project status
 
-The team confirms that the physical levitator works and the website passes all website specifications. The final dashboard supports position targets and live plots, omits PID controls/display, and exports CSV. See the [final report](../final-report.qmd).
+The team confirms that the physical levitator works and the website passes all website specifications for the original position dashboard. The dashboard now also supports runtime PID tuning with the new FPGA variant described below. See the [final report](../final-report.qmd).
 
-**Source revision notice:** the current local `mcu/src/main.c` uses three-byte (24-bit) SPI transfers: MOSI ignored/target-high/target-low; MISO duty/position-high/position-low. Its target fields are software estimates, and it reports no FPGA acknowledgment. The saved `fpga/pwm_sweeper/top.sv` still instantiates the earlier seven-word (112-bit) `gap_link.sv`. The instructions and earlier verification records below describe that earlier link and must not be treated as validation of the current MCU/HDL pair. Preserve the matching HDL/bitstream used at the bench before rebuilding the complete system. The local MCU also retains an unused `pid_defaults` field; the dashboard ignores it. The report documents these differences without changing the working control code.
+**Current FPGA selection:** use [`../fpga/pwm_sweeper2`](../fpga/pwm_sweeper2/README.md) for website PID tuning. It is based on the actual working `../fpga/pwm_sweeper` source, which is preserved unchanged. Ordinary target transfers retain the working 24-bit layout and software-estimate target fields. New 19-byte SPI packets add validated PID write/readback without changing clock speed or PID cadence. PID status comes from actual FPGA gain registers; there is no MCU `pid_defaults` field. The older `final_test1/fpga/pwm_sweeper` seven-word design and historical records below are not the build target for this feature.
+
+## Runtime PID tuning
+
+The pre-PID MCU, webserver/dashboard, and actual original FPGA source are preserved in [`workingcopy`](workingcopy/README.md). Its STM32 project builds independently. The runtime-PID FPGA has also received a startup fix: gains are initialized to 1800 / 1000 / 15000 during FPGA configuration, even without an external reset pulse. Rebuild `../fpga/pwm_sweeper2` and refresh the website for that correction; no new MCU/ESP32 firmware change is required.
+
+For the Jacquard `46.62 MHz achieved, 48 MHz required` failure, use the latest `../fpga/pwm_sweeper2/build/pwm_sweeper2-timing-fix-jacquard.zip`. That revision prepares the ADC bit address during SPI-low and uses parallel quotient-decision comparisons. Both ADC sampling and position-conversion results/latency were proved equivalent to the original; the clock target stays 48 MHz. The supplied local build reports 50.78 MHz maximum frequency. Only the FPGA needs updating for this timing correction.
+
+Flash `../fpga/pwm_sweeper2`, rebuild/download `mcu/finalprojectsp.emProject`, and rebuild/upload the ESP32 sketch. The new FPGA defaults are **Kp 1800, Ki 1000, Kd 15000**, copied from the working source. The dashboard fills its gain fields from readback, validates integer values from 0 to 32767, and applies all three only when **Apply PID gains** is pressed. Success requires a matching FPGA request ID and matching readback values; failed or stale readback disables editing. Inputs retain edits while live plots continue at the existing 30 Hz polling target.
+
+The gain query runs between normal 25 ms position polls. UART stays 500000 baud, SPI stays 125 kHz, PA11 remains chip select, and the FPGA oscillator/ADC/PWM/PID schedules stay unchanged. The FPGA changes gains between calculations and retains its integral accumulator. Reset restores its compiled defaults. See the [variant README](../fpga/pwm_sweeper2/README.md) for build, test, wire protocol, and loading instructions.
 
 ## Development setup and earlier verification record
 
@@ -12,7 +22,7 @@ This folder contains the copied FPGA and STM32 runtime plus the ESP32 web monito
 
 The FPGA PID gains remain `KP=2000`, `KI=100`, `KD=14000`, with derivative from position error. Reset starts the automatic 240-325-count sweep. The first accepted web command selects a manual goal; the active target ramps one count at a time toward it. Wi-Fi loss leaves the FPGA holding its last goal. The dashboard plots estimated position, active target, and PWM duty, and exports the last 60 seconds as CSV. Targets are **integer FPGA counts, 240-325**, not calibrated millimetres. **Holding target** describes the controller setpoint; use the position trace to assess the magnet itself.
 
-The dashboard does not display or require PID constants, and STM32 status replies omit `pid_defaults`. After this update, reflash the ESP32 for the revised page and `mcu/finalprojectsp.emProject` for the smaller telemetry replies. The revised page also works with older MCU firmware that still sends the unused PID field. The FPGA gains and control behavior are unchanged.
+The historical dashboard omitted PID controls. The current dashboard uses the new readback and `/api/pid` route above; older firmware can still supply position data, but gain editing stays disabled without matching readback.
 
 ## 30 Hz ESP32 dashboard update
 

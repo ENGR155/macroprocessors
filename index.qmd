@@ -8,11 +8,15 @@ We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENG
 
 ## Final project
 
-**The levitator works, and the website passes all website specifications**, as confirmed by the team at project completion. The final ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export.
+**The levitator works, and the position dashboard is accepted by the team.** The ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export. The latest revision adds **runtime PID tuning with FPGA readback** to address the web gain-update specification.
 
 **[Read the final report](final-report.qmd)** for the abstract, system architecture, implementation, results, development decisions, and source record.
 
-The FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are **240–325 internal counts**; the dashboard omits PID constants.
+The FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are **240–325 internal counts**; the dashboard reads and updates Kp/Ki/Kd. Runtime defaults are **1800 / 1000 / 15000**, each gain accepts 0-32767, and browser polling targets **30 Hz** over a **500000-baud** STM32-ESP32 link.
+
+[Watch the team's levitation demonstration](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5).
+
+The current matching build uses **fpga/pwm_sweeper2** plus the STM32/ESP32 sources under **final_test1**. The [results](results.qmd) distinguish the accepted baseline from software verification of the latest tuning revision.
 
 ## Documentation
 

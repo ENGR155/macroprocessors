@@ -1,37 +1,36 @@
 ---
 title: "Documentation"
-description: "Final report, implementation sources, setup, results, and historical project materials."
+description: "Current PID-capable source set, final report, verified FPGA downloads, and project history."
 ---
 
 ## Final report materials
 
-Start with the **[Final Report](final-report.qmd)**. It covers the abstract, final outcome, system block diagram, hardware, MCU and FPGA operation, web interface, results, development decisions, and references. The team confirms working levitation and a website that passes all website specifications.
+The **[Final Report](final-report.qmd)** describes the levitator, current PID-capable web interface, implementation, and results. The current source set combines **fpga/pwm_sweeper2** with the STM32 and ESP32 under **final_test1**.
 
 | Material | Location |
 |---|---|
 | Complete report | [Final Report](final-report.qmd) |
-| Results and final acceptance | [Results](results.qmd) / [Specification Record](docs/checkoff.qmd) |
+| Results and specifications | [Results](results.qmd) / [Specification Record](docs/checkoff.qmd) |
 | Architecture | [System Design](design.qmd) |
 | Implementation | [MCU](mcu.qmd), [FPGA](fpga.qmd), [Web Interface](web.qmd) |
-| Hardware and inventory | [Hardware](hardware.qmd) / [component CSV](hardware/final-components.csv) |
+| Hardware | [Hardware](hardware.qmd) / [component inventory](hardware/final-components.csv) |
+| Demonstration | [Team's levitation video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5) |
 | Team and credits | [About](about.qmd), [References](references.qmd), [AI Use](ai.qmd) |
-| Full source | [Git repository](https://github.com/ENGR155/macroprocessors) |
+| Full repository | [GitHub](https://github.com/ENGR155/macroprocessors) |
 
-## Final workspace sources
+## Current sources and verified FPGA downloads
 
-The final runtime workspace is `final_test1/`. Root-level `fpga`, `mcu`, `web_monitor`, and `firmware` also contain earlier implementations.
+- [PID-capable FPGA guide](fpga/pwm_sweeper2/README.md), [top](fpga/pwm_sweeper2/top.sv), [ADC](fpga/pwm_sweeper2/adc_spi.sv), [position conversion](fpga/pwm_sweeper2/pipelined_conversion.sv), [PID](fpga/pwm_sweeper2/pipelined_pid_controller.sv), [MCU interface](fpga/pwm_sweeper2/mcu_interface.sv), and [constraints](fpga/pwm_sweeper2/pins.pcf).
+- [Verified Jacquard source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [bitstream](assets/final-build/jacquard-top.bin), and [verification manifest](assets/final-build/jacquard-verification.json). Recorded timing: 51.58 MHz against a 48 MHz target.
+- [FPGA build script](fpga/pwm_sweeper2/build.ps1) and [synthesized RTL checks](fpga/pwm_sweeper2/run_rtl_checks.ps1).
+- [STM32 application](final_test1/mcu/src/main.c), [runtime project](final_test1/mcu/finalprojectsp.emProject), [PID simulator project](final_test1/mcu/maglev_pid_tests.emProject), and [protocol test](final_test1/web_monitor/test_pid_monitor.c).
+- [ESP32 sketch](final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino), [server](final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp), and [JSON parser](final_test1/web_monitor/esp32/MaglevWebESP32/json_reply.h).
+- [Dashboard HTML](final_test1/web_monitor/dashboard.html), [header generator](final_test1/web_monitor/build_dashboard.mjs), [dashboard regressions](final_test1/web_monitor/test_dashboard.mjs), and [30 Hz scheduling checks](final_test1/web_monitor/test_update_rate.mjs).
+- [Runtime setup guide](final_test1/README.md) and [preserved pre-PID baseline](final_test1/workingcopy/README.md).
 
-- [Workspace README](final_test1/README.md): ESP32 programming, wiring, and recorded checks.
-- [STM32 application](final_test1/mcu/src/main.c) and [SEGGER project](final_test1/mcu/finalprojectsp.emProject).
-- [FPGA top](final_test1/fpga/pwm_sweeper/top.sv), [ADC](final_test1/fpga/pwm_sweeper/adc_spi.sv), [conversion](final_test1/fpga/pwm_sweeper/pipelined_conversion.sv), [PID](final_test1/fpga/pwm_sweeper/pipelined_pid_controller.sv), and [constraints](final_test1/fpga/pwm_sweeper/pins.pcf).
-- [Saved 112-bit SPI link](final_test1/fpga/pwm_sweeper/gap_link.sv).
-- [ESP32 sketch](final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino), [server](final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp), and [reply parser](final_test1/web_monitor/esp32/MaglevWebESP32/json_reply.h).
-- [Dashboard HTML](final_test1/web_monitor/dashboard.html), [header generator](final_test1/web_monitor/build_dashboard.mjs), and [dashboard checks](final_test1/web_monitor/test_dashboard.mjs).
-- [SPI testbench](final_test1/fpga/tests/tb_gap_link.sv), [conversion testbench](final_test1/fpga/tests/tb_pipelined_conversion.sv), and [ModelSim runner](final_test1/fpga/tests/run.do).
+Use matching revisions: normal position packets are three bytes, extended PID packets are 19 bytes, and runtime UART is 500000 baud. The former `final_test1/fpga/pwm_sweeper` seven-word interface is a historical alternative. The previous active-source mismatch is resolved by selecting `fpga/pwm_sweeper2`.
 
-**Before a complete rebuild:** the local MCU uses a 24-bit SPI exchange, whereas the saved FPGA top and link tests use 112 bits. The [source reproducibility section](final-report.qmd#source-reproducibility) documents the difference. A full checkout supplies build dependencies, but the exact matching bench HDL/bitstream must also be retained.
-
-## Build and documentation checks
+## Build and checks
 
 From the repository root:
 
@@ -40,25 +39,28 @@ quarto render
 node tools/check-site.mjs
 ~~~
 
-From `final_test1`, check the embedded dashboard copies with `node web_monitor/build_dashboard.mjs --check`. Existing dashboard tests also inspect the MCU contract and may expose source differences; they are distinct from the team's final website acceptance. FPGA build, SEGGER, Arduino, and simulation commands are retained in the workspace README.
+From `final_test1`:
+
+~~~powershell
+node web_monitor/build_dashboard.mjs --check
+node web_monitor/test_dashboard.mjs
+node web_monitor/test_update_rate.mjs
+~~~
+
+FPGA, SEGGER, and Arduino commands are in the current guides above. A full repository checkout supplies the MCU headers, startup code, and linker support. The verified FPGA downloads identify their exact source/bitstream hashes; they do not claim the board was programmed or the latest PID revision passed a powered test.
 
 ## Development record
 
 | Material | Contents |
 |---|---|
-| [Development updates](updates.qmd) | November controller and communication history, with final-status notice |
-| [Midpoint report](progress.qmd) | November 15 CAD, assembly, sensing, and switching experiments |
-| [Midpoint Word report](Magnetic_Levitation_Midpoint_Report.docx) | Editable historical report |
-| [Midpoint schematic](assets/progress-report/maglev_schematic.docx) | Earlier wiring; PWM pad 10 predates final P48 |
-| [Diagram bundle](assets/progress-report/maglev_diagrams.zip) | Historical system/internal diagrams and editable drawings |
+| [Development updates](updates.qmd) | Dated sensing, control, web, and final PID changes |
+| [Midpoint](progress.qmd) / [Word report](Magnetic_Levitation_Midpoint_Report.docx) | Earlier CAD, sensing, and switching tests |
+| [Midpoint schematic](assets/progress-report/maglev_schematic.docx) / [diagram bundle](assets/progress-report/maglev_diagrams.zip) | Historical wiring and editable drawings |
 | [Design review](https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit) | Review presentation and sensing graphs |
-| [Proposal](docs/proposal.qmd) | Original specifications and assumptions |
-| [Proposal PDF](overleaf_10mm/proposal.pdf) / [LaTeX](overleaf_10mm/proposal.tex) | Editable proposal sources |
-| [Calculation PDF](overleaf_10mm/calculation_summary.pdf) / [LaTeX](overleaf_10mm/calculation_summary.tex) | Earlier illustrative models |
-| [Overleaf ZIP](Magnetic_Levitation_Overleaf_10mm.zip) | Proposal and calculation package |
+| [Proposal](docs/proposal.qmd) / [PDF](overleaf_10mm/proposal.pdf) / [LaTeX](overleaf_10mm/proposal.tex) | Original commitments |
+| [Calculation PDF](overleaf_10mm/calculation_summary.pdf) / [LaTeX](overleaf_10mm/calculation_summary.tex) | Illustrative plant models |
+| [Overleaf ZIP](Magnetic_Levitation_Overleaf_10mm.zip) | Proposal package |
 
-## Earlier technical guides
+The older [implementation](docs/design.qmd), [hardware](docs/hardware.qmd), [build](docs/build.qmd), [protocol](docs/protocol.qmd), [bring-up](docs/bringup.qmd), [calibration](docs/calibration.qmd), and [October verification](docs/verification.qmd) guides describe earlier applications.
 
-The [implementation](docs/design.qmd), [hardware](docs/hardware.qmd), [build](docs/build.qmd), [protocol](docs/protocol.qmd), [bring-up](docs/bringup.qmd), [calibration](docs/calibration.qmd), and [October verification](docs/verification.qmd) pages preserve the earlier MCU-position/FPGA-current application. Their acquisition ownership, packets, gains, and tests are historical.
-
-The [course material map](docs/course.qmd) links the final portfolio rubric. The [candidate BOM](hardware/bom.csv) is a planning budget; the [final inventory](hardware/final-components.csv) identifies known components without inventing prices. Final photos, demonstration video, exact purchase costs, and quantitative bench traces were not provided for this revision.
+The [course material map](docs/course.qmd) links the portfolio rubric. The [candidate BOM](hardware/bom.csv) is a planning budget; final prices and some installed ordering codes remain unspecified in the [inventory](hardware/final-components.csv). The team has supplied a demonstration-video link; final assembly photographs and quantitative calibration/thermal datasets remain separate supporting material.

@@ -5,7 +5,7 @@ description: "Authors and scope of the ENGR 155 magnetic levitation project."
 
 ## The Project
 
-MicroPEs is our completed ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirms working levitation and a website that passes all website specifications. The [final report](final-report.qmd) explains the result, and the [system design](design.qmd) describes each board's role.
+MicroPEs is our ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirmed working levitation and the position dashboard; the latest source adds runtime PID tuning with FPGA readback and faster telemetry. The [final report](final-report.qmd) explains the result, and the [system design](design.qmd) describes each board's role.
 
 ## Authors
 

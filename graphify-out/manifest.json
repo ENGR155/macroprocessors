@@ -690,21 +690,21 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796624465.5833235,
-    "seen": 1796624608.0561354,
-    "ast_hash": "d60a269fe4c1378a09bb3aca00a8be82",
+    "mtime": 1796694216.6445775,
+    "seen": 1796694243.568501,
+    "ast_hash": "9b72c1882f032ce92cf403ba74ce173a",
     "semantic_hash": ""
   },
   "WEBSITE.md": {
-    "mtime": 1796522017.1770172,
-    "seen": 1796522177.03983,
-    "ast_hash": "65a262ef8e68e3728fca8a5c3c03a5bb",
+    "mtime": 1796694217.0800886,
+    "seen": 1796694243.5685022,
+    "ast_hash": "f33ab8baae5eac3cb1dbcca4c0d4aeab",
     "semantic_hash": ""
   },
   "_quarto.yml": {
-    "mtime": 1796522049.7038333,
-    "seen": 1796522177.0398307,
-    "ast_hash": "9486b130f4869882732aa4aa99951b54",
+    "mtime": 1796694215.2391922,
+    "seen": 1796694243.5685036,
+    "ast_hash": "e0a837ae400ddfd25deb6dc728a85d52",
     "semantic_hash": ""
   },
   "about.qmd": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "ai.qmd": {
-    "mtime": 1796522125.0061257,
-    "seen": 1796522177.0398324,
-    "ast_hash": "01cc401a09326ddf7b220e19f4ae3c18",
+    "mtime": 1796694088.614451,
+    "seen": 1796694243.5685055,
+    "ast_hash": "521272483649480442fba366bc158163",
     "semantic_hash": ""
   },
   "assets/after-body.html": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "design.qmd": {
-    "mtime": 1796522012.6676733,
-    "seen": 1796522177.0398517,
-    "ast_hash": "3d5505b03bdbf780091133f982b555d3",
+    "mtime": 1796694088.6114457,
+    "seen": 1796694243.568533,
+    "ast_hash": "d11435d37851bc4521a8e9c29ff0e003",
     "semantic_hash": ""
   },
   "docs/bringup.md": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "docs/checkoff.md": {
-    "mtime": 1796522016.5468242,
-    "seen": 1796522177.0398571,
-    "ast_hash": "786500b2033cf85f31fb0d616575e64b",
+    "mtime": 1796694012.118253,
+    "seen": 1796694243.5685415,
+    "ast_hash": "1640eb499942d79f53abc4ac468ff3bf",
     "semantic_hash": ""
   },
   "docs/checkoff.qmd": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "docs/course.md": {
-    "mtime": 1796522123.061165,
-    "seen": 1796522177.0398586,
-    "ast_hash": "aee9af46fc9ca2b34d1e8f19dbbdd4f1",
+    "mtime": 1796694217.5177975,
+    "seen": 1796694243.568544,
+    "ast_hash": "2be56ddaced96f069f8c280eb235c6e2",
     "semantic_hash": ""
   },
   "docs/course.qmd": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "docs/proposal.qmd": {
-    "mtime": 1796522050.9948227,
-    "seen": 1796522177.039867,
-    "ast_hash": "4f957bb8af9cf943faab2c87d1721464",
+    "mtime": 1796694088.6134486,
+    "seen": 1796694243.5685577,
+    "ast_hash": "32ba3399b4429d57feac192f36625781",
     "semantic_hash": ""
   },
   "docs/protocol.md": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "documentation.qmd": {
-    "mtime": 1796522015.919343,
-    "seen": 1796522177.0398731,
-    "ast_hash": "c4c784929acdb9b82f3aaa458d6241db",
+    "mtime": 1796694012.9001973,
+    "seen": 1796694243.5685675,
+    "ast_hash": "1d72dcb55895411ebaf502a4a0aad28d",
     "semantic_hash": ""
   },
   "firmware/CMakeLists.txt": {
@@ -1026,15 +1026,15 @@
     "semantic_hash": ""
   },
   "fpga.qmd": {
-    "mtime": 1796522014.017233,
-    "seen": 1796522177.0398774,
-    "ast_hash": "8e07a545d0f96742839aed53d631ba95",
+    "mtime": 1796694010.7555175,
+    "seen": 1796694243.5685794,
+    "ast_hash": "bd2ce9b2a17a08621992eb7a6059003f",
     "semantic_hash": ""
   },
   "hardware.qmd": {
-    "mtime": 1796522122.4377391,
-    "seen": 1796522177.039878,
-    "ast_hash": "c4f241045901f683d72a8503d8364586",
+    "mtime": 1796694088.6124487,
+    "seen": 1796694243.5685813,
+    "ast_hash": "a0452c2b49b0b7717dce7f6a4c05ffcf",
     "semantic_hash": ""
   },
   "hardware/netlist.md": {
@@ -1044,15 +1044,15 @@
     "semantic_hash": ""
   },
   "index.qmd": {
-    "mtime": 1796522012.0196917,
-    "seen": 1796522177.0398798,
-    "ast_hash": "173ec64382a729aa3a3fa4071bb63222",
+    "mtime": 1796694088.6099424,
+    "seen": 1796694243.5685842,
+    "ast_hash": "7686486b320f31d87ae063af96e518a2",
     "semantic_hash": ""
   },
   "mcu.qmd": {
-    "mtime": 1796522013.3251808,
-    "seen": 1796522177.0398803,
-    "ast_hash": "6696f36f6074c52cf3eb38771bcf8c40",
+    "mtime": 1796694010.018336,
+    "seen": 1796694243.5685852,
+    "ast_hash": "bf8c026b1606ae7a5143bd3b50461e18",
     "semantic_hash": ""
   },
   "midpoint review/diagram_notes.txt": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "progress.qmd": {
-    "mtime": 1796522203.2190118,
-    "seen": 1796624394.9040382,
-    "ast_hash": "df4b8b3b474dfc631616b5a2066d4e45",
+    "mtime": 1796694216.2101889,
+    "seen": 1796694243.5685887,
+    "ast_hash": "8f60549637845222c05a7a23d1ee37cd",
     "semantic_hash": ""
   },
   "references.qmd": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "results.qmd": {
-    "mtime": 1796522203.606895,
-    "seen": 1796624394.90404,
-    "ast_hash": "15491bbd5f7a4423168536ed5c286048",
+    "mtime": 1796694141.3313923,
+    "seen": 1796694243.568591,
+    "ast_hash": "dee0f4ba56e1eb37be39ff15e0502e22",
     "semantic_hash": ""
   },
   "simple_byte/README.md": {
@@ -2298,9 +2298,9 @@
     "semantic_hash": ""
   },
   "final_test1/mcu/src/main.c": {
-    "mtime": 1796624601.186233,
-    "seen": 1796624608.0560012,
-    "ast_hash": "df0bd788e9d94ef214d9d4247d868b52",
+    "mtime": 1796682004.7487082,
+    "seen": 1796694243.568225,
+    "ast_hash": "1b2c83d8e986c723b8812dd7837e548a",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/build_dashboard.mjs": {
@@ -2310,9 +2310,9 @@
     "semantic_hash": ""
   },
   "final_test1/web_monitor/esp32/MaglevWebESP32/dashboard.h": {
-    "mtime": 1796624294.4229963,
-    "seen": 1796624394.903836,
-    "ast_hash": "5629020776aef69c9fbe3d36a053fb95",
+    "mtime": 1796680035.5903537,
+    "seen": 1796694243.5682275,
+    "ast_hash": "a92c438be6a40fbb0c0e50d5b05507c4",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/esp32/MaglevWebESP32/json_reply.h": {
@@ -2322,15 +2322,15 @@
     "semantic_hash": ""
   },
   "final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp": {
-    "mtime": 1796624243.4117947,
-    "seen": 1796624394.9038382,
-    "ast_hash": "f5a4a7affcbe80ae4ab67d0d17cf17b7",
+    "mtime": 1796680022.677725,
+    "seen": 1796694243.5682309,
+    "ast_hash": "2b8ba5c0a38ad735a16ac10509f9ef70",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/esp8266/MaglevWeb/dashboard.h": {
-    "mtime": 1796624294.4229963,
-    "seen": 1796624394.9038389,
-    "ast_hash": "5629020776aef69c9fbe3d36a053fb95",
+    "mtime": 1796680035.5903537,
+    "seen": 1796694243.5682318,
+    "ast_hash": "a92c438be6a40fbb0c0e50d5b05507c4",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/esp8266/MaglevWeb/json_reply.h": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "final_test1/web_monitor/test_dashboard.mjs": {
-    "mtime": 1796624244.234758,
-    "seen": 1796624394.9038434,
-    "ast_hash": "bd8936bf6334ba542397348805c0a827",
+    "mtime": 1796680186.7384272,
+    "seen": 1796694243.5682375,
+    "ast_hash": "1d357a1f28b334643e2dc7d06fd37fab",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/test_json_reply.cpp": {
@@ -2388,21 +2388,21 @@
     "semantic_hash": ""
   },
   "final-report.qmd": {
-    "mtime": 1796522204.0032442,
-    "seen": 1796624394.9040256,
-    "ast_hash": "d0c7fcba21354929355edb3029b1f9ad",
+    "mtime": 1796694140.6127112,
+    "seen": 1796694243.5685692,
+    "ast_hash": "f72abaab90050f4fd7221e70ee31e56c",
     "semantic_hash": ""
   },
   "final_test1/README.md": {
-    "mtime": 1796624408.9856906,
-    "seen": 1796624608.0561924,
-    "ast_hash": "3a9ef2a552a752d7c09964a58bbfa3d2",
+    "mtime": 1796683679.8134902,
+    "seen": 1796694243.5685704,
+    "ast_hash": "718715f62ba4a0768fdb071f079e6cb0",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/dashboard.html": {
-    "mtime": 1796624243.005229,
-    "seen": 1796624394.9040277,
-    "ast_hash": "b38edde7e954bb279f81e8a289e931bf",
+    "mtime": 1796680023.1617858,
+    "seen": 1796694243.5685718,
+    "ast_hash": "2636e422d5a7177792b02642f2b76879",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/esp8266/README.md": {
@@ -2412,21 +2412,693 @@
     "semantic_hash": ""
   },
   "updates.qmd": {
-    "mtime": 1796522050.2223837,
-    "seen": 1796522177.0398865,
-    "ast_hash": "59ad5b1cf3f38ad33feb6aa661c29deb",
+    "mtime": 1796694215.7302904,
+    "seen": 1796694243.568595,
+    "ast_hash": "95fefc08ff5a2b44daffbffa8e18bb44",
     "semantic_hash": ""
   },
   "web.qmd": {
-    "mtime": 1796522014.6503253,
-    "seen": 1796522177.0398872,
-    "ast_hash": "a501d9bfd7befa900967420a8b78b56c",
+    "mtime": 1796694011.4418137,
+    "seen": 1796694243.5685961,
+    "ast_hash": "2b2a2e54af13eb812ac0e48e310e67a6",
     "semantic_hash": ""
   },
   "final_test1/web_monitor/test_update_rate.mjs": {
     "mtime": 1796624292.921743,
     "seen": 1796624394.9038467,
     "ast_hash": "189a2a95d314e1f39529ede3f8e964de",
+    "semantic_hash": ""
+  },
+  "assets/final-build/jacquard-verification.json": {
+    "mtime": 1796685007.7956097,
+    "seen": 1796694243.5679965,
+    "ast_hash": "afff632f3954ae81789423aa3168cae3",
+    "semantic_hash": ""
+  },
+  "final_test1/web_monitor/test_pid_monitor.c": {
+    "mtime": 1796680128.210891,
+    "seen": 1796694243.5682414,
+    "ast_hash": "eebc74acc67cc14688b5995b90039ae3",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/adc_spi.sv": {
+    "mtime": 1796091150.7383435,
+    "seen": 1796694243.568244,
+    "ast_hash": "7551d7a92d40bc2ecae9c80bc4783261",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/counter.sv": {
+    "mtime": 1796052919.5186415,
+    "seen": 1796694243.568245,
+    "ast_hash": "05918d79afac2a470839a77183d00543",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/dsp_addsub.sv": {
+    "mtime": 1795106350.0428326,
+    "seen": 1796694243.5682456,
+    "ast_hash": "1f282a3d791aac46b1594d5211f9577c",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/dsp_mac.sv": {
+    "mtime": 1796052919.5196404,
+    "seen": 1796694243.5682468,
+    "ast_hash": "f6ec98ae7d6c15d66ee98930d65adf70",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/dsp_mac_tb.sv": {
+    "mtime": 1795106350.0448332,
+    "seen": 1796694243.5682478,
+    "ast_hash": "90985f635a69efbcbe4332054eed0149",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/field_to_position_parameters.py": {
+    "mtime": 1794961572.7916696,
+    "seen": 1796694243.568249,
+    "ast_hash": "77e5dd16cc69e3640aea164fb91fc62d",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/mcu_interface.sv": {
+    "mtime": 1796624465.585323,
+    "seen": 1796694243.56825,
+    "ast_hash": "2f6aaccae7bcda85f70129e7444abe6f",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/pipelined_conversion.sv": {
+    "mtime": 1796624465.585323,
+    "seen": 1796694243.568251,
+    "ast_hash": "2a3e8e9ad4deacb721df1f895d102bc5",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/pipelined_pid_controller.sv": {
+    "mtime": 1796624465.5863235,
+    "seen": 1796694243.5682516,
+    "ast_hash": "6cfa3ba124b81c3bd0bc038d6c705ef1",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/pwm.sv": {
+    "mtime": 1794793485.1519606,
+    "seen": 1796694243.568253,
+    "ast_hash": "35108eec385373c0916db4ab55422748",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/sweep_8bit.sv": {
+    "mtime": 1796330477.817348,
+    "seen": 1796694243.5682542,
+    "ast_hash": "5aef498a1308218f20c13b937b43eb46",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/fpga/pwm_sweeper/top.sv": {
+    "mtime": 1796624465.5863235,
+    "seen": 1796694243.5682552,
+    "ast_hash": "b2251bf0b8d7a8ee9dd56f8e0e21e609",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cachel1_armv7.h": {
+    "mtime": 1796682461.6493852,
+    "seen": 1796694243.5682561,
+    "ast_hash": "eae619b69edbe5e6cdaa6806fef14785",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_armcc.h": {
+    "mtime": 1796682461.6503687,
+    "seen": 1796694243.5682573,
+    "ast_hash": "8d42826654558284d24f5cac11040962",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_armclang.h": {
+    "mtime": 1796682461.6513684,
+    "seen": 1796694243.5682583,
+    "ast_hash": "511882e5e9374cf4fab123d2d3269c74",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_armclang_ltm.h": {
+    "mtime": 1796682461.6523714,
+    "seen": 1796694243.568259,
+    "ast_hash": "57f54d9f63d0b2c7afbef8522be500be",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_compiler.h": {
+    "mtime": 1796682461.6533742,
+    "seen": 1796694243.5682607,
+    "ast_hash": "e9423cd042da523d81c70827e40503ef",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_gcc.h": {
+    "mtime": 1796682461.6543734,
+    "seen": 1796694243.5682614,
+    "ast_hash": "55ddfef77d5b8468360f4fb0f6cbc561",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_iccarm.h": {
+    "mtime": 1796682461.6543734,
+    "seen": 1796694243.568262,
+    "ast_hash": "949792a52a121613560a98ccc59efe0c",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/cmsis_version.h": {
+    "mtime": 1796682461.6553736,
+    "seen": 1796694243.568263,
+    "ast_hash": "1e3b856c9ee7cb397a75afd2840e62dd",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_armv81mml.h": {
+    "mtime": 1796682461.656378,
+    "seen": 1796694243.5682642,
+    "ast_hash": "9d68576f974c96a52220bd30efe248c8",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_armv8mbl.h": {
+    "mtime": 1796682461.6583736,
+    "seen": 1796694243.5682654,
+    "ast_hash": "2413f1c9b278d253044c32ab13945625",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_armv8mml.h": {
+    "mtime": 1796682461.6593792,
+    "seen": 1796694243.5682669,
+    "ast_hash": "cfd0fc6bb4690fb142b849c6d9021c27",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm0.h": {
+    "mtime": 1796682461.66038,
+    "seen": 1796694243.5682678,
+    "ast_hash": "552990228c596bcf19dcd8b9858908b2",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm0plus.h": {
+    "mtime": 1796682461.661372,
+    "seen": 1796694243.5682688,
+    "ast_hash": "d87342a0495bc58e532d517db9c34020",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm1.h": {
+    "mtime": 1796682461.6623716,
+    "seen": 1796694243.5682697,
+    "ast_hash": "389906ae751754cccf68dbd3e885b96c",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm23.h": {
+    "mtime": 1796682461.6633716,
+    "seen": 1796694243.5682707,
+    "ast_hash": "27bc264cb612e26536023cfd1af21070",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm3.h": {
+    "mtime": 1796682461.66451,
+    "seen": 1796694243.5682719,
+    "ast_hash": "111a56c0bdf11f129e1c2351d93c891b",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm33.h": {
+    "mtime": 1796682461.665372,
+    "seen": 1796694243.5682728,
+    "ast_hash": "e66a23d355b7cc9634119cb6055ed668",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm35p.h": {
+    "mtime": 1796682461.6668744,
+    "seen": 1796694243.5682743,
+    "ast_hash": "ebe7e88c438b2bd881c66a032ad31ac0",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm4.h": {
+    "mtime": 1796682461.6678894,
+    "seen": 1796694243.568275,
+    "ast_hash": "f6acb64386d3cc3475cc14c2aba9af3e",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm55.h": {
+    "mtime": 1796682461.6688857,
+    "seen": 1796694243.568276,
+    "ast_hash": "fa470de83b6a619d130b89f320ee8d7c",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm7.h": {
+    "mtime": 1796682461.670877,
+    "seen": 1796694243.5682774,
+    "ast_hash": "ed57b7f4cd2c64e8d45417cc67b9ca38",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_cm85.h": {
+    "mtime": 1796682461.6718774,
+    "seen": 1796694243.5682783,
+    "ast_hash": "92f72518d350bc3e56bf7e7dae051dfc",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_sc000.h": {
+    "mtime": 1796682461.672878,
+    "seen": 1796694243.5682793,
+    "ast_hash": "b9fd7de28ad68ac5dfd2d711bd83b4c9",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_sc300.h": {
+    "mtime": 1796682461.6738777,
+    "seen": 1796694243.5682802,
+    "ast_hash": "c314f307fb24f623b78ea9320abe5e02",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/core_starmc1.h": {
+    "mtime": 1796682461.6748855,
+    "seen": 1796694243.5682817,
+    "ast_hash": "0b554a59aec4d3ee0c563a8b3ef80b9f",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/mpu_armv7.h": {
+    "mtime": 1796682461.6758852,
+    "seen": 1796694243.5682826,
+    "ast_hash": "33581ea22b0cab1ed6eefaac706fa772",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/mpu_armv8.h": {
+    "mtime": 1796682461.6768775,
+    "seen": 1796694243.5682836,
+    "ast_hash": "6957dd64b462c2eefc92cb883a939d74",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/pac_armv81.h": {
+    "mtime": 1796682461.6768775,
+    "seen": 1796694243.5682847,
+    "ast_hash": "889815983412990e581eb61da6a42eda",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/pmu_armv8.h": {
+    "mtime": 1796682461.6778777,
+    "seen": 1796694243.5682855,
+    "ast_hash": "7eb19245eb9006213961db06bc86b9d5",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/CMSIS_5/CMSIS/Core/Include/tz_context.h": {
+    "mtime": 1796682461.6788776,
+    "seen": 1796694243.5682862,
+    "ast_hash": "1c5f40a94063779b674e03bf6fb00259",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l412xx.h": {
+    "mtime": 1796682461.684878,
+    "seen": 1796694243.5682871,
+    "ast_hash": "1ef74dd8a39706a520c90d90e34b1721",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l422xx.h": {
+    "mtime": 1796682461.686885,
+    "seen": 1796694243.5682886,
+    "ast_hash": "aaf86e9de16cf826a83e8f6575193682",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l431xx.h": {
+    "mtime": 1796682461.689879,
+    "seen": 1796694243.5682893,
+    "ast_hash": "5f65d7efa0b401c4449a64a97c2b4200",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l432xx.h": {
+    "mtime": 1796682461.6928787,
+    "seen": 1796694243.5682902,
+    "ast_hash": "3d97e0e57ae14f47d7daa1176416efe5",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l433xx.h": {
+    "mtime": 1796682461.6958861,
+    "seen": 1796694243.5682917,
+    "ast_hash": "479418458044c27797ea68366c208f00",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l442xx.h": {
+    "mtime": 1796682461.697886,
+    "seen": 1796694243.5682924,
+    "ast_hash": "0afdd24e2d7a5393aa1a7367c9b83117",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l443xx.h": {
+    "mtime": 1796682461.7008874,
+    "seen": 1796694243.568293,
+    "ast_hash": "661211dc1bb3da5ca892d369c81527f3",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l451xx.h": {
+    "mtime": 1796682461.7038794,
+    "seen": 1796694243.568294,
+    "ast_hash": "e08e5a38e42bd7fff3b5e8075690fb5e",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l452xx.h": {
+    "mtime": 1796682461.7068906,
+    "seen": 1796694243.5682952,
+    "ast_hash": "72137cbe0effed461abfe6d7bca63de1",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l462xx.h": {
+    "mtime": 1796682461.709886,
+    "seen": 1796694243.5682962,
+    "ast_hash": "6c0ea5ce8d7dd08fbe10594c88cbd890",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l471xx.h": {
+    "mtime": 1796682461.7128894,
+    "seen": 1796694243.5682971,
+    "ast_hash": "07e21e921582952141b9fd1c007f6c22",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l475xx.h": {
+    "mtime": 1796682461.7158914,
+    "seen": 1796694243.568298,
+    "ast_hash": "8b65dd0f18ee05d3ea77a31f3f8c6a58",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l476xx.h": {
+    "mtime": 1796682461.7188883,
+    "seen": 1796694243.5682995,
+    "ast_hash": "84b937d0655f65fd2ddf3e88803ed9a4",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l485xx.h": {
+    "mtime": 1796682461.7224176,
+    "seen": 1796694243.5683007,
+    "ast_hash": "ea2f4adb94c8c901827abc2192284494",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l486xx.h": {
+    "mtime": 1796682461.7259135,
+    "seen": 1796694243.568302,
+    "ast_hash": "5a0cf6988f2173e94781483342bc42ff",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l496xx.h": {
+    "mtime": 1796682461.7284195,
+    "seen": 1796694243.5683029,
+    "ast_hash": "1e2b8dec418ca8897ab2d06d3b190b0a",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4a6xx.h": {
+    "mtime": 1796682461.731936,
+    "seen": 1796694243.5683038,
+    "ast_hash": "ae83dbf2960a0d4280caf63d7c634f19",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4p5xx.h": {
+    "mtime": 1796682461.73595,
+    "seen": 1796694243.5683048,
+    "ast_hash": "1a80acaee91b588b81c3fefb83155a5d",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4q5xx.h": {
+    "mtime": 1796682461.7409449,
+    "seen": 1796694243.568306,
+    "ast_hash": "85e2aeb90d16ca54abfbba7d94fe77c0",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4r5xx.h": {
+    "mtime": 1796682461.7439463,
+    "seen": 1796694243.568307,
+    "ast_hash": "1e8adccccfa1794e3274edde6c647073",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4r7xx.h": {
+    "mtime": 1796682461.7479477,
+    "seen": 1796694243.5683076,
+    "ast_hash": "5b67a980d96a2082542d3015319b1bc2",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4r9xx.h": {
+    "mtime": 1796682461.7519493,
+    "seen": 1796694243.568309,
+    "ast_hash": "3df521dae4114762647609bfa1dbcb09",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4s5xx.h": {
+    "mtime": 1796682461.7549474,
+    "seen": 1796694243.5683098,
+    "ast_hash": "bbaf8b817c050ca83de2cfee02f01864",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4s7xx.h": {
+    "mtime": 1796682461.7589421,
+    "seen": 1796694243.5683107,
+    "ast_hash": "8f947b343537ed65263a5550edd922d2",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4s9xx.h": {
+    "mtime": 1796682461.7629495,
+    "seen": 1796694243.5683117,
+    "ast_hash": "75bfed56aa2716def779afe345bbec25",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/stm32l4xx.h": {
+    "mtime": 1796682461.7639418,
+    "seen": 1796694243.568313,
+    "ast_hash": "725815f2e4b36093509ac55333d22ed2",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Include/system_stm32l4xx.h": {
+    "mtime": 1796682461.7639418,
+    "seen": 1796694243.5683138,
+    "ast_hash": "6f29204291bbf2b6033ec5e9e00a9040",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Device/Source/system_stm32l4xx.c": {
+    "mtime": 1796682461.7649417,
+    "seen": 1796694243.5683148,
+    "ast_hash": "c3fbbf7c3aa9de7c9d8e01ba40a1c678",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/STM32L4xx/Scripts/STM32L4xx_Target.js": {
+    "mtime": 1796682461.7659416,
+    "seen": 1796694243.568316,
+    "ast_hash": "6d742425fc0fdbf8d9efabcb9840b98e",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/src/esp8266_flash_bridge.c": {
+    "mtime": 1796682461.772942,
+    "seen": 1796694243.568317,
+    "ast_hash": "ab90f04918c4f51c1305a99c9f907e05",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/mcu/src/main.c": {
+    "mtime": 1796682461.7739453,
+    "seen": 1796694243.5683177,
+    "ast_hash": "df0bd788e9d94ef214d9d4247d868b52",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/snapshot.json": {
+    "mtime": 1796682461.835304,
+    "seen": 1796694243.568319,
+    "ast_hash": "1eb5a2f2b66d494f55af7b4d9e796872",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/build_dashboard.mjs": {
+    "mtime": 1796682461.7739453,
+    "seen": 1796694243.56832,
+    "ast_hash": "478779e9caf568b644d2482efc21e531",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp32/MaglevWebESP32/dashboard.h": {
+    "mtime": 1796682461.7769477,
+    "seen": 1796694243.568321,
+    "ast_hash": "f2dfcec8b8f893d74e128906f449e5e8",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp32/MaglevWebESP32/json_reply.h": {
+    "mtime": 1796682461.7779477,
+    "seen": 1796694243.568322,
+    "ast_hash": "af761d86d1cffc9a89e5a59161142f08",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp32/MaglevWebESP32/web_server.cpp": {
+    "mtime": 1796682461.7789466,
+    "seen": 1796694243.5683231,
+    "ast_hash": "dbbaafe4da2d2251c6dd631e2e85ad90",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp8266/MaglevWeb/dashboard.h": {
+    "mtime": 1796682461.7809455,
+    "seen": 1796694243.568324,
+    "ast_hash": "f2dfcec8b8f893d74e128906f449e5e8",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp8266/MaglevWeb/json_reply.h": {
+    "mtime": 1796682461.7809455,
+    "seen": 1796694243.5683253,
+    "ast_hash": "af761d86d1cffc9a89e5a59161142f08",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp8266/MaglevWeb/web_server.cpp": {
+    "mtime": 1796682461.7819455,
+    "seen": 1796694243.5683265,
+    "ast_hash": "a819f234bf0494610eae1d1014788410",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/rom_sync.py": {
+    "mtime": 1796682461.7829459,
+    "seen": 1796694243.5683277,
+    "ast_hash": "f9d85b0201dbf09b70cd1c58b0d55495",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/test_dashboard.mjs": {
+    "mtime": 1796682461.783947,
+    "seen": 1796694243.5683286,
+    "ast_hash": "e8051518b85dbea808230c081ececf3d",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/test_json_reply.cpp": {
+    "mtime": 1796682461.7849479,
+    "seen": 1796694243.5683298,
+    "ast_hash": "50dcc536fa665ac2dbbba579775c5a26",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/test_monitor.c": {
+    "mtime": 1796682461.7859485,
+    "seen": 1796694243.5683305,
+    "ast_hash": "9b41540d9656c5d471ed900dc4946e10",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/test_update_rate.mjs": {
+    "mtime": 1796682461.7869487,
+    "seen": 1796694243.5683317,
+    "ast_hash": "b0effb65c98c903338caf06b05825023",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/adc_spi.sv": {
+    "mtime": 1796684936.4618945,
+    "seen": 1796694243.5683522,
+    "ast_hash": "13b9e9b88d4be4e6acf68d049910440c",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/build.ps1": {
+    "mtime": 1796683679.345721,
+    "seen": 1796694243.5683532,
+    "ast_hash": "35532c2f3339b2f978128d193b7b2064",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/counter.sv": {
+    "mtime": 1796052919.5186415,
+    "seen": 1796694243.5683544,
+    "ast_hash": "05918d79afac2a470839a77183d00543",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/dsp_addsub.sv": {
+    "mtime": 1795106350.0428326,
+    "seen": 1796694243.5683553,
+    "ast_hash": "1f282a3d791aac46b1594d5211f9577c",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/dsp_mac.sv": {
+    "mtime": 1796052919.5196404,
+    "seen": 1796694243.568356,
+    "ast_hash": "f6ec98ae7d6c15d66ee98930d65adf70",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/dsp_mac_tb.sv": {
+    "mtime": 1795106350.0448332,
+    "seen": 1796694243.5683575,
+    "ast_hash": "90985f635a69efbcbe4332054eed0149",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/field_to_position_parameters.py": {
+    "mtime": 1794961572.7916696,
+    "seen": 1796694243.5683584,
+    "ast_hash": "77e5dd16cc69e3640aea164fb91fc62d",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/mcu_interface.sv": {
+    "mtime": 1796680506.9193144,
+    "seen": 1796694243.5683594,
+    "ast_hash": "bda2ce13c3da150d2155c2a7fcd26fd7",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/pipelined_conversion.sv": {
+    "mtime": 1796683263.699506,
+    "seen": 1796694243.56836,
+    "ast_hash": "9fa24b33ff73b831a9524ef99a59d62e",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/pipelined_pid_controller.sv": {
+    "mtime": 1796682491.1802201,
+    "seen": 1796694243.5683615,
+    "ast_hash": "f5209cb5abf9fc85fdfc29ef7b465bac",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/pwm.sv": {
+    "mtime": 1794793485.1519606,
+    "seen": 1796694243.5683625,
+    "ast_hash": "35108eec385373c0916db4ab55422748",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/run_rtl_checks.ps1": {
+    "mtime": 1796684935.7966518,
+    "seen": 1796694243.5683637,
+    "ast_hash": "95ebe67243a89f9b7bfcc78f170f898f",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/run_tests.ps1": {
+    "mtime": 1796680659.4147942,
+    "seen": 1796694243.5683649,
+    "ast_hash": "fcdd71ab300a4a9dd785e082e5c0e506",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/sweep_8bit.sv": {
+    "mtime": 1796330477.817348,
+    "seen": 1796694243.5683658,
+    "ast_hash": "5aef498a1308218f20c13b937b43eb46",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/tests/pid_default_equivalence.sv": {
+    "mtime": 1796682592.6345143,
+    "seen": 1796694243.5683665,
+    "ast_hash": "8874888ab1633248305f58412800e398",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/tests/pid_gain_control.sv": {
+    "mtime": 1796681113.3793092,
+    "seen": 1796694243.568368,
+    "ast_hash": "3ef988cf634d542b7f241356d04b0c1a",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/tests/tb_adc_equivalence.sv": {
+    "mtime": 1796680658.9950144,
+    "seen": 1796694243.568369,
+    "ast_hash": "12a0f699e9c2434ddee9cd04195a410d",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/tests/tb_pid_tuning.sv": {
+    "mtime": 1796682847.8718743,
+    "seen": 1796694243.5683699,
+    "ast_hash": "4377768de5d85412f72e842fd400212c",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/tests/test_spi_netlist.mjs": {
+    "mtime": 1796682462.7475283,
+    "seen": 1796694243.5683706,
+    "ast_hash": "62c9c2436af3457b23eee970a058a58d",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/top.sv": {
+    "mtime": 1796680507.3498917,
+    "seen": 1796694243.5683722,
+    "ast_hash": "926e7fe4880f79924bb357f82b6812f8",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/README.md": {
+    "mtime": 1796682491.6086724,
+    "seen": 1796694243.5685747,
+    "ast_hash": "82c97bda935ece2df8c6ff8333b2c421",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/dashboard.html": {
+    "mtime": 1796682461.774945,
+    "seen": 1796694243.568576,
+    "ast_hash": "045c10b3082ac27e1a4e458ea2eea7f6",
+    "semantic_hash": ""
+  },
+  "final_test1/workingcopy/web_monitor/esp8266/README.md": {
+    "mtime": 1796682461.7829459,
+    "seen": 1796694243.5685768,
+    "ast_hash": "8578267763775833a881ec0a589272a3",
+    "semantic_hash": ""
+  },
+  "fpga/pwm_sweeper2/README.md": {
+    "mtime": 1796685050.511848,
+    "seen": 1796694243.5685804,
+    "ast_hash": "0809a8cb6460ef8e8e86ff04939d7a0c",
     "semantic_hash": ""
   }
 }

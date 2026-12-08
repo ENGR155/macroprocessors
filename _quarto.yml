@@ -16,6 +16,10 @@ project:
     - /fpga/pwm_sweeper/*.sv
     - /fpga/pwm_sweeper/*.pcf
     - /fpga/pwm_sweeper/field_to_position_parameters.py
+    - /fpga/pwm_sweeper2/*.sv
+    - /fpga/pwm_sweeper2/*.pcf
+    - /fpga/pwm_sweeper2/*.ps1
+    - /fpga/pwm_sweeper2/README.md
     - /mcu/src/main.c
     - /mcu/src/main_nov18.c
     - /mcu/finalprojectsp.emProject
@@ -42,6 +46,8 @@ project:
     - /final_test1/README.md
     - /final_test1/mcu/src/main.c
     - /final_test1/mcu/finalprojectsp.emProject
+    - /final_test1/mcu/maglev_pid_tests.emProject
+    - /final_test1/workingcopy/README.md
     - /final_test1/fpga/pwm_sweeper/*.sv
     - /final_test1/fpga/pwm_sweeper/*.pcf
     - /final_test1/fpga/tests/*.sv
@@ -49,6 +55,8 @@ project:
     - /final_test1/web_monitor/dashboard.html
     - /final_test1/web_monitor/build_dashboard.mjs
     - /final_test1/web_monitor/test_dashboard.mjs
+    - /final_test1/web_monitor/test_update_rate.mjs
+    - /final_test1/web_monitor/test_pid_monitor.c
     - /final_test1/web_monitor/esp32/MaglevWebESP32/*.ino
     - /final_test1/web_monitor/esp32/MaglevWebESP32/*.cpp
     - /final_test1/web_monitor/esp32/MaglevWebESP32/*.h
