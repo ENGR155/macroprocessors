@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Final STM32L432KC SPI and UART DMA bridge for ESP32 web control.">
+<meta name="description" content="STM32 DMA bridge for position telemetry and validated runtime PID tuning.">
 
 <title>MCU Design – E155 Magnetic Levitation</title>
 <style>
@@ -164,7 +164,9 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#final-role" id="toc-final-role" class="nav-link active" data-scroll-target="#final-role">Final role</a></li>
   <li><a href="#spi-framing-and-target-handling" id="toc-spi-framing-and-target-handling" class="nav-link" data-scroll-target="#spi-framing-and-target-handling">SPI framing and target handling</a></li>
+  <li><a href="#pid-write-and-readback" id="toc-pid-write-and-readback" class="nav-link" data-scroll-target="#pid-write-and-readback">PID write and readback</a></li>
   <li><a href="#dma-and-uart" id="toc-dma-and-uart" class="nav-link" data-scroll-target="#dma-and-uart">DMA and UART</a></li>
+  <li><a href="#source-and-verification" id="toc-source-and-verification" class="nav-link" data-scroll-target="#source-and-verification">Source and verification</a></li>
   </ul>
 </nav>
     </div>
@@ -180,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Final STM32L432KC SPI and UART DMA bridge for ESP32 web control.
+    STM32 DMA bridge for position telemetry and validated runtime PID tuning.
   </div>
 </div>
 
@@ -199,11 +201,11 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="final-role" class="level2">
 <h2 class="anchored" data-anchor-id="final-role">Final role</h2>
-<p>The STM32L432KC exchanges target and telemetry data between the FPGA and ESP32. The FPGA owns ADC acquisition, position conversion, PID, and PWM. The final runtime project is <a href="final_test1/mcu/finalprojectsp.emProject">finalprojectsp.emProject</a>, selecting <a href="final_test1/mcu/src/main.c">main.c</a>. Supporting headers, startup code, and linker files require the full repository checkout.</p>
+<p>The STM32L432KC bridges the FPGA controller to the ESP32. The current firmware is <a href="final_test1/mcu/src/main.c">main.c</a>, built by <a href="final_test1/mcu/finalprojectsp.emProject">finalprojectsp.emProject</a>. Its matching PID-capable FPGA is <strong>fpga/pwm_sweeper2</strong>. The FPGA owns acquisition, position conversion, PID, and PWM.</p>
 </section>
 <section id="spi-framing-and-target-handling" class="level2">
 <h2 class="anchored" data-anchor-id="spi-framing-and-target-handling">SPI framing and target handling</h2>
-<p>The current local MCU source sends <strong>three bytes under one CS assertion</strong>, mode 0, MSB first, nominally 125 kHz. It schedules a transfer every <strong>25 ms</strong>.</p>
+<p>Normal position transfers retain <strong>three bytes under one CS assertion</strong>, SPI mode 0, MSB first, nominally <strong>125 kHz</strong>. Position polls run every <strong>25 ms</strong>, nominally <strong>40 Hz</strong>.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -216,7 +218,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td style="text-align: right;">0</td>
 <td>Ignored</td>
-<td>Duty</td>
+<td>PWM duty</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">1</td>
@@ -230,13 +232,17 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The source expects target application at the next CS falling edge and limits subsequent steps to 19 counts per transaction. User targets are integers from 240 to 325. Target fields are software estimates; replies explicitly contain <code>setpoint_confirmed:false</code> and <code>target_source:"software_estimate"</code>. SET replies remain <code>unconfirmed</code> because this protocol carries no FPGA acknowledgment.</p>
-<p>The frame has no checksum, header, or conversion-valid bit. The MCU rejects an all-ones response and tracks transport errors, but those checks do not prove data integrity. The team’s working levitation result is separate from transport plausibility.</p>
-<p><strong>Source revision:</strong> the saved FPGA top uses a 112-bit <code>gap_link</code>, which differs from this MCU. See <a href="./final-report.html#source-reproducibility">source reproducibility</a>. The earlier seven-word framing and acknowledgment tests describe that other revision.</p>
+<p>A received target commits at the next CS falling edge. Subsequent transmitted changes are limited to 19 counts per transaction, with user targets from 240 to 325 counts. Target fields remain software estimates: <code>setpoint_confirmed:false</code>, <code>target_source:"software_estimate"</code>. Normal SET replies remain <code>unconfirmed</code> because the ordinary position packet has no target acknowledgment or checksum.</p>
+</section>
+<section id="pid-write-and-readback" class="level2">
+<h2 class="anchored" data-anchor-id="pid-write-and-readback">PID write and readback</h2>
+<p>PID transfers use <strong>19 bytes / 152 clocks</strong>. Their first three bytes preserve the position-target prefix; the extension carries an opcode, request ID, Kp/Ki/Kd, ID complement, checksum, and trailer. Gains are integers from <strong>0 to 32767</strong>.</p>
+<p>The MCU probes gains every <strong>250 ms</strong>, between normal position polls. After a write it queries for the applied ID and gain values, allowing up to <strong>200 ms</strong>. Only matching ID and values produce <code>pid_applied</code>; otherwise the result is <code>pid_unconfirmed</code>. Gain samples expire after <strong>1000 ms</strong>. Status includes <code>pid_supported</code>, <code>pid_confirmed</code>, <code>pid_id</code>, and <code>pid:{kp,ki,kd}</code> from FPGA readback. The old <code>pid_defaults</code> field is removed.</p>
+<p>This acknowledgment applies to PID gains. The ordinary position target is still estimated. See the <a href="fpga/pwm_sweeper2/README.md">FPGA protocol guide</a> for the full wire format.</p>
 </section>
 <section id="dma-and-uart" class="level2">
 <h2 class="anchored" data-anchor-id="dma-and-uart">DMA and UART</h2>
-<p>DMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. DMA buffers are placed in accessible SRAM. USART1 reception uses interrupts and a ring buffer; timeouts clear incomplete transfers.</p>
+<p>DMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers accommodate either three-byte or 19-byte transfers without changing the SPI clock.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -253,7 +259,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>CS</td>
-<td>PA12</td>
+<td>PA11</td>
 <td>FPGA P20</td>
 </tr>
 <tr class="odd">
@@ -264,7 +270,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>MOSI</td>
 <td>PB5</td>
-<td>FPGA P26</td>
+<td>FPGA P10</td>
 </tr>
 <tr class="odd">
 <td>UART TX</td>
@@ -283,7 +289,13 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>UART runs at <strong>125000 baud, 8N1</strong>. Requests use <code>@M1 &lt;requestId&gt; GET</code> or <code>SET &lt;target&gt;</code>; replies echo the ID and carry JSON with schema <code>maglev-gap-v1</code>. Telemetry includes position, estimated active target, goal, duty, sample age, and error counters. The local MCU retains a legacy <code>pid_defaults</code> field; the final dashboard ignores it and displays no PID constants.</p>
+<p>Runtime UART is <strong>500000 baud, 8N1</strong> on both boards. USB diagnostics remain at 115200 baud. Rebuild and load the STM32 and ESP32 together when changing from the earlier UART rate.</p>
+<p>UART requests use <code>@M1 &lt;requestId&gt; GET</code>, <code>SET &lt;target&gt;</code>, or <code>PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt;</code>; replies echo the ID with schema <code>maglev-gap-v1</code>. PID and position requests are serialized.</p>
+</section>
+<section id="source-and-verification" class="level2">
+<h2 class="anchored" data-anchor-id="source-and-verification">Source and verification</h2>
+<p>Use <code>fpga/pwm_sweeper2</code> with <code>final_test1/mcu</code>. The older <code>final_test1/fpga/pwm_sweeper</code> 112-bit interface is a historical alternative, not the current build target. A buildable pre-PID baseline is preserved in <code>final_test1/workingcopy</code>.</p>
+<p>The recorded STM32 Debug build and PID protocol simulator passed <strong>48 assertions</strong>. The simulator checks framing, bounds, serialization, corrupted readback, matching IDs/values, pending state, timeout, and ID wrap. The <a href="./results.html">results page</a> distinguishes these software checks from physical acceptance.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./web.html">Web interface</a> | <a href="./fpga.html">FPGA</a></p>
 
 

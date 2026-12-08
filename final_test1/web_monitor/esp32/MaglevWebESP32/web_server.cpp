@@ -16,7 +16,7 @@ constexpr int stm32RxPin = 16;
 constexpr int stm32TxPin = 17;
 // Keep UART1 independent of UART0, used by the onboard USB-to-UART bridge.
 HardwareSerial stm32(1);
-constexpr uint32_t baud = 125000;
+constexpr uint32_t baud = 500000; // Must match STM32 MAGLEV_UART_BAUD.
 constexpr uint32_t replyTimeoutMs = 360;
 constexpr unsigned minTarget = 240;
 constexpr unsigned maxTarget = 325;
@@ -202,6 +202,33 @@ void setTarget() {
     exchange(command);
 }
 
+bool parseGain(const String &input, unsigned &value) {
+    if (input.length() == 0 || input.length() > 5) return false;
+    value = 0;
+    for (unsigned i = 0; i < input.length(); ++i) {
+        if (input[i] < '0' || input[i] > '9') return false;
+        value = value * 10u + static_cast<unsigned>(input[i] - '0');
+    }
+    return value <= 32767u;
+}
+
+void setPid() {
+    if (server.header(commandHeader) != "1") {
+        sendJson(403, R"({"error":"Open the dashboard to update PID gains"})");
+        return;
+    }
+    unsigned kp, ki, kd;
+    if (!server.hasArg("kp") || !server.hasArg("ki") || !server.hasArg("kd") ||
+        !parseGain(server.arg("kp"), kp) || !parseGain(server.arg("ki"), ki) ||
+        !parseGain(server.arg("kd"), kd)) {
+        sendJson(400, R"({"error":"Send kp, ki and kd as integers from 0 to 32767"})");
+        return;
+    }
+    char command[32];
+    snprintf(command, sizeof(command), "PID %u %u %u", kp, ki, kd);
+    exchange(command);
+}
+
 }  // namespace
 
 void setup() {
@@ -237,6 +264,7 @@ void setup() {
     });
     server.on("/api/status", HTTP_GET, [] { exchange("GET"); });
     server.on("/api/target", HTTP_POST, setTarget);
+    server.on("/api/pid", HTTP_POST, setPid);
     server.onNotFound([] { sendJson(404, R"({"error":"Unknown route"})"); });
     if (accessPointReady) {
         server.begin();

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Completed ESP32 position dashboard, runtime connections, API, and CSV export.">
+<meta name="description" content="ESP32 dashboard with runtime PID tuning, 30 Hz polling, plots, and CSV export.">
 
 <title>Web Interface – E155 Magnetic Levitation</title>
 <style>
@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -166,7 +201,8 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#connections" id="toc-connections" class="nav-link" data-scroll-target="#connections">Connections</a></li>
   <li><a href="#operation" id="toc-operation" class="nav-link" data-scroll-target="#operation">Operation</a></li>
   <li><a href="#api-and-telemetry" id="toc-api-and-telemetry" class="nav-link" data-scroll-target="#api-and-telemetry">API and telemetry</a></li>
-  <li><a href="#source-and-history" id="toc-source-and-history" class="nav-link" data-scroll-target="#source-and-history">Source and history</a></li>
+  <li><a href="#update-rate-and-export" id="toc-update-rate-and-export" class="nav-link" data-scroll-target="#update-rate-and-export">Update rate and export</a></li>
+  <li><a href="#sources-and-checks" id="toc-sources-and-checks" class="nav-link" data-scroll-target="#sources-and-checks">Sources and checks</a></li>
   </ul>
 </nav>
     </div>
@@ -182,7 +218,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Completed ESP32 position dashboard, runtime connections, API, and CSV export.
+    ESP32 dashboard with runtime PID tuning, 30 Hz polling, plots, and CSV export.
   </div>
 </div>
 
@@ -201,18 +237,18 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="final-interface" class="level2">
 <h2 class="anchored" data-anchor-id="final-interface">Final interface</h2>
-<p>The ESP32 dashboard works with the levitation system, and the team confirms that the website passes all website specifications. It supports a <strong>240–325-count position target</strong>, live position and target traces, PWM duty, communication status, and a rolling <strong>60-second CSV export</strong>. PID constants are omitted from the display and controls.</p>
-<p>This embedded dashboard runs on the ESP32. The Quarto website you are reading is the project’s report.</p>
+<p>The ESP32 dashboard supports <strong>240-325-count position targets</strong>, live position/target and PWM plots, communication status, a rolling <strong>60-second CSV export</strong>, and <strong>runtime PID tuning</strong>. PID values now come from actual FPGA gain registers.</p>
+<p>The team confirmed working levitation and acceptance of the preceding position dashboard. The latest source adds the PID update feature required by the specification. Recorded software and FPGA timing checks pass; powered acceptance of this new tuning revision is separate from the earlier demonstration.</p>
+<p>This embedded interface runs on the ESP32. The Quarto website you are reading is the project report.</p>
 </section>
 <section id="connections" class="level2">
 <h2 class="anchored" data-anchor-id="connections">Connections</h2>
-<p>The classic ESP32 DevKit-style USB-C board uses <strong>GPIO16 RX</strong> and <strong>GPIO17 TX</strong> on UART1. USB UART0 remains available for 115200-baud diagnostics.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Signal</th>
 <th>STM32</th>
-<th>Other endpoint</th>
+<th>Endpoint</th>
 </tr>
 </thead>
 <tbody>
@@ -223,7 +259,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>CS</td>
-<td>PA12</td>
+<td>PA11</td>
 <td>FPGA P20</td>
 </tr>
 <tr class="odd">
@@ -234,7 +270,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>MOSI</td>
 <td>PB5</td>
-<td>FPGA P26</td>
+<td>FPGA P10</td>
 </tr>
 <tr class="odd">
 <td>UART TX</td>
@@ -253,18 +289,20 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The Nucleo and ESP32 use their own USB supplies with common ground. Their 3V3, VIN, and 5V headers are left unconnected to each other. The runtime UART uses 3.3 V logic, 125000 baud, 8N1. The <a href="final_test1/README.md">setup guide</a> includes carrier jumpers and board-specific programming details.</p>
+<p>Runtime UART is <strong>500000 baud, 8N1</strong>, using 3.3 V logic. USB programming and diagnostics remain <strong>115200 baud</strong>. The Nucleo and ESP32 use separate USB supplies with common ground; their power headers are not linked. The legacy ESP8266 server still uses 125000 baud and is not the current runtime target.</p>
 </section>
 <section id="operation" class="level2">
 <h2 class="anchored" data-anchor-id="operation">Operation</h2>
 <ol type="1">
-<li>Use the matched FPGA and STM32 builds from the working bench setup. The <a href="./final-report.html#source-reproducibility">source revision note</a> explains a current mismatch in the saved checkout.</li>
-<li>Program <a href="final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino">MaglevWebESP32.ino</a> and its adjacent <a href="final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp">server</a> over USB-C, selecting the classic ESP32 Dev Module.</li>
-<li>Join <strong>MicroPEs-FinalTest1</strong>. The source’s initial password is <strong>MicroPEs155</strong>. Open <a href="http://192.168.4.1/">http://192.168.4.1/</a>; internet is not required.</li>
-<li>Read position, target, PWM, and sample status. Enter a target from 240 to 325, then use <strong>Set and hold</strong>. Assess physical motion from the position trace and levitator.</li>
-<li>Export CSV to retain the current plot window.</li>
+<li>Load <strong>fpga/pwm_sweeper2</strong>, build/download <a href="final_test1/mcu/finalprojectsp.emProject">the STM32 project</a>, and upload <a href="final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino">MaglevWebESP32.ino</a> with its adjacent <a href="final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp">server</a>. The <a href="fpga/pwm_sweeper2/README.md">variant guide</a> identifies the matching files.</li>
+<li>Join <strong>MicroPEs-FinalTest1</strong> using the source’s initial password <strong>MicroPEs155</strong>, then open <a href="http://192.168.4.1/">http://192.168.4.1/</a>.</li>
+<li>Check position, PWM, and freshness. Enter a target from 240 to 325 and press <strong>Set and hold</strong>. Targets use internal counts, not calibrated millimetres.</li>
+<li>Wait for <strong>FPGA gains</strong> readback. Configuration/reset defaults are <strong>1800 / 1000 / 15000</strong>.</li>
+<li>Edit Kp/Ki/Kd as integers from <strong>0 to 32767</strong>, then press <strong>Apply PID gains</strong>. Editing alone sends nothing. Success requires matching FPGA request ID and readback values for all three gains.</li>
+<li>Export CSV to retain the plot window.</li>
 </ol>
-<p>Target values are internal counts. A displayed hold refers to a setpoint; the current MCU’s target is a software estimate without hardware acknowledgment.</p>
+<p>Gain editing is disabled when readback is missing, stale, or unsupported. Draft inputs remain intact while plots update. Gains apply together between PID calculations, retain the integral accumulator, and return to defaults on reset.</p>
+<p>A position target remains a software estimate without FPGA target acknowledgment. The PID update has its own validated acknowledgment; the two status meanings are distinct.</p>
 </section>
 <section id="api-and-telemetry" class="level2">
 <h2 class="anchored" data-anchor-id="api-and-telemetry">API and telemetry</h2>
@@ -286,21 +324,34 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><code>GET /api/status</code></td>
-<td>Fresh STM32 status</td>
+<td>Fresh STM32 status and gain readback</td>
 </tr>
 <tr class="even">
 <td><code>POST /api/target</code></td>
-<td>Target field with <code>X-Maglev-Command: 1</code></td>
+<td>Integer <code>target</code>, 240-325</td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/pid</code></td>
+<td>Integer <code>kp</code>, <code>ki</code>, <code>kd</code>, each 0-32767</td>
 </tr>
 </tbody>
 </table>
-<p>Malformed or out-of-range targets return HTTP 400; a missing command header returns 403. UART requests use <code>@M1 &lt;requestId&gt; GET</code> or <code>SET &lt;target&gt;</code>. The ESP accepts matching JSON replies within a <strong>360 ms</strong> window and returns 504 for a UART timeout.</p>
-<p>Telemetry uses <code>maglev-gap-v1</code>: position count, active target, requested goal, duty, age, sequence, and error counters. The local MCU reports target fields as software estimates and SET outcomes as <code>unconfirmed</code>; it still includes an unused legacy PID field. The dashboard neither needs nor displays that field.</p>
-<p>The next browser poll starts <strong>100 ms after the preceding response</strong>. This is separate from the MCU’s nominal 40 Hz sampling and the FPGA feedback cadence. CSV columns are sample time, sequence, position count, active target, goal, duty count, and duty percentage.</p>
+<p>Both POST routes require <code>X-Maglev-Command: 1</code>. Malformed input returns HTTP 400; a missing header returns 403. The ESP accepts matching UART replies within <strong>360 ms</strong>, otherwise returning 504.</p>
+<p>UART uses <code>@M1 &lt;requestId&gt; GET</code>, <code>SET &lt;target&gt;</code>, and <code>PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt;</code>. Replies use <code>maglev-gap-v1</code>, with position/target/PWM fields and <code>pid_supported</code>, <code>pid_confirmed</code>, <code>pid_id</code>, and <code>pid</code> from FPGA readback. The legacy <code>pid_defaults</code> field is removed.</p>
 </section>
-<section id="source-and-history" class="level2">
-<h2 class="anchored" data-anchor-id="source-and-history">Source and history</h2>
-<p>The <a href="final_test1/web_monitor/dashboard.html">shared dashboard source</a> generates both ESP ports’ headers with <code>node web_monitor/build_dashboard.mjs</code>, run from <code>final_test1</code>. The <a href="final_test1/README.md">README</a> retains build commands and historical test results, with a new final-status note identifying protocol revisions. The ESP8266 implementation is retained for reference; the final web board is the ESP32.</p>
+<section id="update-rate-and-export" class="level2">
+<h2 class="anchored" data-anchor-id="update-rate-and-export">Update rate and export</h2>
+<p>The browser targets <strong>30 requests per second</strong>, including reply time within each approximately <strong>33.3 ms</strong> interval. Only one request runs at a time; slow responses reduce the achieved rate instead of creating a backlog. Failed requests retry after <strong>500 ms</strong>.</p>
+<p>STM32 position polling remains <strong>25 ms / 40 Hz</strong>; gain queries normally run every <strong>250 ms</strong> between those polls. The FPGA feedback cadence is unchanged. Physical Wi-Fi throughput is not established by the scheduler target alone.</p>
+<p>Plots keep a rolling 60-second window. CSV columns remain sample time, sequence, position count, active target, goal, duty count, and duty percentage.</p>
+</section>
+<section id="sources-and-checks" class="level2">
+<h2 class="anchored" data-anchor-id="sources-and-checks">Sources and checks</h2>
+<p>The <a href="final_test1/web_monitor/dashboard.html">shared dashboard</a> generates both embedded page headers. From <code>final_test1</code>, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>node web_monitor<span class="op">/</span>build_dashboard<span class="op">.</span><span class="fu">mjs</span> <span class="op">--</span>check</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>node web_monitor<span class="op">/</span>test_dashboard<span class="op">.</span><span class="fu">mjs</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>node web_monitor<span class="op">/</span>test_update_rate<span class="op">.</span><span class="fu">mjs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <a href="final_test1/README.md">setup README</a> retains earlier development records below its current-status section. The <a href="final_test1/workingcopy/README.md">pre-PID working copy</a> preserves the previous implementation.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./mcu.html">MCU</a> | <a href="./results.html">Results</a></p>
 
 

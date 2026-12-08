@@ -4,7 +4,8 @@
  * MISO: duty byte, position high byte, position low byte.
  * Targets commit at the NEXT CS falling edge. No acknowledgement exists.
  * active_target/manual in UART telemetry are software estimates only.
- * DMA1 also sends telemetry over USART1 to the ESP8266.
+ * pwm_sweeper2 adds 19-byte PID frames with validated gain readback.
+ * DMA1 also sends telemetry over USART1 to the ESP32.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -17,6 +18,9 @@
 
 /* How often the STM32 reads the FPGA. The ADC runs on the FPGA's own clock. */
 #define MAGLEV_SAMPLE_PERIOD_MS 25u
+/* HSI16 feeds USART1 directly. Match the ESP32 runtime UART (USB is separate). */
+#define MAGLEV_UART_CLOCK_HZ 16000000u
+#define MAGLEV_UART_BAUD 500000u
 #ifndef PRINT_TO_SEGGER
 #define PRINT_TO_SEGGER 0    /* Set to 1 for optional RTT debug output. */
 #endif
@@ -27,14 +31,14 @@
 #define AVERAGE_WINDOW 10u
 #define PWM_PERIOD_COUNTS 256u
 #define FRAME_BYTES 3u
+#define PID_FRAME_BYTES 19u
+#define PID_TIMEOUT_MS 200u
+#define PID_POLL_MS 250u
+#define PID_FRESH_MS 1000u
 #define TARGET_STEP 19u
 #define TARGET_MIN 240u
 #define TARGET_MAX 325u
 #define SET_TIMEOUT_MS 1000u
-/* Default integer gains in pipelined_pid_controller.sv. */
-#define FPGA_KP 2000
-#define FPGA_KI 100
-#define FPGA_KD 14000
 
 /* Debugger/JS Scope variables. The average is in PWM counts. */
 volatile uint16_t fpga_word;
@@ -67,6 +71,10 @@ typedef struct {
     uint16_t wire_target, previous_wire_target;
     bool previous_wire_valid;
     unsigned goal_transfers;
+    uint16_t pid_kp, pid_ki, pid_kd, pid_applied_id;
+    uint16_t pid_goal_kp, pid_goal_ki, pid_goal_kd, pid_command_id;
+    uint32_t pid_sample_ms, pid_requested_ms, pid_request_id;
+    bool pid_have_sample, pid_busy, pid_pending, pid_sent;
     char line[128], reply[768];
     size_t used, tx_size;
     bool overflow;
@@ -80,12 +88,12 @@ static void record_fpga_reading(maglev_monitor_t *m,
                                 const volatile uint8_t frame[FRAME_BYTES], uint32_t now_ms) {
     read_count++;
     /* A completed transfer is not proof of valid FPGA data: no CRC/header exists. */
-    if (frame[0] == 0xffu && frame[1] == 0xffu && frame[2] == 0xffu) {
-        m->valid = false;
-        m->position_valid = false;
-        m->invalid_words = ++rejected_count;
-        return;
-    }
+    //if (frame[0] == 0xffu && frame[1] == 0xffu && frame[2] == 0xffu) {
+    //    m->valid = false;
+    //    m->position_valid = false;
+    //    m->invalid_words = ++rejected_count;
+    //    return;
+    //}
     m->valid = true; /* Transport/plausibility only, not integrity verification. */
     m->duty = frame[0];
     fpga_word = m->duty;
@@ -122,6 +130,51 @@ static bool parse_uint(const char **cursor, char terminator, uint32_t *value) {
     return true;
 }
 
+static bool pid_fresh(const maglev_monitor_t *m, uint32_t now_ms) {
+    return m->pid_have_sample && (uint32_t)(now_ms - m->pid_sample_ms) <= PID_FRESH_MS;
+}
+
+static uint16_t wire_u16(const volatile uint8_t *p) {
+    return (uint16_t)(((uint16_t)p[0] << 8) | p[1]);
+}
+
+static void put_u16(uint8_t *p, uint16_t value) {
+    p[0] = (uint8_t)(value >> 8); p[1] = (uint8_t)value;
+}
+
+static bool record_pid_reading(maglev_monitor_t *m,
+                               const volatile uint8_t frame[PID_FRAME_BYTES], uint32_t now_ms) {
+    uint16_t check = 0;
+    for (unsigned i = 0; i < 14; i += 2) check ^= wire_u16(frame + i);
+    if (wire_u16(frame + 3) != 0x4d50u || check != wire_u16(frame + 14) ||
+        (frame[13] & ~1u) || wire_u16(frame + 7) > 32767u ||
+        wire_u16(frame + 9) > 32767u || wire_u16(frame + 11) > 32767u) return false;
+    m->pid_kp = wire_u16(frame + 7); m->pid_ki = wire_u16(frame + 9);
+    m->pid_kd = wire_u16(frame + 11); m->pid_applied_id = wire_u16(frame + 5);
+    m->pid_busy = (frame[13] & 1u) != 0;
+    m->pid_sample_ms = now_ms; m->pid_have_sample = true;
+    return true;
+}
+
+static void prepare_pid_frame(maglev_monitor_t *m, uint8_t frame[PID_FRAME_BYTES]) {
+    memset(frame, 0, PID_FRAME_BYTES);
+    // Prefix and final bit preserve the old FPGA's 24-bit setpoint behavior.
+    put_u16(frame + 1, m->wire_target);
+    const bool write = m->pid_pending && !m->pid_sent;
+    const uint16_t id = write ? m->pid_command_id : 0;
+    put_u16(frame + 3, write ? 0x5047u : 0x5051u);
+    put_u16(frame + 5, id);
+    put_u16(frame + 7, write ? m->pid_goal_kp : 0);
+    put_u16(frame + 9, write ? m->pid_goal_ki : 0);
+    put_u16(frame + 11, write ? m->pid_goal_kd : 0);
+    put_u16(frame + 13, (uint16_t)~id);
+    uint16_t check = m->wire_target;
+    for (unsigned i = 3; i < 15; i += 2) check ^= wire_u16(frame + i);
+    put_u16(frame + 15, check);
+    put_u16(frame + 17, (uint16_t)(0xc35au | (m->wire_target & 1u)));
+    if (write) m->pid_sent = true;
+}
+
 static void format_status(maglev_monitor_t *m, uint32_t id, uint32_t now_ms, const char *result) {
     int n = snprintf(m->reply, sizeof(m->reply),
         "@M1 %lu {\"schema\":\"maglev-gap-v1\",\"result\":\"%s\","
@@ -131,7 +184,8 @@ static void format_status(maglev_monitor_t *m, uint32_t id, uint32_t now_ms, con
         "\"active_target\":%u,\"target_goal\":%u,\"manual\":%s,"
         "\"setpoint_confirmed\":false,\"target_source\":\"software_estimate\","
         "\"min_target\":%u,\"max_target\":%u,"
-        "\"pid_defaults\":{\"kp\":%d,\"ki\":%d,\"kd\":%d},"
+        "\"pid_supported\":%s,\"pid_confirmed\":%s,\"pid_id\":%u,"
+        "\"pid\":{\"kp\":%u,\"ki\":%u,\"kd\":%u},"
         "\"spi_failures\":%lu,\"invalid_words\":%lu,\"uart_errors\":%lu,\"bad_requests\":%lu}\n",
         (unsigned long)id, result, (unsigned long)now_ms,
         (unsigned long)m->sample_ms, (unsigned long)m->sequence,
@@ -140,7 +194,9 @@ static void format_status(maglev_monitor_t *m, uint32_t id, uint32_t now_ms, con
         (unsigned)m->duty, PWM_PERIOD_COUNTS,
         m->valid && m->position_valid ? "true" : "false", (unsigned)m->position,
         (unsigned)m->active_target, (unsigned)m->target_goal, m->manual ? "true" : "false",
-        TARGET_MIN, TARGET_MAX, FPGA_KP, FPGA_KI, FPGA_KD,
+        TARGET_MIN, TARGET_MAX, pid_fresh(m, now_ms) ? "true" : "false",
+        pid_fresh(m, now_ms) && !m->pid_busy ? "true" : "false",
+        (unsigned)m->pid_applied_id, (unsigned)m->pid_kp, (unsigned)m->pid_ki, (unsigned)m->pid_kd,
         (unsigned long)m->failures, (unsigned long)m->invalid_words, (unsigned long)m->uart_errors,
         (unsigned long)m->rejected_requests);
     m->tx_size = n >= 0 && (size_t)n < sizeof(m->reply) ? (size_t)n : 0;
@@ -174,6 +230,23 @@ static void handle_uart_request(maglev_monitor_t *m, uint32_t now_ms) {
             m->command_requested_ms = now_ms;
             m->command_pending = true;
         }
+    } else if (!strncmp(command, "PID ", 4)) {
+        command += 4;
+        uint32_t kp, ki, kd;
+        if (!parse_uint(&command, ' ', &kp) || !parse_uint(&command, ' ', &ki) ||
+            !parse_uint(&command, '\0', &kd) || kp > 32767u || ki > 32767u || kd > 32767u) {
+            m->rejected_requests++;
+            format_status(m, id, now_ms, "bad_pid");
+        } else if (!pid_fresh(m, now_ms) || m->pid_busy) {
+            format_status(m, id, now_ms, "pid_unavailable");
+        } else {
+            m->pid_command_id = (uint16_t)(m->pid_applied_id + 1u);
+            if (!m->pid_command_id) m->pid_command_id = 1;
+            m->pid_goal_kp = (uint16_t)kp; m->pid_goal_ki = (uint16_t)ki;
+            m->pid_goal_kd = (uint16_t)kd;
+            m->pid_request_id = id; m->pid_requested_ms = now_ms;
+            m->pid_pending = true; m->pid_sent = false;
+        }
     } else {
         m->rejected_requests++;
         format_status(m, id, now_ms, "read_only");
@@ -190,7 +263,7 @@ static void maglev_monitor_feed(maglev_monitor_t *m, char byte, uint32_t now_ms)
         m->line[m->used] = 0;
         /* The ESP makes one request at a time. Never overwrite an in-flight
          * response if a second client/request arrives unexpectedly. */
-        if (!m->tx_size && !m->command_pending) handle_uart_request(m, now_ms);
+        if (!m->tx_size && !m->command_pending && !m->pid_pending) handle_uart_request(m, now_ms);
         else m->rejected_requests++;
         m->used = 0; m->overflow = false;
     } else {
@@ -229,6 +302,17 @@ static void service_setpoint_reply(maglev_monitor_t *m, uint32_t now_ms) {
     }
 }
 
+static void service_pid_reply(maglev_monitor_t *m, uint32_t now_ms) {
+    if (!m->pid_pending) return;
+    const bool applied = pid_fresh(m, now_ms) && !m->pid_busy &&
+        m->pid_applied_id == m->pid_command_id && m->pid_kp == m->pid_goal_kp &&
+        m->pid_ki == m->pid_goal_ki && m->pid_kd == m->pid_goal_kd;
+    if (applied || (uint32_t)(now_ms - m->pid_requested_ms) >= PID_TIMEOUT_MS) {
+        m->pid_pending = false;
+        format_status(m, m->pid_request_id, now_ms, applied ? "pid_applied" : "pid_unconfirmed");
+    }
+}
+
 #ifndef MAGLEV_MONITOR_TEST
 
 /* The SEGGER linker calls the 0x20000000 SRAM1 region RAM2.
@@ -246,17 +330,18 @@ static uint32_t uart_tx_failures, uart_tx_started_ms;
 static bool uart_tx_active;
 static volatile char rx_ring[256];
 
-/* DMA1 moves exactly three bytes with CS continuously low. */
-/* The carrier routes PA11 to the Click's enable pin. Use PA12 for SPI CS. */
-#define FPGA_CS_PIN 12u
+/* DMA1 keeps CS low for either the original 3-byte or the new 19-byte frame. */
+/* Match the incoming firmware's PA11 SPI chip-select mapping. */
+#define FPGA_CS_PIN 11u
 #define FPGA_CS_HIGH (1u << FPGA_CS_PIN)
 #define FPGA_CS_LOW  (1u << (FPGA_CS_PIN + 16u))
 #define SPI_DMA_WIDTH 0u /* 8-bit peripheral and memory transfers. */
 #define SPI_DMA_TIMEOUT_MS 5u
-/* 768 bytes at 125000 baud with 8N1 take about 62 ms. */
+/* 768 bytes at 500000 baud with 8N1 take about 16 ms. */
 #define UART_TX_TIMEOUT_MS 100u
-static uint8_t spi_dma_tx[FRAME_BYTES] DMA_SRAM;
-static volatile uint8_t spi_dma_rx[FRAME_BYTES] DMA_SRAM;
+static uint8_t spi_dma_tx[PID_FRAME_BYTES] DMA_SRAM;
+static volatile uint8_t spi_dma_rx[PID_FRAME_BYTES] DMA_SRAM;
+static bool spi_dma_pid;
 static bool spi_dma_active;
 static uint32_t spi_dma_started_ms;
 
@@ -406,17 +491,20 @@ static void board_init(void) {
     RCC->CCIPR = (RCC->CCIPR & ~RCC_CCIPR_USART1SEL) |
                  (2u << RCC_CCIPR_USART1SEL_Pos); /* HSI16 */
     USART1->CR1 = 0; USART1->CR2 = 0; USART1->CR3 = 0;
-    USART1->BRR = 128; /* 125000 baud, oversampling 16, 8N1 */
+    USART1->BRR = MAGLEV_UART_CLOCK_HZ / MAGLEV_UART_BAUD; /* 32, oversampling 16, 8N1 */
     USART1->ICR = USART_ICR_ORECF | USART_ICR_FECF | USART_ICR_NCF;
     USART1->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
     uart_tx_dma_init();
     NVIC_SetPriority(USART1_IRQn, 2); NVIC_EnableIRQ(USART1_IRQn);
     __enable_irq();
 }
-static void start_spi_dma(uint32_t now_ms) {
-    prepare_spi_frame(&monitor, spi_dma_tx);
-    DMA1_Channel2->CNDTR = FRAME_BYTES;
-    DMA1_Channel3->CNDTR = FRAME_BYTES;
+static void start_spi_dma(uint32_t now_ms, bool pid_frame) {
+    spi_dma_pid = pid_frame;
+    if (pid_frame) prepare_pid_frame(&monitor, spi_dma_tx);
+    else prepare_spi_frame(&monitor, spi_dma_tx);
+    const unsigned length = pid_frame ? PID_FRAME_BYTES : FRAME_BYTES;
+    DMA1_Channel2->CNDTR = length;
+    DMA1_Channel3->CNDTR = length;
     DMA1->IFCR = DMA_IFCR_CGIF2 | DMA_IFCR_CGIF3;
     spi_dma_started_ms = now_ms;
     spi_dma_active = true;
@@ -458,6 +546,7 @@ static void service_spi_dma(uint32_t now_ms) {
         for (volatile unsigned n = 0; n < 100; n++) __NOP(); /* CS hold. */
         stop_spi_dma();
         record_fpga_reading(&monitor, spi_dma_rx, spi_dma_started_ms);
+        if (spi_dma_pid) record_pid_reading(&monitor, spi_dma_rx, now_ms);
     } else if (error || (uint32_t)(now_ms - spi_dma_started_ms) >= SPI_DMA_TIMEOUT_MS) {
         stop_spi_dma();
         spi_reset(); /* Flush an incomplete transaction before the next sample. */
@@ -466,12 +555,14 @@ static void service_spi_dma(uint32_t now_ms) {
         monitor.previous_wire_valid = false;
         monitor.goal_transfers = 0;
         monitor.failures = ++spi_failures;
+        if (spi_dma_pid) monitor.pid_sent = false;
     }
 }
 
 int main(void) {
     board_init();
     uint32_t last_sample = TIM2->CNT - MAGLEV_SAMPLE_PERIOD_MS;
+    uint32_t last_pid = TIM2->CNT - PID_POLL_MS;
 #if PRINT_TO_SEGGER
     uint32_t last_print_ms = TIM2->CNT - SEGGER_PRINT_PERIOD_MS;
 #endif
@@ -480,9 +571,14 @@ int main(void) {
         /* Check the DMA once per pass so UART processing continues during SPI. */
         service_spi_dma(now);
         service_setpoint_reply(&monitor, now);
+        service_pid_reply(&monitor, now);
         if (!spi_dma_active && (uint32_t)(now - last_sample) >= MAGLEV_SAMPLE_PERIOD_MS) {
             last_sample = now;
-            start_spi_dma(now);
+            start_spi_dma(now, false);
+        } else if (!spi_dma_active && !monitor.command_pending &&
+                   (uint32_t)(now - last_pid) >= (monitor.pid_pending ? 25u : PID_POLL_MS)) {
+            last_pid = now;
+            start_spi_dma(now, true);
         }
         monitor.uart_errors = rx_errors + uart_tx_failures;
         char byte;

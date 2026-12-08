@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Final acquisition, position conversion, pipelined PID, PWM, and communication source record.">
+<meta name="description" content="Runtime PID gains, validated SPI readback, and the final 48 MHz timing correction.">
 
 <title>FPGA Design – E155 Magnetic Levitation</title>
 <style>
@@ -167,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#pipelined-position-and-pid" id="toc-pipelined-position-and-pid" class="nav-link" data-scroll-target="#pipelined-position-and-pid">Pipelined position and PID</a></li>
   <li><a href="#spi-telemetry-and-pins" id="toc-spi-telemetry-and-pins" class="nav-link" data-scroll-target="#spi-telemetry-and-pins">SPI telemetry and pins</a></li>
   <li><a href="#pwm-output" id="toc-pwm-output" class="nav-link" data-scroll-target="#pwm-output">PWM output</a></li>
-  <li><a href="#verification-and-earlier-hdl" id="toc-verification-and-earlier-hdl" class="nav-link" data-scroll-target="#verification-and-earlier-hdl">Verification and earlier HDL</a></li>
+  <li><a href="#timing-and-verification" id="toc-timing-and-verification" class="nav-link" data-scroll-target="#timing-and-verification">Timing and verification</a></li>
   </ul>
 </nav>
     </div>
@@ -183,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Final acquisition, position conversion, pipelined PID, PWM, and communication source record.
+    Runtime PID gains, validated SPI readback, and the final 48 MHz timing correction.
   </div>
 </div>
 
@@ -202,7 +202,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="feedback-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="feedback-implementation">Feedback implementation</h2>
-<p>The UPduino iCE40UP5K reads the Hall sensors through the MCP3204, converts their difference to position counts, runs PID, and generates PWM. The team confirms successful physical levitation. The final implementation workspace is <code>final_test1/fpga/</code>.</p>
+<p>The current PID-capable FPGA is <strong>fpga/pwm_sweeper2</strong>, based on the working <code>fpga/pwm_sweeper</code>. It reads two Hall channels through the MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. The original working source remains preserved.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -214,55 +214,56 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>Top</td>
-<td><a href="final_test1/fpga/pwm_sweeper/top.sv">top.sv</a></td>
-<td>Connects acquisition, conversion, PID, target, PWM, and saved SPI link</td>
+<td><a href="fpga/pwm_sweeper2/top.sv">top.sv</a></td>
+<td>Acquisition, conversion, PID, target, and runtime gain connections</td>
 </tr>
 <tr class="even">
 <td>ADC</td>
-<td><a href="final_test1/fpga/pwm_sweeper/adc_spi.sv">adc_spi.sv</a></td>
-<td>Alternating channels, sampling states, and 12-bit difference</td>
+<td><a href="fpga/pwm_sweeper2/adc_spi.sv">adc_spi.sv</a></td>
+<td>Alternating channels and fixed bit destinations on the original sample edges</td>
 </tr>
 <tr class="odd">
 <td>Conversion</td>
-<td><a href="final_test1/fpga/pwm_sweeper/pipelined_conversion.sv">pipelined_conversion.sv</a></td>
-<td>Integer reciprocal conversion and completion signal</td>
+<td><a href="fpga/pwm_sweeper2/pipelined_conversion.sv">pipelined_conversion.sv</a></td>
+<td>Reciprocal position conversion with shorter comparison paths</td>
 </tr>
 <tr class="even">
 <td>PID</td>
-<td><a href="final_test1/fpga/pwm_sweeper/pipelined_pid_controller.sv">pipelined_pid_controller.sv</a></td>
-<td>DSP-based arithmetic and bounded duty</td>
+<td><a href="fpga/pwm_sweeper2/pipelined_pid_controller.sv">pipelined_pid_controller.sv</a></td>
+<td>Runtime gain registers, DSP arithmetic, and bounded duty</td>
 </tr>
 <tr class="odd">
-<td>Saved SPI link</td>
-<td><a href="final_test1/fpga/pwm_sweeper/gap_link.sv">gap_link.sv</a></td>
-<td>Earlier 112-bit telemetry and acknowledged target protocol</td>
+<td>MCU interface</td>
+<td><a href="fpga/pwm_sweeper2/mcu_interface.sv">mcu_interface.sv</a></td>
+<td>Ordinary 24-bit position packets and 152-bit PID packets</td>
 </tr>
 <tr class="even">
 <td>PWM</td>
-<td><a href="final_test1/fpga/pwm_sweeper/pwm.sv">pwm.sv</a></td>
-<td>256-level output with nine-clock prescaler</td>
+<td><a href="fpga/pwm_sweeper2/pwm.sv">pwm.sv</a></td>
+<td>Unchanged 256-level drive</td>
 </tr>
 <tr class="odd">
 <td>Constraints</td>
-<td><a href="final_test1/fpga/pwm_sweeper/pins.pcf">pins.pcf</a></td>
-<td>Final signal assignments</td>
+<td><a href="fpga/pwm_sweeper2/pins.pcf">pins.pcf</a></td>
+<td>Current wiring</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="adc-acquisition" class="level2">
 <h2 class="anchored" data-anchor-id="adc-acquisition">ADC acquisition</h2>
-<p>Two Hall outputs connect to MCP3204 CH0 and CH1. The FPGA alternates channels and forms a 12-bit difference. Default sampling and transaction parameters are <strong>9600</strong> and <strong>24</strong> counts. Longer sampling improved position-readout stability during development. These parameters do not themselves establish a measured acquisition frequency.</p>
+<p>Hall sensors connect to MCP3204 CH0/CH1. Acquisition uses sampling and transaction defaults of <strong>9600</strong> and <strong>24</strong> counts. The timing correction decodes ADC data counts 7 through 18 into fixed bit destinations, replacing the variable packed-array write that produced the critical path. Capture edges and sampling intervals are unchanged.</p>
 </section>
 <section id="pipelined-position-and-pid" class="level2">
 <h2 class="anchored" data-anchor-id="pipelined-position-and-pid">Pipelined position and PID</h2>
-<p>The converter calculates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>511630</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">p=\lfloor511630/(433+v_\Delta)\rfloor</annotation></semantics></math>, returning a 16-bit internal position count. Its <code>conversion_stable</code> signal marks a complete conversion for feedback.</p>
-<p>The final checked-in PID coefficients are <strong>KP 2000, KI 100, KD 14000</strong>. The derivative uses error history in this revision. DSP helper modules implement multiplication/accumulation and addition/subtraction. The output is scaled and limited to 0–255. These gains depend on the fixed-point arithmetic and cadence and are not continuous-time gains in physical units.</p>
-<p>The saved top sweeps targets from <strong>240 to 325 counts</strong> after reset. Its <code>gap_link</code> can switch to a manually requested goal and ramp by one count per 1,524,288 clocks, approximately 31.8 ms at 48 MHz. This describes the saved 112-bit implementation; the local MCU’s 24-bit revision instead steps transmitted targets in software.</p>
+<p>Position remains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>511630</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">p=\lfloor511630/(433+v_\Delta)\rfloor</annotation></semantics></math>, with 16-bit internal counts and a conversion-complete signal. Parallel comparisons shorten the quotient-decision path without changing conversion latency.</p>
+<p>Default gains are <strong>Kp 1800, Ki 1000, Kd 15000</strong>, using the controller’s integer scaling. Runtime requests accept <strong>0-32767</strong> for each coefficient. The FPGA applies all three together while the PID pipeline is idle, retains the integral accumulator, and leaves the target and calculation schedule intact.</p>
+<p>Gains are initialized at configuration as well as reset. This corrects the earlier startup case where configuration without an external reset pulse could leave gains at zero. Reset restores the compiled defaults.</p>
 </section>
 <section id="spi-telemetry-and-pins" class="level2">
 <h2 class="anchored" data-anchor-id="spi-telemetry-and-pins">SPI telemetry and pins</h2>
-<p><strong>The saved <code>top.sv</code> / <code>gap_link.sv</code> interface uses seven 16-bit words (112 clocks) and is not compatible with the current local three-byte MCU source.</strong> The 112-bit interface includes a header, XOR checksum, command ID, and acknowledgment. The MCU expects duty plus position in 24 bits and does not receive acknowledgment. Archive the matching bench HDL/bitstream with the MCU for reproducibility; see <a href="./final-report.html#source-reproducibility">the final report</a>.</p>
+<p>Ordinary position transfers remain <strong>24 bits</strong>: duty plus position on MISO; ignored byte plus target on MOSI. Position targets commit at the next CS falling edge and have no readback acknowledgment.</p>
+<p>Extended gain transactions are <strong>152 bits / 19 bytes</strong>, preserving the ordinary target prefix. The FPGA checks length, opcode, request ID, ID complement, checksum, trailer, and gain bounds before staging a write. It returns the applied request ID, active gains, pending flag, and checksum. Telemetry is snapshotted at CS falling; write acknowledgment appears in a later query.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -277,7 +278,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>MCU SCK / CS / MISO / MOSI</td>
-<td>21 / 20 / 12 / 26</td>
+<td>21 / 20 / 12 / 10</td>
 </tr>
 <tr class="odd">
 <td>PWM</td>
@@ -289,16 +290,18 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Midpoint PWM pad 10 and earlier pad 36 are historical. Use the constraints belonging to the programmed bitstream.</p>
+<p>STM32 CS is <strong>PA11</strong>. Earlier PA12/P26 assignments describe prior revisions. P10 is now MCU MOSI; midpoint drawings that label P10 as PWM are historical.</p>
 </section>
 <section id="pwm-output" class="level2">
 <h2 class="anchored" data-anchor-id="pwm-output">PWM output</h2>
-<p>The nominal period is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>256</mn><mo>=</mo><mn>2304</mn></mrow><annotation encoding="application/x-tex">9\times256=2304</annotation></semantics></math> FPGA clocks, approximately <strong>20.8 kHz at 48 MHz</strong>. A duty command <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> gives ideal duty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">100u/256</annotation></semantics></math> percent. These are source calculations rather than new oscilloscope measurements.</p>
+<p>The unchanged PWM period is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>256</mn><mo>=</mo><mn>2304</mn></mrow><annotation encoding="application/x-tex">9\times256=2304</annotation></semantics></math> FPGA clocks, approximately <strong>20.8 kHz at 48 MHz</strong>. Duty is ideally <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">u/256</annotation></semantics></math> for an 8-bit command. These are source calculations, not new scope measurements.</p>
 </section>
-<section id="verification-and-earlier-hdl" class="level2">
-<h2 class="anchored" data-anchor-id="verification-and-earlier-hdl">Verification and earlier HDL</h2>
-<p>The existing <code>tb_gap_link</code> bench tests the saved 112-bit framing, checksum, acknowledgment, ramp, and reset behavior. <code>tb_pipelined_conversion</code> checks all 4096 ADC codes, completion timing, and restart behavior. Commands are in the <a href="final_test1/README.md">final workspace README</a>. Those tests do not validate a different 24-bit receiver.</p>
-<p>The root <code>fpga/rtl</code> current-PI application and root <code>fpga/pwm_sweeper</code> duty-only monitor are earlier revisions. Their timing and resource counts are not final-build measurements.</p>
+<section id="timing-and-verification" class="level2">
+<h2 class="anchored" data-anchor-id="timing-and-verification">Timing and verification</h2>
+<p>The final recorded <strong>Jacquard/Slang</strong> build achieved <strong>51.58 MHz</strong> against the unchanged <strong>48 MHz</strong> target, with zero errors. A separate native Yosys/nextpnr routed build achieved <strong>49.92 MHz</strong>. These are tool timing estimates rather than changes to the operating clock.</p>
+<p>Recorded checks include synthesized SPI protocol and controller-register regressions, a <strong>66-cell ADC equivalence proof</strong> against the bounded original reference, and the earlier <strong>83-cell converter proof</strong>. The ADC reference explicitly restricts writes to valid data counts 7-18. These checks do not constitute a full PID arithmetic-equivalence result or physical tuning test.</p>
+<p>Download the <a href="assets/final-build/pwm_sweeper2-jacquard-verified.zip">verified Jacquard source archive</a>, <a href="assets/final-build/jacquard-top.bin">bitstream</a>, and <a href="assets/final-build/jacquard-verification.json">verification manifest</a>. Build and test commands are in the <a href="fpga/pwm_sweeper2/README.md">variant README</a>. The recorded verification did not flash a board; the new tuning revision needs its own powered bench confirmation.</p>
+<p>The former <code>final_test1/fpga/pwm_sweeper/gap_link.sv</code> seven-word protocol is historical. Use the matching <code>pwm_sweeper2</code>, STM32, and ESP32 revisions for the current interface.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./mcu.html">MCU</a> | <a href="./results.html">Results</a></p>
 
 

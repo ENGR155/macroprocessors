@@ -163,8 +163,8 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#final-specification-and-evidence-record" id="toc-final-specification-and-evidence-record" class="nav-link active" data-scroll-target="#final-specification-and-evidence-record">Final specification and evidence record</a>
   <ul class="collapse">
-  <li><a href="#final-interface-and-operating-outcome" id="toc-final-interface-and-operating-outcome" class="nav-link" data-scroll-target="#final-interface-and-operating-outcome">Final interface and operating outcome</a></li>
-  <li><a href="#original-proposal-record" id="toc-original-proposal-record" class="nav-link" data-scroll-target="#original-proposal-record">Original proposal record</a></li>
+  <li><a href="#current-interface" id="toc-current-interface" class="nav-link" data-scroll-target="#current-interface">Current interface</a></li>
+  <li><a href="#original-proposal-comparison" id="toc-original-proposal-comparison" class="nav-link" data-scroll-target="#original-proposal-comparison">Original proposal comparison</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -196,9 +196,9 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="../documentation.html">Documentation</a> / Technical guide</p>
 <section id="final-specification-and-evidence-record" class="level1">
 <h1>Final specification and evidence record</h1>
-<p>The team confirms that the physical levitator works and <strong>the website passes all website specifications</strong>. This supersedes the November report’s pending website integration status. See the <a href="../final-report.html">final report</a> and <a href="../results.html">results</a>.</p>
-<section id="final-interface-and-operating-outcome" class="level2">
-<h2 class="anchored" data-anchor-id="final-interface-and-operating-outcome">Final interface and operating outcome</h2>
+<p>The team previously confirmed working physical levitation and a passing position dashboard. The latest source revision adds runtime PID tuning to address the proposal’s web gain-update requirement. See the <a href="../final-report.html">final report</a>, <a href="../web.html">web interface</a>, and <a href="../results.html">results</a>.</p>
+<section id="current-interface" class="level2">
+<h2 class="anchored" data-anchor-id="current-interface">Current interface</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -208,52 +208,57 @@ ul.task-list li input[type="checkbox"] {
 <thead>
 <tr class="header">
 <th>Item</th>
-<th>Outcome</th>
+<th>Current implementation</th>
 <th>Evidence</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Physical levitation</td>
-<td>Working</td>
-<td>Team’s final confirmation</td>
+<td>Working baseline</td>
+<td>Team’s earlier hardware confirmation and demonstration video</td>
 </tr>
 <tr class="even">
-<td>Website specifications</td>
-<td>All pass</td>
-<td>Team’s final acceptance confirmation</td>
-</tr>
-<tr class="odd">
-<td>Position target entry</td>
-<td>Implemented, 240–325 internal counts</td>
+<td>Position target</td>
+<td>240-325 internal counts</td>
 <td>Dashboard and target API</td>
 </tr>
-<tr class="even">
-<td>Live position, target, and PWM</td>
-<td>Implemented</td>
-<td>Dashboard traces and telemetry</td>
-</tr>
 <tr class="odd">
-<td>CSV export</td>
-<td>Implemented</td>
-<td>Rolling 60-second data window</td>
+<td>Live plots</td>
+<td>Position, target, PWM; 30 Hz request target</td>
+<td>Dashboard source and scheduling regressions</td>
 </tr>
 <tr class="even">
-<td>PID display and controls</td>
-<td>Removed</td>
-<td>Final dashboard requirement</td>
+<td>CSV</td>
+<td>Rolling 60-second export</td>
+<td>Dashboard regression</td>
 </tr>
 <tr class="odd">
-<td>Local Wi-Fi operation</td>
-<td>Implemented</td>
-<td>ESP32 access point and embedded page</td>
+<td>PID readback</td>
+<td>Actual FPGA Kp/Ki/Kd and applied ID</td>
+<td>Extended SPI response and MCU validation</td>
+</tr>
+<tr class="even">
+<td>PID update</td>
+<td>All three gains, 0-32767, applied at an idle boundary</td>
+<td>FPGA/MCU protocol checks and dashboard POST tests</td>
+</tr>
+<tr class="odd">
+<td>Local operation</td>
+<td>ESP32 access point; runtime UART at 500000 baud</td>
+<td>Current source configuration</td>
+</tr>
+<tr class="even">
+<td>Latest powered PID demonstration</td>
+<td>Not established by recorded software checks</td>
+<td>Requires matching FPGA/MCU/ESP32 bench confirmation</td>
 </tr>
 </tbody>
 </table>
-<p>The local MCU reports estimated target values and does not receive a hardware acknowledgment. Its 24-bit protocol differs from the saved 112-bit FPGA link; the <a href="../final-report.html#source-reproducibility">source record</a> explains this archive issue.</p>
+<p>The current matching source set is <code>fpga/pwm_sweeper2</code> plus <code>final_test1/mcu</code> and the ESP32 sketch. Ordinary position packets remain 24 bits with software-estimated targets. Gain transactions are 152 bits with checksum and validated acknowledgment. The older 112-bit <code>gap_link</code> is historical, not the current target.</p>
 </section>
-<section id="original-proposal-record" class="level2">
-<h2 class="anchored" data-anchor-id="original-proposal-record">Original proposal record</h2>
+<section id="original-proposal-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="original-proposal-comparison">Original proposal comparison</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -264,39 +269,38 @@ ul.task-list li input[type="checkbox"] {
 <tr class="header">
 <th>ID</th>
 <th>Original commitment</th>
-<th>Final report treatment</th>
+<th>Current treatment</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>P1</td>
-<td>10 g moving mass; five webpage-commanded 20–10–20 mm round trips without contact</td>
-<td>Working levitation confirmed; final mass, measured gaps, and round-trip record not supplied</td>
+<td>10 g; five web-commanded 20-10-20 mm round trips without contact</td>
+<td>Working baseline confirmed; final measured mass, gaps, and round-trip record not supplied</td>
 </tr>
 <tr class="even">
 <td>E1</td>
-<td>Five round trips within ±5 mm of each requested endpoint</td>
-<td>No independent endpoint measurements supplied</td>
+<td>Five round trips within +/-5 mm of each endpoint</td>
+<td>No independent endpoint dataset supplied</td>
 </tr>
 <tr class="odd">
 <td>P2</td>
-<td>Requested/estimated gap, current, and fault state with no visible latency</td>
-<td>Final interface plots position counts, target, and PWM with communication status; no measured current channel or numerical latency supplied</td>
+<td>Requested/estimated gap, current, fault state with no visible latency</td>
+<td>Current plots use position counts, targets, PWM, and communication status; no measured current channel or numerical latency dataset supplied</td>
 </tr>
 <tr class="even">
 <td>P3</td>
-<td>Webpage updates to position PI constants</td>
-<td>Final dashboard deliberately omits PID display and controls</td>
+<td>Web updates to position PI constants</td>
+<td>Implemented as runtime Kp/Ki/Kd updates, FPGA readback, and matching-ID confirmation; powered tuning acceptance remains separate</td>
 </tr>
 <tr class="odd">
 <td>E2</td>
-<td>Visibly noticeable webpage-controlled motion across controllable range</td>
-<td>Working project and final website confirmed; no range video or measured displacement supplied</td>
+<td>Visibly noticeable web-controlled movement</td>
+<td>Baseline working project and demonstration available; no calibrated displacement record supplied</td>
 </tr>
 </tbody>
 </table>
-<p>The original proposal is preserved rather than retroactively rewritten. Website acceptance applies to the completed interface described above. It is not a claim that removed proposal features or unspecified physical measurements were independently verified.</p>
-<p>Further characterization can record calibrated distance, actual timing, hold duration, current, temperature, and shutdown behavior. No results for those quantities are fabricated in the final report.</p>
+<p>The original proposal is preserved. This update corrects the previous statement that PID controls were deliberately omitted from the final scope. Source and timing checks establish the new feature’s implementation without assigning unmeasured physical performance.</p>
 
 
 </section>

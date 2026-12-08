@@ -1,0 +1,23 @@
+{
+  "revision": "fixed-adc-selection-20261207",
+  "toolchain": "Jacquard, Slang frontend, UPduino v3.1",
+  "clock_target_mhz": 48,
+  "routed_max_mhz": 51.58,
+  "bitstream_file": "jacquard-top.bin",
+  "bitstream_sha256": "25eb9b678eea6044c6d413291cf085d2cf0fff0bdacc906ebf099918927fdc7a",
+  "source_archive": "pwm_sweeper2-jacquard-verified.zip",
+  "source_sha256": {
+    "top.sv": "8a421373279284aedbd3e064974b93c59a344521c139fd246c7f06b15c3e8271",
+    "adc_spi.sv": "aaab43a0bcedd3f790783ad806d5f5ba0be317797e8825c4155b36a5a31d56a9",
+    "counter.sv": "bd465f19e8137a7dff6fe8bc3163958d9da92b8cf17775d11143fb06e72de737",
+    "dsp_addsub.sv": "3d4847adf14e4a391f7434b598df7e76c0f48bd25e2d73f27e9acf9d43a70e0f",
+    "dsp_mac.sv": "10a87144190f2d20315c20e74fa92faa71c0e69f5545d4eaa60183acb24966e8",
+    "pipelined_conversion.sv": "040b0b5b72b411d9bbcc979e075a9e76f8d07bb6a593207f2677d3c98492b473",
+    "pipelined_pid_controller.sv": "736e173a7fd8f593e25c7d89b4b739d7c818cfc13eaf870cd2576e276478be66",
+    "pwm.sv": "52f7b77cfb9223f653006ddbbceb381fab0a7b798603b14abc8c0cd348187477",
+    "mcu_interface.sv": "696c173273b20e6dc25e895b15eb1927a02859118048e43922f9b0ccadf22fa0",
+    "pins.pcf": "7ae1bfe748dd3fe13d998d267add811888508068a22d81a534246ff59e33bbc2"
+  },
+  "adc_equivalence": "66 cells proven against bounded original capture reference; valid data counts 7..18; see run_rtl_checks.ps1",
+  "hardware_flashed_by_agent": false
+}

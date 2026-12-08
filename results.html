@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Final levitation and website acceptance, implementation parameters, and evidence boundaries.">
+<meta name="description" content="Working levitation baseline, runtime PID tuning, 30 Hz dashboard scheduling, and passing 48 MHz FPGA timing.">
 
 <title>Results – E155 Magnetic Levitation</title>
 <style>
@@ -162,11 +162,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#final-outcome" id="toc-final-outcome" class="nav-link active" data-scroll-target="#final-outcome">Final outcome</a></li>
+  <li><a href="#project-outcome-and-latest-specification-update" id="toc-project-outcome-and-latest-specification-update" class="nav-link active" data-scroll-target="#project-outcome-and-latest-specification-update">Project outcome and latest specification update</a></li>
   <li><a href="#implementation-parameters" id="toc-implementation-parameters" class="nav-link" data-scroll-target="#implementation-parameters">Implementation parameters</a></li>
-  <li><a href="#specification-record" id="toc-specification-record" class="nav-link" data-scroll-target="#specification-record">Specification record</a></li>
-  <li><a href="#development-evidence" id="toc-development-evidence" class="nav-link" data-scroll-target="#development-evidence">Development evidence</a></li>
-  <li><a href="#reproducibility-and-further-characterization" id="toc-reproducibility-and-further-characterization" class="nav-link" data-scroll-target="#reproducibility-and-further-characterization">Reproducibility and further characterization</a></li>
+  <li><a href="#recorded-fpga-and-software-verification" id="toc-recorded-fpga-and-software-verification" class="nav-link" data-scroll-target="#recorded-fpga-and-software-verification">Recorded FPGA and software verification</a></li>
+  <li><a href="#specification-comparison-and-history" id="toc-specification-comparison-and-history" class="nav-link" data-scroll-target="#specification-comparison-and-history">Specification comparison and history</a></li>
   </ul>
 </nav>
     </div>
@@ -182,7 +181,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Final levitation and website acceptance, implementation parameters, and evidence boundaries.
+    Working levitation baseline, runtime PID tuning, 30 Hz dashboard scheduling, and passing 48 MHz FPGA timing.
   </div>
 </div>
 
@@ -199,9 +198,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="final-outcome" class="level2">
-<h2 class="anchored" data-anchor-id="final-outcome">Final outcome</h2>
-<p><strong>Physical levitation works, and the website passes all website specifications</strong>, as confirmed by the team for the completed project. The final system integrates Hall sensing, FPGA feedback and PWM, STM32 communication, and the ESP32 dashboard. The <a href="./final-report.html">final report</a> describes its operation and design decisions.</p>
+<section id="project-outcome-and-latest-specification-update" class="level2">
+<h2 class="anchored" data-anchor-id="project-outcome-and-latest-specification-update">Project outcome and latest specification update</h2>
+<p>The team confirmed successful physical levitation and acceptance of the position dashboard. The latest revision adds <strong>runtime PID tuning with actual FPGA gain readback</strong>, addressing the proposal’s web gain-update requirement. It also retains the <strong>30 Hz browser request target</strong> and <strong>500000-baud</strong> MCU-ESP32 UART.</p>
+<p><a href="https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5">Watch the team’s levitation demonstration</a>. The existing demonstration establishes the reported project baseline; the recorded verification does not establish a powered test of the latest PID-capable revision.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -210,40 +210,54 @@ ul.task-list li input[type="checkbox"] {
 </colgroup>
 <thead>
 <tr class="header">
-<th>Result</th>
-<th>Final status</th>
-<th>Evidence</th>
+<th>Feature</th>
+<th>Current result</th>
+<th>Basis</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Actual levitation</td>
-<td>Working</td>
-<td>Team’s final hardware confirmation</td>
+<td>Levitation and position dashboard</td>
+<td>Working accepted baseline</td>
+<td>Team confirmation and supplied demonstration link</td>
 </tr>
 <tr class="even">
-<td>Website specifications</td>
-<td>All pass</td>
-<td>Team’s final acceptance confirmation</td>
+<td>Position target and plots</td>
+<td>Implemented</td>
+<td>240-325-count input, target/position/PWM plots</td>
 </tr>
 <tr class="odd">
-<td>Position control interface</td>
+<td>Runtime PID tuning</td>
 <td>Implemented</td>
-<td>Target input and HTTP/UART SET path</td>
+<td>Gain fields, POST route, extended SPI, atomic gain commit</td>
 </tr>
 <tr class="even">
-<td>Live plots and export</td>
+<td>Applied gain confirmation</td>
 <td>Implemented</td>
-<td>Position/target/PWM traces and rolling CSV</td>
+<td>Actual FPGA ID and Kp/Ki/Kd must match</td>
 </tr>
 <tr class="odd">
-<td>PID controls/display</td>
-<td>Removed from final dashboard</td>
-<td>Dashboard source</td>
+<td>Default-gain startup fix</td>
+<td>Verified in recorded register tests</td>
+<td>1800 / 1000 / 15000 initialize at configuration and reset</td>
+</tr>
+<tr class="even">
+<td>30 Hz scheduling</td>
+<td>Software target verified by regressions</td>
+<td>One request at a time; reply duration included</td>
+</tr>
+<tr class="odd">
+<td>CSV export</td>
+<td>Implemented</td>
+<td>Rolling 60-second window</td>
+</tr>
+<tr class="even">
+<td>Powered tuning acceptance</td>
+<td>Separate from the preceding results</td>
+<td>No new powered test in the recorded update</td>
 </tr>
 </tbody>
 </table>
-<p>This final update supersedes earlier statements that web control and physical telemetry integration were still pending. It does not introduce a new measured mass, gap, hold-duration, latency, current, or thermal dataset.</p>
 </section>
 <section id="implementation-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="implementation-parameters">Implementation parameters</h2>
@@ -256,130 +270,147 @@ ul.task-list li input[type="checkbox"] {
 <thead>
 <tr class="header">
 <th>Quantity</th>
-<th>Value</th>
+<th>Current value</th>
 <th>Interpretation</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>User target range</td>
-<td>240–325 counts, inclusive</td>
-<td>Internal controller units</td>
+<td>Target range</td>
+<td>240-325 counts</td>
+<td>Internal units, not calibrated mm</td>
 </tr>
 <tr class="even">
-<td>ADC width</td>
-<td>12 bits</td>
-<td>4096 possible ADC codes</td>
+<td>ADC width / position field</td>
+<td>12 bits / 16 bits</td>
+<td>Representation width does not increase ADC resolution</td>
 </tr>
 <tr class="odd">
-<td>Position field</td>
-<td>16 bits</td>
-<td>Wider representation; not increased ADC resolution</td>
+<td>PWM</td>
+<td>256 levels; 2304 FPGA clocks</td>
+<td>About 20.8 kHz at 48 MHz, calculated</td>
 </tr>
 <tr class="even">
-<td>PWM levels</td>
-<td>256</td>
-<td>Duty <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">u/256</annotation></semantics></math></td>
-</tr>
-<tr class="odd">
-<td>PWM period</td>
-<td>2304 FPGA clocks</td>
-<td>About 20.8 kHz at assumed 48 MHz; calculated</td>
-</tr>
-<tr class="even">
-<td>MCU polling</td>
-<td>25 ms</td>
-<td>Nominally 40 Hz</td>
+<td>MCU position polling</td>
+<td>25 ms / 40 Hz nominal</td>
+<td>Independent of FPGA feedback</td>
 </tr>
 <tr class="odd">
 <td>SPI clock</td>
 <td>125 kHz nominal</td>
-<td>MCU source configuration</td>
+<td>Unchanged</td>
 </tr>
 <tr class="even">
-<td>ESP runtime UART</td>
-<td>125000 baud, 8N1</td>
-<td>Separate from USB diagnostics</td>
+<td>Position / PID packet</td>
+<td>3 bytes / 19 bytes</td>
+<td>24 clocks / 152 clocks</td>
 </tr>
 <tr class="odd">
-<td>Browser polling delay</td>
-<td>100 ms after response</td>
-<td>Not the feedback period</td>
+<td>Gain readback polling</td>
+<td>250 ms</td>
+<td>Runs between position polls</td>
 </tr>
 <tr class="even">
-<td>Plot / CSV window</td>
+<td>PID confirmation timeout</td>
+<td>200 ms</td>
+<td>Requires matching applied ID and all gains</td>
+</tr>
+<tr class="odd">
+<td>PID defaults</td>
+<td>1800 / 1000 / 15000</td>
+<td>Initialized at configuration and reset</td>
+</tr>
+<tr class="even">
+<td>Allowed gains</td>
+<td>0-32767 each</td>
+<td>Integer scale</td>
+</tr>
+<tr class="odd">
+<td>Runtime UART</td>
+<td>500000 baud, 8N1</td>
+<td>STM32 and ESP32 must match</td>
+</tr>
+<tr class="even">
+<td>Browser target</td>
+<td>30 requests/s</td>
+<td>Approximately 33.3 ms including reply time</td>
+</tr>
+<tr class="odd">
+<td>Failed-request retry</td>
+<td>500 ms</td>
+<td>No request backlog</td>
+</tr>
+<tr class="even">
+<td>Plot/CSV window</td>
 <td>60 s</td>
-<td>Rolling dashboard history</td>
-</tr>
-<tr class="odd">
-<td>ESP reply timeout</td>
-<td>360 ms</td>
-<td>Communication deadline</td>
-</tr>
-<tr class="even">
-<td>Checked-in PID gains</td>
-<td>2000 / 100 / 14000</td>
-<td>Integer RTL parameters</td>
+<td>Rolling history</td>
 </tr>
 </tbody>
 </table>
-<p>These values come from source rather than new scope or physical measurements.</p>
+<p>Physical achieved Wi-Fi rate, calibrated gap, mass, duration, current, and temperature are not inferred from source settings.</p>
 </section>
-<section id="specification-record" class="level2">
-<h2 class="anchored" data-anchor-id="specification-record">Specification record</h2>
-<p>The <a href="./docs/checkoff.html">checkoff record</a> records the final website acceptance and preserves the original proposal separately. Original commitments included 10 g, 10–20 mm movement, current/fault plots, and web gain changes. The final dashboard uses internal counts and omits PID controls. The final statement that website specifications pass does not independently document the original physical endpoint tests or removed features.</p>
-</section>
-<section id="development-evidence" class="level2">
-<h2 class="anchored" data-anchor-id="development-evidence">Development evidence</h2>
+<section id="recorded-fpga-and-software-verification" class="level2">
+<h2 class="anchored" data-anchor-id="recorded-fpga-and-software-verification">Recorded FPGA and software verification</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Stage</th>
-<th>Observation</th>
+<th>Check</th>
+<th>Recorded result</th>
+<th>Scope</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>November 7 SPI bring-up</td>
-<td>Team received 165 (<code>0xA5</code>) in the standalone byte test</td>
+<td>Jacquard/Slang routed build</td>
+<td><strong>51.58 MHz achieved, 48 MHz required</strong>; zero errors</td>
+<td>Downloaded verified source archive and bitstream</td>
 </tr>
 <tr class="even">
-<td>November 15 midpoint</td>
-<td>Printed assembly, Hall/ADC wiring, MOSFET/PWM experiments, and diagrams</td>
+<td>Separate native Yosys/nextpnr build</td>
+<td><strong>49.92 MHz</strong> final routed timing</td>
+<td>Separate build output; same 48 MHz target</td>
 </tr>
 <tr class="odd">
-<td>November 17 sensing update</td>
-<td>Longer sampling stabilized position readout</td>
+<td>Synthesized SPI/register regressions</td>
+<td>Passed</td>
+<td>Packet validation, readback, bounds, duplicates, pending writes, atomic gain updates, startup/reset</td>
 </tr>
 <tr class="even">
-<td>November 20–21 coil tuning</td>
-<td>Approximately 350 turns, 28 AWG, 7.3 Ω; early damping followed by growing oscillation</td>
+<td>ADC equivalence</td>
+<td><strong>66 cells, zero unproven</strong></td>
+<td>Original reference bounded to valid inner-array data counts 7-18</td>
 </tr>
 <tr class="odd">
-<td>November 30 control update</td>
-<td>Team reported stable levitation with pipelined conversion/PID</td>
+<td>Converter equivalence</td>
+<td>Earlier <strong>83-cell</strong> proof remains applicable</td>
+<td>Unchanged conversion result and latency</td>
 </tr>
 <tr class="even">
-<td>December 3 interface work</td>
-<td>ESP32 port and position dashboard; PID controls/display removed</td>
+<td>STM32 PID simulator</td>
+<td><strong>48 assertions passed</strong></td>
+<td>Protocol, serialization, corrupt readback, matching IDs/values, timeout, ID wrap</td>
 </tr>
 <tr class="odd">
-<td>Final confirmation</td>
-<td>Levitation works; website passes all website specifications</td>
+<td>Dashboard, gain POST, and scheduling</td>
+<td>Passed in recorded update</td>
+<td>Validation, readback, input preservation, header freshness, 30 Hz scheduler</td>
 </tr>
 </tbody>
 </table>
-<p>The earlier approximately 28 mA / 0.34 W sweep used the small electromagnet and does not measure the later coil’s operating power. Older <a href="./docs/verification.html">October verification</a> and recorded simulator results remain evidence for their respective source revisions.</p>
+<p>The recorded checks are in the <a href="fpga/pwm_sweeper2/README.md">PID variant guide</a>. The <a href="assets/final-build/pwm_sweeper2-jacquard-verified.zip">source archive</a>, <a href="assets/final-build/jacquard-top.bin">bitstream</a>, and <a href="assets/final-build/jacquard-verification.json">manifest</a> identify the actual Jacquard build. Tool maximum frequency is timing margin, not an increase in the operating clock.</p>
+<p>The prior 46.62 MHz and 41.51 MHz failures were addressed by fixed ADC bit destinations and shorter converter comparisons without changing ADC capture edges, conversion latency, PWM, or PID cadence. A startup-default correction also prevents zero gain registers when configuration occurs without an external reset pulse.</p>
+<p>The recorded environment could not launch the ESP32 compiler because of Windows’s Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification. This does not claim a full arithmetic-equivalence proof or a flashed/bench-tested PID revision.</p>
 </section>
-<section id="reproducibility-and-further-characterization" class="level2">
-<h2 class="anchored" data-anchor-id="reproducibility-and-further-characterization">Reproducibility and further characterization</h2>
-<p>Documentation checks were run for this revision. The Quarto render completed, and the embedded dashboard freshness check passed. The existing dashboard regression stopped at its assertion that MCU telemetry must omit PID constants: the local MCU still contains the legacy field. This is a source regression finding, separate from the team’s final website acceptance. The working firmware and HDL were not changed to make this documentation check pass.</p>
-<p>The current local MCU uses <strong>24-bit SPI</strong>, while the saved FPGA link and its tests use <strong>112-bit SPI</strong>. The final report <a href="./final-report.html#source-reproducibility">identifies the mismatch</a>; this edit preserves the working firmware and HDL. Source-only regression results must be interpreted for the revision they test.</p>
-<p>Independent calibration traces, actual hold duration, final mass, temperature/current logs, final assembly photos, and a demonstration video were not supplied for this revision. These would make the final performance record more quantitative without changing the team’s confirmed operating outcome.</p>
+<section id="specification-comparison-and-history" class="level2">
+<h2 class="anchored" data-anchor-id="specification-comparison-and-history">Specification comparison and history</h2>
+<p>The <a href="./docs/checkoff.html">specification record</a> preserves the original 10 g, 10-20 mm motion, current/fault display, and web tuning commitments. Runtime tuning now implements the gain-update feature; quantitative physical endpoints and measured current remain separate evidence.</p>
+<p>Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet and does not characterize the later coil.</p>
+<p>The previous report’s active-source mismatch is resolved by using <code>fpga/pwm_sweeper2</code> with the current <code>final_test1</code> STM32/ESP32 code. The 112-bit <code>gap_link</code> and legacy <code>pid_defaults</code> assertion describe superseded revisions.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./hardware.html">Hardware</a> | <a href="./documentation.html">Documentation</a></p>
 
 

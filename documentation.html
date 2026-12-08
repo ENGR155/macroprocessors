@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Final report, implementation sources, setup, results, and historical project materials.">
+<meta name="description" content="Current PID-capable source set, final report, verified FPGA downloads, and project history.">
 
 <title>Documentation – E155 Magnetic Levitation</title>
 <style>
@@ -198,10 +198,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#final-report-materials" id="toc-final-report-materials" class="nav-link active" data-scroll-target="#final-report-materials">Final report materials</a></li>
-  <li><a href="#final-workspace-sources" id="toc-final-workspace-sources" class="nav-link" data-scroll-target="#final-workspace-sources">Final workspace sources</a></li>
-  <li><a href="#build-and-documentation-checks" id="toc-build-and-documentation-checks" class="nav-link" data-scroll-target="#build-and-documentation-checks">Build and documentation checks</a></li>
+  <li><a href="#current-sources-and-verified-fpga-downloads" id="toc-current-sources-and-verified-fpga-downloads" class="nav-link" data-scroll-target="#current-sources-and-verified-fpga-downloads">Current sources and verified FPGA downloads</a></li>
+  <li><a href="#build-and-checks" id="toc-build-and-checks" class="nav-link" data-scroll-target="#build-and-checks">Build and checks</a></li>
   <li><a href="#development-record" id="toc-development-record" class="nav-link" data-scroll-target="#development-record">Development record</a></li>
-  <li><a href="#earlier-technical-guides" id="toc-earlier-technical-guides" class="nav-link" data-scroll-target="#earlier-technical-guides">Earlier technical guides</a></li>
   </ul>
 </nav>
     </div>
@@ -217,7 +216,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Final report, implementation sources, setup, results, and historical project materials.
+    Current PID-capable source set, final report, verified FPGA downloads, and project history.
   </div>
 </div>
 
@@ -236,7 +235,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="final-report-materials" class="level2">
 <h2 class="anchored" data-anchor-id="final-report-materials">Final report materials</h2>
-<p>Start with the <strong><a href="./final-report.html">Final Report</a></strong>. It covers the abstract, final outcome, system block diagram, hardware, MCU and FPGA operation, web interface, results, development decisions, and references. The team confirms working levitation and a website that passes all website specifications.</p>
+<p>The <strong><a href="./final-report.html">Final Report</a></strong> describes the levitator, current PID-capable web interface, implementation, and results. The current source set combines <strong>fpga/pwm_sweeper2</strong> with the STM32 and ESP32 under <strong>final_test1</strong>.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -250,7 +249,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./final-report.html">Final Report</a></td>
 </tr>
 <tr class="even">
-<td>Results and final acceptance</td>
+<td>Results and specifications</td>
 <td><a href="./results.html">Results</a> / <a href="./docs/checkoff.html">Specification Record</a></td>
 </tr>
 <tr class="odd">
@@ -262,40 +261,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./mcu.html">MCU</a>, <a href="./fpga.html">FPGA</a>, <a href="./web.html">Web Interface</a></td>
 </tr>
 <tr class="odd">
-<td>Hardware and inventory</td>
-<td><a href="./hardware.html">Hardware</a> / <a href="hardware/final-components.csv">component CSV</a></td>
+<td>Hardware</td>
+<td><a href="./hardware.html">Hardware</a> / <a href="hardware/final-components.csv">component inventory</a></td>
 </tr>
 <tr class="even">
+<td>Demonstration</td>
+<td><a href="https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5">Team’s levitation video</a></td>
+</tr>
+<tr class="odd">
 <td>Team and credits</td>
 <td><a href="./about.html">About</a>, <a href="./references.html">References</a>, <a href="./ai.html">AI Use</a></td>
 </tr>
-<tr class="odd">
-<td>Full source</td>
-<td><a href="https://github.com/ENGR155/macroprocessors">Git repository</a></td>
+<tr class="even">
+<td>Full repository</td>
+<td><a href="https://github.com/ENGR155/macroprocessors">GitHub</a></td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="final-workspace-sources" class="level2">
-<h2 class="anchored" data-anchor-id="final-workspace-sources">Final workspace sources</h2>
-<p>The final runtime workspace is <code>final_test1/</code>. Root-level <code>fpga</code>, <code>mcu</code>, <code>web_monitor</code>, and <code>firmware</code> also contain earlier implementations.</p>
+<section id="current-sources-and-verified-fpga-downloads" class="level2">
+<h2 class="anchored" data-anchor-id="current-sources-and-verified-fpga-downloads">Current sources and verified FPGA downloads</h2>
 <ul>
-<li><a href="final_test1/README.md">Workspace README</a>: ESP32 programming, wiring, and recorded checks.</li>
-<li><a href="final_test1/mcu/src/main.c">STM32 application</a> and <a href="final_test1/mcu/finalprojectsp.emProject">SEGGER project</a>.</li>
-<li><a href="final_test1/fpga/pwm_sweeper/top.sv">FPGA top</a>, <a href="final_test1/fpga/pwm_sweeper/adc_spi.sv">ADC</a>, <a href="final_test1/fpga/pwm_sweeper/pipelined_conversion.sv">conversion</a>, <a href="final_test1/fpga/pwm_sweeper/pipelined_pid_controller.sv">PID</a>, and <a href="final_test1/fpga/pwm_sweeper/pins.pcf">constraints</a>.</li>
-<li><a href="final_test1/fpga/pwm_sweeper/gap_link.sv">Saved 112-bit SPI link</a>.</li>
-<li><a href="final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino">ESP32 sketch</a>, <a href="final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp">server</a>, and <a href="final_test1/web_monitor/esp32/MaglevWebESP32/json_reply.h">reply parser</a>.</li>
-<li><a href="final_test1/web_monitor/dashboard.html">Dashboard HTML</a>, <a href="final_test1/web_monitor/build_dashboard.mjs">header generator</a>, and <a href="final_test1/web_monitor/test_dashboard.mjs">dashboard checks</a>.</li>
-<li><a href="final_test1/fpga/tests/tb_gap_link.sv">SPI testbench</a>, <a href="final_test1/fpga/tests/tb_pipelined_conversion.sv">conversion testbench</a>, and <a href="final_test1/fpga/tests/run.do">ModelSim runner</a>.</li>
+<li><a href="fpga/pwm_sweeper2/README.md">PID-capable FPGA guide</a>, <a href="fpga/pwm_sweeper2/top.sv">top</a>, <a href="fpga/pwm_sweeper2/adc_spi.sv">ADC</a>, <a href="fpga/pwm_sweeper2/pipelined_conversion.sv">position conversion</a>, <a href="fpga/pwm_sweeper2/pipelined_pid_controller.sv">PID</a>, <a href="fpga/pwm_sweeper2/mcu_interface.sv">MCU interface</a>, and <a href="fpga/pwm_sweeper2/pins.pcf">constraints</a>.</li>
+<li><a href="assets/final-build/pwm_sweeper2-jacquard-verified.zip">Verified Jacquard source archive</a>, <a href="assets/final-build/jacquard-top.bin">bitstream</a>, and <a href="assets/final-build/jacquard-verification.json">verification manifest</a>. Recorded timing: 51.58 MHz against a 48 MHz target.</li>
+<li><a href="fpga/pwm_sweeper2/build.ps1">FPGA build script</a> and <a href="fpga/pwm_sweeper2/run_rtl_checks.ps1">synthesized RTL checks</a>.</li>
+<li><a href="final_test1/mcu/src/main.c">STM32 application</a>, <a href="final_test1/mcu/finalprojectsp.emProject">runtime project</a>, <a href="final_test1/mcu/maglev_pid_tests.emProject">PID simulator project</a>, and <a href="final_test1/web_monitor/test_pid_monitor.c">protocol test</a>.</li>
+<li><a href="final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino">ESP32 sketch</a>, <a href="final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp">server</a>, and <a href="final_test1/web_monitor/esp32/MaglevWebESP32/json_reply.h">JSON parser</a>.</li>
+<li><a href="final_test1/web_monitor/dashboard.html">Dashboard HTML</a>, <a href="final_test1/web_monitor/build_dashboard.mjs">header generator</a>, <a href="final_test1/web_monitor/test_dashboard.mjs">dashboard regressions</a>, and <a href="final_test1/web_monitor/test_update_rate.mjs">30 Hz scheduling checks</a>.</li>
+<li><a href="final_test1/README.md">Runtime setup guide</a> and <a href="final_test1/workingcopy/README.md">preserved pre-PID baseline</a>.</li>
 </ul>
-<p><strong>Before a complete rebuild:</strong> the local MCU uses a 24-bit SPI exchange, whereas the saved FPGA top and link tests use 112 bits. The <a href="./final-report.html#source-reproducibility">source reproducibility section</a> documents the difference. A full checkout supplies build dependencies, but the exact matching bench HDL/bitstream must also be retained.</p>
+<p>Use matching revisions: normal position packets are three bytes, extended PID packets are 19 bytes, and runtime UART is 500000 baud. The former <code>final_test1/fpga/pwm_sweeper</code> seven-word interface is a historical alternative. The previous active-source mismatch is resolved by selecting <code>fpga/pwm_sweeper2</code>.</p>
 </section>
-<section id="build-and-documentation-checks" class="level2">
-<h2 class="anchored" data-anchor-id="build-and-documentation-checks">Build and documentation checks</h2>
+<section id="build-and-checks" class="level2">
+<h2 class="anchored" data-anchor-id="build-and-checks">Build and checks</h2>
 <p>From the repository root:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>quarto render</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>node tools<span class="op">/</span>check-site<span class="op">.</span><span class="fu">mjs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>From <code>final_test1</code>, check the embedded dashboard copies with <code>node web_monitor/build_dashboard.mjs --check</code>. Existing dashboard tests also inspect the MCU contract and may expose source differences; they are distinct from the team’s final website acceptance. FPGA build, SEGGER, Arduino, and simulation commands are retained in the workspace README.</p>
+<p>From <code>final_test1</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>node web_monitor<span class="op">/</span>build_dashboard<span class="op">.</span><span class="fu">mjs</span> <span class="op">--</span>check</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>node web_monitor<span class="op">/</span>test_dashboard<span class="op">.</span><span class="fu">mjs</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>node web_monitor<span class="op">/</span>test_update_rate<span class="op">.</span><span class="fu">mjs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>FPGA, SEGGER, and Arduino commands are in the current guides above. A full repository checkout supplies the MCU headers, startup code, and linker support. The verified FPGA downloads identify their exact source/bitstream hashes; they do not claim the board was programmed or the latest PID revision passed a powered test.</p>
 </section>
 <section id="development-record" class="level2">
 <h2 class="anchored" data-anchor-id="development-record">Development record</h2>
@@ -309,51 +315,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><a href="./updates.html">Development updates</a></td>
-<td>November controller and communication history, with final-status notice</td>
+<td>Dated sensing, control, web, and final PID changes</td>
 </tr>
 <tr class="even">
-<td><a href="./progress.html">Midpoint report</a></td>
-<td>November 15 CAD, assembly, sensing, and switching experiments</td>
+<td><a href="./progress.html">Midpoint</a> / <a href="Magnetic_Levitation_Midpoint_Report.docx">Word report</a></td>
+<td>Earlier CAD, sensing, and switching tests</td>
 </tr>
 <tr class="odd">
-<td><a href="Magnetic_Levitation_Midpoint_Report.docx">Midpoint Word report</a></td>
-<td>Editable historical report</td>
-</tr>
-<tr class="even">
-<td><a href="assets/progress-report/maglev_schematic.docx">Midpoint schematic</a></td>
-<td>Earlier wiring; PWM pad 10 predates final P48</td>
-</tr>
-<tr class="odd">
-<td><a href="assets/progress-report/maglev_diagrams.zip">Diagram bundle</a></td>
-<td>Historical system/internal diagrams and editable drawings</td>
+<td><a href="assets/progress-report/maglev_schematic.docx">Midpoint schematic</a> / <a href="assets/progress-report/maglev_diagrams.zip">diagram bundle</a></td>
+<td>Historical wiring and editable drawings</td>
 </tr>
 <tr class="even">
 <td><a href="https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit">Design review</a></td>
 <td>Review presentation and sensing graphs</td>
 </tr>
 <tr class="odd">
-<td><a href="./docs/proposal.html">Proposal</a></td>
-<td>Original specifications and assumptions</td>
+<td><a href="./docs/proposal.html">Proposal</a> / <a href="overleaf_10mm/proposal.pdf">PDF</a> / <a href="overleaf_10mm/proposal.tex">LaTeX</a></td>
+<td>Original commitments</td>
 </tr>
 <tr class="even">
-<td><a href="overleaf_10mm/proposal.pdf">Proposal PDF</a> / <a href="overleaf_10mm/proposal.tex">LaTeX</a></td>
-<td>Editable proposal sources</td>
+<td><a href="overleaf_10mm/calculation_summary.pdf">Calculation PDF</a> / <a href="overleaf_10mm/calculation_summary.tex">LaTeX</a></td>
+<td>Illustrative plant models</td>
 </tr>
 <tr class="odd">
-<td><a href="overleaf_10mm/calculation_summary.pdf">Calculation PDF</a> / <a href="overleaf_10mm/calculation_summary.tex">LaTeX</a></td>
-<td>Earlier illustrative models</td>
-</tr>
-<tr class="even">
 <td><a href="Magnetic_Levitation_Overleaf_10mm.zip">Overleaf ZIP</a></td>
-<td>Proposal and calculation package</td>
+<td>Proposal package</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section id="earlier-technical-guides" class="level2">
-<h2 class="anchored" data-anchor-id="earlier-technical-guides">Earlier technical guides</h2>
-<p>The <a href="./docs/design.html">implementation</a>, <a href="./docs/hardware.html">hardware</a>, <a href="./docs/build.html">build</a>, <a href="./docs/protocol.html">protocol</a>, <a href="./docs/bringup.html">bring-up</a>, <a href="./docs/calibration.html">calibration</a>, and <a href="./docs/verification.html">October verification</a> pages preserve the earlier MCU-position/FPGA-current application. Their acquisition ownership, packets, gains, and tests are historical.</p>
-<p>The <a href="./docs/course.html">course material map</a> links the final portfolio rubric. The <a href="hardware/bom.csv">candidate BOM</a> is a planning budget; the <a href="hardware/final-components.csv">final inventory</a> identifies known components without inventing prices. Final photos, demonstration video, exact purchase costs, and quantitative bench traces were not provided for this revision.</p>
+<p>The older <a href="./docs/design.html">implementation</a>, <a href="./docs/hardware.html">hardware</a>, <a href="./docs/build.html">build</a>, <a href="./docs/protocol.html">protocol</a>, <a href="./docs/bringup.html">bring-up</a>, <a href="./docs/calibration.html">calibration</a>, and <a href="./docs/verification.html">October verification</a> guides describe earlier applications.</p>
+<p>The <a href="./docs/course.html">course material map</a> links the portfolio rubric. The <a href="hardware/bom.csv">candidate BOM</a> is a planning budget; final prices and some installed ordering codes remain unspecified in the <a href="hardware/final-components.csv">inventory</a>. The team has supplied a demonstration-video link; final assembly photographs and quantitative calibration/thermal datasets remain separate supporting material.</p>
 
 
 </section>

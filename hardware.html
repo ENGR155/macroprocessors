@@ -291,11 +291,11 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>MCU SCK / CS / MISO / MOSI</td>
-<td>FPGA P21 / P20 / P12 / P26</td>
+<td>FPGA P21 / P20 / P12 / P10</td>
 </tr>
 <tr class="odd">
 <td>MCU SPI endpoints</td>
-<td>STM32 PB3 / PA12 / PB4 / PB5</td>
+<td>STM32 PB3 / PA11 / PB4 / PB5</td>
 </tr>
 <tr class="even">
 <td>PWM / active-low reset</td>
@@ -315,7 +315,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>See <a href="final_test1/fpga/pwm_sweeper/pins.pcf">current constraints</a> and <a href="./web.html#connections">web connections</a>. The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The earlier PA11 CS assignment is superseded by PA12.</p>
+<p>See <a href="fpga/pwm_sweeper2/pins.pcf">current constraints</a> and <a href="./web.html#connections">web connections</a>. The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The current runtime-PID build uses PA11 CS and FPGA P10 MOSI; PA12/P26 describe an earlier revision. Runtime UART is 500000 baud on the STM32 and ESP32.</p>
 </section>
 <section id="power-stage-and-drawings" class="level2">
 <h2 class="anchored" data-anchor-id="power-stage-and-drawings">Power stage and drawings</h2>
@@ -330,7 +330,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="characterization-record" class="level2">
 <h2 class="anchored" data-anchor-id="characterization-record">Characterization record</h2>
-<p>Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are <a href="./docs/proposal.html">proposal commitments</a>, while the final dashboard commands internal counts. Final assembly photographs and a demonstration video were also not supplied for this revision.</p>
+<p>Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are <a href="./docs/proposal.html">proposal commitments</a>, while the final dashboard commands internal counts. A <a href="https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5">team demonstration video</a> is available. Final assembly photographs and quantitative characterization datasets remain separate supporting material.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./results.html">Results</a></p>
 
 

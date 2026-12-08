@@ -190,9 +190,11 @@ ul.task-list li input[type="checkbox"] {
 <p>We are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses magnetic-field feedback to suspend a magnet beneath an electromagnet, with an FPGA controller and a local web interface.</p>
 <section id="final-project" class="level2">
 <h2 class="anchored" data-anchor-id="final-project">Final project</h2>
-<p><strong>The levitator works, and the website passes all website specifications</strong>, as confirmed by the team at project completion. The final ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export.</p>
+<p><strong>The levitator works, and the position dashboard is accepted by the team.</strong> The ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export. The latest revision adds <strong>runtime PID tuning with FPGA readback</strong> to address the web gain-update specification.</p>
 <p><strong><a href="./final-report.html">Read the final report</a></strong> for the abstract, system architecture, implementation, results, development decisions, and source record.</p>
-<p>The FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are <strong>240–325 internal counts</strong>; the dashboard omits PID constants.</p>
+<p>The FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are <strong>240–325 internal counts</strong>; the dashboard reads and updates Kp/Ki/Kd. Runtime defaults are <strong>1800 / 1000 / 15000</strong>, each gain accepts 0-32767, and browser polling targets <strong>30 Hz</strong> over a <strong>500000-baud</strong> STM32-ESP32 link.</p>
+<p><a href="https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5">Watch the team’s levitation demonstration</a>.</p>
+<p>The current matching build uses <strong>fpga/pwm_sweeper2</strong> plus the STM32/ESP32 sources under <strong>final_test1</strong>. The <a href="./results.html">results</a> distinguish the accepted baseline from software verification of the latest tuning revision.</p>
 </section>
 <section id="documentation" class="level2">
 <h2 class="anchored" data-anchor-id="documentation">Documentation</h2>
