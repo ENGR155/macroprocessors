@@ -76,9 +76,6 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="assets/site.css">
@@ -135,6 +132,10 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">Hardware</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./drawings.html">
+ <span class="dropdown-text">Diagrams and Schematics</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./web.html">
  <span class="dropdown-text">Web Interface</span></a>
   </li>  
@@ -172,6 +173,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#final-outcome-and-specifications" id="toc-final-outcome-and-specifications" class="nav-link" data-scroll-target="#final-outcome-and-specifications">Final outcome and specifications</a></li>
   <li><a href="#system-architecture" id="toc-system-architecture" class="nav-link" data-scroll-target="#system-architecture">System architecture</a></li>
   <li><a href="#hardware-and-mechanical-design" id="toc-hardware-and-mechanical-design" class="nav-link" data-scroll-target="#hardware-and-mechanical-design">Hardware and mechanical design</a></li>
+  <li><a href="#electrical-schematics" id="toc-electrical-schematics" class="nav-link" data-scroll-target="#electrical-schematics">Electrical schematics</a></li>
   <li><a href="#fpga-implementation" id="toc-fpga-implementation" class="nav-link" data-scroll-target="#fpga-implementation">FPGA implementation</a></li>
   <li><a href="#mcu-implementation-and-communication" id="toc-mcu-implementation-and-communication" class="nav-link" data-scroll-target="#mcu-implementation-and-communication">MCU implementation and communication</a></li>
   <li><a href="#runtime-pid-write-and-readback" id="toc-runtime-pid-write-and-readback" class="nav-link" data-scroll-target="#runtime-pid-write-and-readback">Runtime PID write and readback</a></li>
@@ -289,33 +291,17 @@ ul.task-list li input[type="checkbox"] {
 <section id="system-architecture" class="level2">
 <h2 class="anchored" data-anchor-id="system-architecture">System architecture</h2>
 <p>The FPGA owns the feedback loop, keeping sensor acquisition and actuation independent of Wi-Fi requests. The STM32 manages communication and target transmission. The ESP32 provides the browser interface.</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">flowchart TD
-  H["Two DRV5056 Hall sensors"] --&gt;|"Analog CH0 / CH1"| A["MCP3204: 12-bit ADC"]
-  subgraph F["UPduino iCE40UP5K"]
-    S["ADC SPI master"] --&gt;|"12-bit difference"| C["Position conversion"]
-    C --&gt;|"16-bit position"| P["Pipelined PID"]
-    T["Position target"] --&gt; P
-    R["Runtime gain registers"] --&gt; P
-    P --&gt;|"8-bit duty"| W["PWM"]
-  end
-  A &lt;--&gt;|"SPI: SCK / CS / MOSI / MISO"| S
-  F &lt;--&gt;|"SPI mode 0: target / gains / telemetry"| M["STM32L432KC: DMA bridge"]
-  M &lt;--&gt;|"UART: 500000 baud, 8N1"| E["ESP32: HTTP dashboard"]
-  E &lt;--&gt;|"Wi-Fi / HTTP"| B["Browser"]
-  W --&gt; G["MOSFET and flyback diode"]
-  G --&gt; K["Electromagnet and suspended magnet"]
-  K -.-&gt;|"Magnetic field"| H
-</pre>
+<div id="fig-system-block" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Hall sensors, external ADC, FPGA feedback controller, power stage, STM32, ESP32, and browser with their interfaces.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-system-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/system-block.svg" class="img-fluid figure-img" style="width:100.0%" alt="Hall sensors, external ADC, FPGA feedback controller, power stage, STM32, ESP32, and browser with their interfaces.">
 </div>
-<p></p></figure><p></p>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-system-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: System block diagram with labeled signal directions, protocols, and physical feedback.
+</figcaption>
+</figure>
 </div>
-</div>
-</div>
+<p><a href="assets/engineering/system-block.svg">Open full-size diagram</a> / <a href="./drawings.html">All block diagrams and schematics</a></p>
 <p>The matching source set is <code>fpga/pwm_sweeper2</code> with the STM32 and ESP32 under <code>final_test1</code>. Normal position exchanges are 24 bits; extended PID write/readback exchanges are 152 bits. Older alternative interfaces remain in the repository as development history.</p>
 </section>
 <section id="hardware-and-mechanical-design" class="level2">
@@ -325,8 +311,53 @@ ul.task-list li input[type="checkbox"] {
 <p>The new hardware extends the course’s digital interfaces into analog magnetic sensing, inductive power switching, and a mechanically unstable feedback plant. The ESP32 also supplies a dedicated Wi-Fi access point and a separate runtime UART, replacing the earlier ESP8266 programming setup.</p>
 <p>See <a href="./hardware.html">Hardware</a>, the <a href="hardware/final-components.csv">component inventory</a>, and the <a href="./progress.html">midpoint CAD and schematic record</a>. The inventory distinguishes identified components from unresolved ordering codes and purchase prices. The earlier <a href="hardware/bom.csv">budget BOM</a> contains planning allowances, not final expenditure.</p>
 </section>
+<section id="electrical-schematics" class="level2">
+<h2 class="anchored" data-anchor-id="electrical-schematics">Electrical schematics</h2>
+<p>The current circuit is split into three KiCad sheets: sensing, board interconnect, and coil drive. The individual schematics are included below, with pin numbers following the current constraints and the confirmed bench wiring. The <a href="assets/engineering/micrope-drawings.zip">editable KiCad/diagram bundle</a> contains the source drawings.</p>
+<div id="fig-report-sensing" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Pin-level sensing schematic using TO-92 DRV5056 sensors, MCP3204, and FPGA ADC pads.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-report-sensing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/schematic-sensing.svg" class="img-fluid figure-img" style="width:100.0%" alt="Pin-level sensing schematic using TO-92 DRV5056 sensors, MCP3204, and FPGA ADC pads.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-report-sensing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Hall sensors, MCP3204, and FPGA ADC port. Each analog channel, ADC signal, supply, and ground pin is explicit.
+</figcaption>
+</figure>
+</div>
+<div id="fig-report-digital" class="quarto-float quarto-figure quarto-figure-center anchored" alt="FPGA, STM32, and ESP32 pins connected by SPI, UART, and common ground.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-report-digital-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/schematic-digital.svg" class="img-fluid figure-img" style="width:100.0%" alt="FPGA, STM32, and ESP32 pins connected by SPI, UART, and common ground.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-report-digital-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Current FPGA-to-MCU SPI and MCU-to-ESP32 UART wiring. MCU chip select is PA11; FPGA MCU-MOSI is P10.
+</figcaption>
+</figure>
+</div>
+<div id="fig-report-power" class="quarto-float quarto-figure quarto-figure-center anchored" alt="IRLZ44N gate pin 1, drain pin 2, source pin 3, PWM P48, gate resistors, coil, and correctly polarized flyback diode.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-report-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/schematic-power.svg" class="img-fluid figure-img" style="width:100.0%" alt="IRLZ44N gate pin 1, drain pin 2, source pin 3, PWM P48, gate resistors, coil, and correctly polarized flyback diode.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-report-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Electromagnet power stage. The IRLZ44N gate uses 1 kΩ series and 47 kΩ to ground; flyback cathode connects to the positive coil rail.
+</figcaption>
+</figure>
+</div>
+<p>The team confirmed the IRLZ44N and both resistor values. D1 is reported as 1N4007, with its marking unconfirmed. C1-C3 are recommended 100 nF local bypass capacitors; installed fitment was not recorded. VCOIL is the separate bench-supply rail, nominally 12 V in the original drive circuit. The <a href="./drawings.html">drawing page</a> provides full-size SVGs and explains the sheet conventions.</p>
+</section>
 <section id="fpga-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="fpga-implementation">FPGA implementation</h2>
+<div id="fig-report-datapath" class="quarto-float quarto-figure quarto-figure-center anchored" alt="HSOSC, ADC acquisition, pipelined conversion, PID, and PWM module diagram with signal names and widths.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-report-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/fpga-datapath.svg" class="img-fluid figure-img" style="width:100.0%" alt="HSOSC, ADC acquisition, pipelined conversion, PID, and PWM module diagram with signal names and widths.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-report-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: FPGA acquisition and feedback datapath, with clock distribution, named buses, conversion-complete control, and target input.
+</figcaption>
+</figure>
+</div>
 <p>The ADC interface alternates Hall channels and forms a 12-bit difference. Sampling and serial-transaction timing are separated; the checked-in defaults are 9600 sampling counts and 24 transaction counts. Increasing sampling time was a key improvement in readout stability during development.</p>
 <p>The position converter implements</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mn>511630</mn><mrow><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p=\left\lfloor\frac{511630}{433+v_\Delta}\right\rfloor.</annotation></semantics></math></p>
@@ -369,6 +400,16 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="runtime-pid-write-and-readback" class="level2">
 <h2 class="anchored" data-anchor-id="runtime-pid-write-and-readback">Runtime PID write and readback</h2>
+<div id="fig-report-interface" class="quarto-float quarto-figure quarto-figure-center anchored" alt="SPI interface, position/duty inputs, desired setpoint, requested gains, active gains, applied ID, clock, and reset.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-report-interface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/fpga-interface.svg" class="img-fluid figure-img" style="width:100.0%" alt="SPI interface, position/duty inputs, desired setpoint, requested gains, active gains, applied ID, clock, and reset.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-report-interface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Complete target, coefficient, and readback buses between mcu_interface and the PID controller. Each named gain and identifier is a separate 16-bit signal.
+</figcaption>
+</figure>
+</div>
 <p>The MCU probes gains every <strong>250 ms</strong>, between normal 25 ms position polls. Extended <strong>19-byte / 152-clock</strong> SPI transactions retain the ordinary target prefix and add an opcode, request ID, gain values, complement, checksum, and trailer. The FPGA validates a complete packet before staging gains; malformed, partial, oversized, or out-of-range writes are rejected.</p>
 <p>The FPGA applies the full gain set at an idle boundary and reports its applied ID and active gains in a later query. The MCU waits up to <strong>200 ms</strong> for matching ID and values. Only a match produces <code>pid_applied</code>; otherwise the result is <code>pid_unconfirmed</code>. Status includes <code>pid_supported</code>, <code>pid_confirmed</code>, <code>pid_id</code>, and a <code>pid</code> object from register readback. Gain samples expire after 1000 ms. This is PID acknowledgment; ordinary position targets remain software estimates.</p>
 </section>

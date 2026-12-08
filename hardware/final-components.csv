@@ -5,9 +5,9 @@ Wi-Fi,Classic ESP32 DevKit-style USB-C board with CH340C,1,,Final web board; exa
 Hall sensing,DRV5056-family analog Hall sensor,2,,Full installed suffixes and prices not supplied
 ADC,MCP3204,1,,Full ordering code and price not supplied
 Coil,Wound electromagnet approximately 350 turns 28 AWG,1,,Reported resistance 7.3 ohm; final purchase or materials price not supplied
-Power switch,N-channel MOSFET,1,,IRLZ44N replacement discussed; installed part and price not confirmed
-Flyback,Diode across electromagnet,1,,Installed part number and price not supplied
-Gate network,Series and pull-down resistors,2,,Midpoint drawing values are historical; final values and prices not supplied
+Power switch,IRLZ44N TO-220,1,,Confirmed by team; gate 1 drain 2 source 3
+Flyback,1N4007 reported,1,,Marking unconfirmed; cathode to VCOIL
+Gate network,1k series gate resistor and 47k gate-to-ground resistor,2,,Final values confirmed by team
 Moving assembly,Permanent magnet and carrier,1,,CAD references D68-N52; final moving mass and price not supplied
 Helper magnet,Fixed helper disks,,,CAD references DC1; final quantity and price not supplied
 Structure,Printed frame and sensor holders,1,,Assembly quantity; printed-piece count material and cost not supplied

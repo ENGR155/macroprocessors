@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1630 1080" width="1630" height="1080" role="img"><title>FPGA block diagram — SPI, target, and runtime gain interface</title><defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="context-stroke"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<text x="40" y="42" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#111">FPGA block diagram — SPI, target, and runtime gain interface</text>
+<text x="40" y="78" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#111">top.sv | Vector widths are explicit; unvectorized SPI, clock, and reset signals are one bit.</text>
+<rect x="245" y="120" width="1260" height="835" fill="white" stroke="#111" stroke-width="2" />
+<text x="270" y="155" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#111">mcu_interface ↔ pipelined_pid_controller</text>
+<rect x="320" y="250" width="345" height="630" fill="white" stroke="#111" stroke-width="2" />
+<text x="492.5" y="512" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#111">mcu_interface</text>
+<text x="492.5" y="542" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">SPI sampler / validation</text>
+<text x="492.5" y="572" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Target register</text>
+<text x="492.5" y="602" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">PID command staging</text>
+<text x="492.5" y="632" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Telemetry snapshot</text>
+<rect x="1080" y="250" width="345" height="630" fill="white" stroke="#111" stroke-width="2" />
+<text x="1252.5" y="512" font-family="Arial, Helvetica, sans-serif" font-size="23.464912280701753" font-weight="700" text-anchor="middle" fill="#111">pipelined_pid_controller</text>
+<text x="1252.5" y="542" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Atomic idle-boundary update</text>
+<text x="1252.5" y="572" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Live gain registers</text>
+<text x="1252.5" y="602" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Applied request ID</text>
+<text x="1252.5" y="632" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Integral state retained</text>
+<polyline points="665,315 1080,315" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="303" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">desired_setpoint[15:0]</text>
+<polyline points="665,380 1080,380" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="368" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">gain_request_id[15:0]</text>
+<polyline points="665,445 1080,445" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="433" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">requested_kp[15:0]</text>
+<polyline points="665,510 1080,510" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="498" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">requested_ki[15:0]</text>
+<polyline points="665,575 1080,575" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="563" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">requested_kd[15:0]</text>
+<polyline points="1080,660 665,660" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="648" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">applied_gain_id[15:0]</text>
+<polyline points="1080,720 665,720" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="708" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">active_kp[15:0]</text>
+<polyline points="1080,780 665,780" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="768" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">active_ki[15:0]</text>
+<polyline points="1080,840 665,840" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="872" y="828" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#111">active_kd[15:0]</text>
+<polyline points="35,320 320,320" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="43" y="307" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#111">sck / mcu_clk (P21)</text>
+<polyline points="35,385 320,385" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="43" y="372" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#111">cs_n / mcu_cs (P20)</text>
+<polyline points="35,450 320,450" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="43" y="437" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#111">mosi / mcu_mosi (P10)</text>
+<polyline points="320,515 35,515" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="43" y="502" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#111">miso / mcu_miso (P12)</text>
+<polyline points="35,715 320,715" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="43" y="702" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#111">position[15:0]</text>
+<polyline points="35,795 320,795" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  />
+<text x="43" y="782" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#111">duty[7:0]</text>
+<polyline points="420,193 1200,193" fill="none" stroke="#16802c" stroke-width="2"   />
+<polyline points="420,193 420,250" fill="none" stroke="#16802c" stroke-width="2" marker-end="url(#arr)"  />
+<polyline points="1200,193 1200,250" fill="none" stroke="#16802c" stroke-width="2" marker-end="url(#arr)"  />
+<text x="680" y="181" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#16802c">clk = int_osc (48 MHz)</text>
+<polyline points="550,222 1330,222" fill="none" stroke="#303841" stroke-width="2"   stroke-dasharray="9 6"/>
+<polyline points="550,222 550,250" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  stroke-dasharray="9 6"/>
+<polyline points="1330,222 1330,250" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  stroke-dasharray="9 6"/>
+<text x="685" y="244" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111">n_reset (active low)</text>
+<text x="270" y="920" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">SPI: mode 0, MSB first. Position: 24 bits; PID query/write: 152 bits.</text>
+<text x="40" y="993" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">PID gain writes are acknowledged by applied ID + actual register values. Position targets are not echoed.</text>
+<polyline points="40,1020 1590,1020" fill="none" stroke="#303841" stroke-width="2"   />
+<text x="40" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111">MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155</text>
+<text x="1590" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#111">Current source: fpga/pwm_sweeper2 + final_test1</text>
+</svg>

@@ -1,0 +1,154 @@
+(kicad_sch (version 20250114) (generator "eeschema") (uuid 91616e1c-45aa-41c1-a937-6867712521ff) (paper "A4") (title_block (title "MicroPEs — FPGA, MCU, and ESP32 interconnect") (date "2026-12-07") (rev "1.0") (company "MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara") (comment 1 "ENGR 155 | Board pin names shown; development-board internals omitted")) (lib_symbols (symbol "MicroPEs:UPduino" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 0 0) (effects (font (size 1.7 1.7)))) (property "Value" "UPduino" (at 0 0 0) (effects (font (size 1.7 1.7))))
+ (symbol "UPduino_1_1" (rectangle (start -18 37) (end 18 -37) (stroke (width 0.254) (type default)) (fill (type background))) (pin output line (at -23.08 18 0) (length 5.08) (name "adc_clk" (effects (font (size 1.55 1.55)))) (number "44" (effects (font (size 1.35 1.35))))) (pin output line (at -23.08 6 0) (length 5.08) (name "adc_mosi" (effects (font (size 1.55 1.55)))) (number "18" (effects (font (size 1.35 1.35))))) (pin input line (at -23.08 -6 0) (length 5.08) (name "adc_miso" (effects (font (size 1.55 1.55)))) (number "9" (effects (font (size 1.35 1.35))))) (pin output line (at -23.08 -18 0) (length 5.08) (name "adc_cs" (effects (font (size 1.55 1.55)))) (number "13" (effects (font (size 1.35 1.35))))) (pin power_out line (at 0 42.08 270) (length 5.08) (name "3V3" (effects (font (size 1.55 1.55)))) (number "3V3" (effects (font (size 1.35 1.35))))) (pin power_in line (at 0 -42.08 90) (length 5.08) (name "GND" (effects (font (size 1.55 1.55)))) (number "GND" (effects (font (size 1.35 1.35))))))
+(symbol "UPduino_2_1" (rectangle (start -18 37) (end 18 -37) (stroke (width 0.254) (type default)) (fill (type background))) (pin input line (at 23.08 18 180) (length 5.08) (name "mcu_clk" (effects (font (size 1.55 1.55)))) (number "21" (effects (font (size 1.35 1.35))))) (pin input line (at 23.08 6 180) (length 5.08) (name "mcu_cs" (effects (font (size 1.55 1.55)))) (number "20" (effects (font (size 1.35 1.35))))) (pin output line (at 23.08 -6 180) (length 5.08) (name "mcu_miso" (effects (font (size 1.55 1.55)))) (number "12" (effects (font (size 1.35 1.35))))) (pin input line (at 23.08 -18 180) (length 5.08) (name "mcu_mosi" (effects (font (size 1.55 1.55)))) (number "10" (effects (font (size 1.35 1.35))))))
+(symbol "UPduino_3_1" (rectangle (start -18 18) (end 18 -18) (stroke (width 0.254) (type default)) (fill (type background))) (pin output line (at 23.08 0 180) (length 5.08) (name "pwm" (effects (font (size 1.55 1.55)))) (number "48" (effects (font (size 1.35 1.35))))) (pin input line (at -23.08 0 0) (length 5.08) (name "n_reset" (effects (font (size 1.55 1.55)))) (number "43" (effects (font (size 1.35 1.35)))))))
+(symbol "MicroPEs:NUCLEO_L432KC" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 0 0) (effects (font (size 1.7 1.7)))) (property "Value" "NUCLEO_L432KC" (at 0 0 0) (effects (font (size 1.7 1.7))))
+ (symbol "NUCLEO_L432KC_1_1" (rectangle (start -22 35) (end 22 -35) (stroke (width 0.254) (type default)) (fill (type background))) (pin output line (at -27.08 18 0) (length 5.08) (name "SPI1_SCK" (effects (font (size 1.55 1.55)))) (number "PB3" (effects (font (size 1.35 1.35))))) (pin output line (at -27.08 6 0) (length 5.08) (name "SPI_CS_n" (effects (font (size 1.55 1.55)))) (number "PA11" (effects (font (size 1.35 1.35))))) (pin input line (at -27.08 -6 0) (length 5.08) (name "SPI1_MISO" (effects (font (size 1.55 1.55)))) (number "PB4" (effects (font (size 1.35 1.35))))) (pin output line (at -27.08 -18 0) (length 5.08) (name "SPI1_MOSI" (effects (font (size 1.55 1.55)))) (number "PB5" (effects (font (size 1.35 1.35))))) (pin output line (at 27.08 10 180) (length 5.08) (name "USART1_TX" (effects (font (size 1.55 1.55)))) (number "PA9" (effects (font (size 1.35 1.35))))) (pin input line (at 27.08 -10 180) (length 5.08) (name "USART1_RX" (effects (font (size 1.55 1.55)))) (number "PA10" (effects (font (size 1.35 1.35))))) (pin passive line (at 0 40.08 270) (length 5.08) (name "" (effects (font (size 1.55 1.55)))) (number "USB" (effects (font (size 1.35 1.35))))) (pin power_in line (at 0 -40.08 90) (length 5.08) (name "GND" (effects (font (size 1.55 1.55)))) (number "GND" (effects (font (size 1.35 1.35)))))))
+(symbol "MicroPEs:ESP32_DEVKIT" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 0 0) (effects (font (size 1.7 1.7)))) (property "Value" "ESP32_DEVKIT" (at 0 0 0) (effects (font (size 1.7 1.7))))
+ (symbol "ESP32_DEVKIT_1_1" (rectangle (start -19 35) (end 19 -35) (stroke (width 0.254) (type default)) (fill (type background))) (pin input line (at -24.08 10 0) (length 5.08) (name "UART1_RX" (effects (font (size 1.55 1.55)))) (number "16" (effects (font (size 1.35 1.35))))) (pin output line (at -24.08 -10 0) (length 5.08) (name "UART1_TX" (effects (font (size 1.55 1.55)))) (number "17" (effects (font (size 1.35 1.35))))) (pin passive line (at 0 40.08 270) (length 5.08) (name "" (effects (font (size 1.55 1.55)))) (number "USB-C" (effects (font (size 1.35 1.35))))) (pin power_in line (at 0 -40.08 90) (length 5.08) (name "GND" (effects (font (size 1.55 1.55)))) (number "GND" (effects (font (size 1.35 1.35)))))))
+(symbol "power:GND"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)) (text "SHEET 2 — SPI / UART / DEVELOPMENT-BOARD POWER" (at 17 18 0) (effects (font (size 2.8 2.8)) (justify left)) (uuid 1785d00e-80b6-417a-aa51-48eed5e6fc7f))
+(symbol (lib_id "MicroPEs:UPduino") (at 47 83 0) (unit 2) (in_bom yes) (on_board yes) (dnp no) (uuid a10c8c8e-cfce-4352-a4af-b4b7b90a5d73) (property "Reference" "A1" (at 39 51 0) (effects (font (size 1.7 1.7)))) (property "Value" "UPduino v3.1" (at 47 56 0) (effects (font (size 1.7 1.7)))) (pin "21" (uuid 7a895642-f857-4731-a3e2-e6679bf57442)) (pin "20" (uuid 01b6ff28-9352-47e6-a7d3-ab13bf7c795c)) (pin "12" (uuid 7d51cd84-60c2-4c17-a92e-83eee3ea8ca3)) (pin "10" (uuid 24e66260-07f8-4635-a22e-28c0ccbea0ad)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/91616e1c-45aa-41c1-a937-6867712521ff" (reference "A1") (unit 2)))))
+(symbol (lib_id "MicroPEs:NUCLEO_L432KC") (at 141 83 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 3c5df764-b465-482a-ab43-5977a8da71bc) (property "Reference" "A2" (at 141 53 0) (effects (font (size 1.7 1.7)))) (property "Value" "NUCLEO-L432KC" (at 141 58 0) (effects (font (size 1.7 1.7)))) (pin "PB3" (uuid a9290ba9-b987-4799-a9c3-bd7d50f976bf)) (pin "PA11" (uuid 13724c9c-c44c-4aed-ac4d-89dd977d61f1)) (pin "PB4" (uuid 8b27fd58-0e3a-48dc-a9c3-b6947e53ec35)) (pin "PB5" (uuid b0c9ba7c-49f9-4088-aa90-c871081d0454)) (pin "PA9" (uuid d0ee5831-bf11-457c-a81e-1a155cb2b717)) (pin "PA10" (uuid 09e9761d-619f-40c7-a661-1c586b62560d)) (pin "USB" (uuid d806771a-1706-4004-a5b7-c6bde43e3b4d)) (pin "GND" (uuid 7b5c4319-7c0b-4157-a534-b635ed2d540f)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/91616e1c-45aa-41c1-a937-6867712521ff" (reference "A2") (unit 1)))))
+(symbol (lib_id "MicroPEs:ESP32_DEVKIT") (at 245 83 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid fc466d3b-ae77-46d7-a45b-c04389061fc5) (property "Reference" "A3" (at 245 53 0) (effects (font (size 1.7 1.7)))) (property "Value" "ESP32 DevKit / USB-C" (at 245 58 0) (effects (font (size 1.7 1.7)))) (pin "16" (uuid c4036107-34c2-4178-a059-53982ee77e46)) (pin "17" (uuid e6987aea-5afd-471a-ac5b-aa757271ff12)) (pin "USB-C" (uuid 6861d67a-b1d5-4b3d-ae38-9b6a5ace9535)) (pin "GND" (uuid baa66041-f120-4ecd-a6c6-c5d096c900aa)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/91616e1c-45aa-41c1-a937-6867712521ff" (reference "A3") (unit 1)))))
+(wire (pts (xy 70.08 65) (xy 113.92 65)) (stroke (width 0) (type default)) (uuid f87a832a-bd4e-4a3b-ab76-638d2eebbf02))
+(text "SPI_SCK" (at 77 63 0) (effects (font (size 1.7 1.7)) (justify left)) (uuid 8d9439d7-0282-447f-a768-5069841b16b8))
+(wire (pts (xy 70.08 77) (xy 113.92 77)) (stroke (width 0) (type default)) (uuid 9803ff58-8c6b-4232-a5cc-502486ecdaaa))
+(text "SPI_CS_n" (at 77 75 0) (effects (font (size 1.7 1.7)) (justify left)) (uuid 970d8725-54af-4f30-a1f8-3fd5111b9492))
+(wire (pts (xy 70.08 89) (xy 113.92 89)) (stroke (width 0) (type default)) (uuid e5df18c2-08f1-4f42-af66-77717a68728d))
+(text "SPI_MISO" (at 77 87 0) (effects (font (size 1.7 1.7)) (justify left)) (uuid 7c45c05b-68d2-4c80-a37c-0e5bced6be71))
+(wire (pts (xy 70.08 101) (xy 113.92 101)) (stroke (width 0) (type default)) (uuid b1289ebe-6ce1-4f6c-a2cb-f8b30d48f772))
+(text "SPI_MOSI" (at 77 99 0) (effects (font (size 1.7 1.7)) (justify left)) (uuid ff2439b7-aeea-41d2-a821-a788620f5bcd))
+(wire (pts (xy 168.08 73) (xy 220.92 73)) (stroke (width 0) (type default)) (uuid 2fe7559c-0b97-4919-a196-bb2a9f5be120))
+(text "MCU_TX → ESP_RX" (at 182 70 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid 7d6a17ff-0186-4127-a12d-426838363457))
+(wire (pts (xy 220.92 93) (xy 168.08 93)) (stroke (width 0) (type default)) (uuid da7e95e9-18f4-45e9-ae7a-346143ae958d))
+(text "ESP_TX → MCU_RX" (at 182 90 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid da7ed964-6e52-47e2-a7bb-ab632c6784c3))
+(wire (pts (xy 141 123.08) (xy 141 128.07999999999998)) (stroke (width 0) (type default)) (uuid 226da623-a089-4a19-a6d6-90277b961138))
+(symbol (lib_id "power:GND") (at 141 128.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid fb050625-041c-479e-a350-00e4be0e0ac4) (property "Reference" "#PWR217" (at 141 120.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 141 123.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 2094f5a4-6fd7-490c-ad04-925069ee0aad)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/91616e1c-45aa-41c1-a937-6867712521ff" (reference "#PWR217") (unit 1)))))
+(wire (pts (xy 245 123.08) (xy 245 128.07999999999998)) (stroke (width 0) (type default)) (uuid 718940dd-7cd6-41a7-aec8-0eb87b347173))
+(symbol (lib_id "power:GND") (at 245 128.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid fe73b297-3d61-4fbb-aa68-e5173f5c5c33) (property "Reference" "#PWR219" (at 245 120.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 245 123.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 63f55f75-faa4-4240-ae43-7afe169ffd0a)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/91616e1c-45aa-41c1-a937-6867712521ff" (reference "#PWR219") (unit 1)))))
+(wire (pts (xy 141 42.92) (xy 141 34.92)) (stroke (width 0) (type default)) (uuid 1c5e199c-c810-4535-a2b9-efdd9428b85d))
+(global_label "USB_NUCLEO" (shape bidirectional) (at 141 34.92 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid 251d2826-cf4c-4cdf-aeac-b6dec562569d) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 141 34.92 0) (effects (font (size 1.7 1.7)) (hide yes))))
+(wire (pts (xy 245 42.92) (xy 245 34.92)) (stroke (width 0) (type default)) (uuid 9673e2cf-4083-4ffd-aac5-29296bc55ae2))
+(global_label "USB_ESP32" (shape bidirectional) (at 245 34.92 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid d2e5bf2e-7966-45c7-a91d-4f8a727e8f8f) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 245 34.92 0) (effects (font (size 1.7 1.7)) (hide yes))))
+(text "SPI1: mode 0, MSB first, 125 kHz. Position frames: 24 bits. PID frames: 152 bits." (at 19 140 0) (effects (font (size 1.9 1.9)) (justify left)) (uuid b46223fb-351b-4f12-a6c9-cda4d5b81a33))
+(text "USART1 ↔ UART1: 500000 baud, 8N1. USB diagnostics: 115200 baud." (at 19 149 0) (effects (font (size 1.9 1.9)) (justify left)) (uuid d1cc1f39-ed97-4d0c-a62c-52e64b865a75))
+(text "All board grounds connect to the common GND net. Use separate USB power feeds." (at 19 158 0) (effects (font (size 1.9 1.9)) (justify left)) (uuid 60dfe4da-2abc-4b99-a240-3cbb3334a29b))
+(text "Do not link the boards’ 3V3 / 5V / VIN headers. MCU labels are GPIO port names." (at 19 167 0) (effects (font (size 1.9 1.9)) (justify left)) (uuid 2ff79c16-25bd-40ed-a37f-c00ff3809ead))
+(text "FPGA numbers are silicon-pad labels from pins.pcf; ESP32 numbers are GPIO labels." (at 19 180 0) (effects (font (size 1.7 1.7)) (justify left)) (uuid f455af97-9fe4-445d-abb0-4e7383dea1a2)))

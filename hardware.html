@@ -129,6 +129,10 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">Hardware</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./drawings.html">
+ <span class="dropdown-text">Diagrams and Schematics</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./web.html">
  <span class="dropdown-text">Web Interface</span></a>
   </li>  
@@ -165,7 +169,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#final-assembly-and-new-hardware" id="toc-final-assembly-and-new-hardware" class="nav-link active" data-scroll-target="#final-assembly-and-new-hardware">Final assembly and new hardware</a></li>
   <li><a href="#component-inventory" id="toc-component-inventory" class="nav-link" data-scroll-target="#component-inventory">Component inventory</a></li>
   <li><a href="#wiring-revisions" id="toc-wiring-revisions" class="nav-link" data-scroll-target="#wiring-revisions">Wiring revisions</a></li>
-  <li><a href="#power-stage-and-drawings" id="toc-power-stage-and-drawings" class="nav-link" data-scroll-target="#power-stage-and-drawings">Power stage and drawings</a></li>
+  <li><a href="#electrical-schematics" id="toc-electrical-schematics" class="nav-link" data-scroll-target="#electrical-schematics">Electrical schematics</a></li>
   <li><a href="#characterization-record" id="toc-characterization-record" class="nav-link" data-scroll-target="#characterization-record">Characterization record</a></li>
   </ul>
 </nav>
@@ -252,20 +256,25 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td>Power switch</td>
-<td>N-channel MOSFET</td>
-<td>2N7000 used early; AO3400A and IRLZ44N discussed; installed final part not supplied</td>
+<td>IRLZ44N, TO-220</td>
+<td>Confirmed final part; gate 1, drain/tab 2, source 3</td>
 </tr>
 <tr class="even">
-<td>Flyback and gate network</td>
-<td>Diode, series resistor, gate pull-down</td>
-<td>Final part numbers/values not supplied</td>
+<td>Flyback diode</td>
+<td>Reported 1N4007</td>
+<td>Part marking unconfirmed; cathode to positive coil rail</td>
 </tr>
 <tr class="odd">
+<td>Gate network</td>
+<td>1 kΩ series, 47 kΩ gate-to-ground</td>
+<td>Confirmed final resistor values</td>
+</tr>
+<tr class="even">
 <td>Magnet/carrier</td>
 <td>Permanent magnet in printed assembly</td>
 <td>CAD references D68-N52 and DC1 helper disks; final mass not supplied</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Structure</td>
 <td>Printed frame and sensor mounts</td>
 <td>Iterated and assembled</td>
@@ -317,16 +326,43 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>See <a href="fpga/pwm_sweeper2/pins.pcf">current constraints</a> and <a href="./web.html#connections">web connections</a>. The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The current runtime-PID build uses PA11 CS and FPGA P10 MOSI; PA12/P26 describe an earlier revision. Runtime UART is 500000 baud on the STM32 and ESP32.</p>
 </section>
-<section id="power-stage-and-drawings" class="level2">
-<h2 class="anchored" data-anchor-id="power-stage-and-drawings">Power stage and drawings</h2>
-<p>The low-side MOSFET switches the coil. The flyback diode’s cathode connects to the positive coil rail and its anode to the drain. A shared ground references the FPGA gate drive. Earlier tests used different coils and supply settings; the final operating supply voltage/current and temperature were not supplied as a measured dataset.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="assets/progress-report/maglev_schematic_2_power.svg" class="img-fluid figure-img" alt="Midpoint low-side MOSFET circuit and flyback diode; historical PWM pad 10."></p>
-<figcaption>Historical November 15 power-stage drawing. The PWM pad-10 label predates final P48; this is not a revised final schematic.</figcaption>
+<section id="electrical-schematics" class="level2">
+<h2 class="anchored" data-anchor-id="electrical-schematics">Electrical schematics</h2>
+<p>The current electrical design is drawn in KiCad on three sheets. A1A/A1B/A1C are the same UPduino board; FPGA numbers are silicon-pad labels, MCU pins use GPIO names, and ESP32 pins use GPIO numbers.</p>
+<div id="fig-hardware-sensing" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two DRV5056 Hall sensors connected to MCP3204 CH0/CH1, with numbered SPI, supply, and ground pins.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hardware-sensing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/schematic-sensing.svg" class="img-fluid figure-img" style="width:100.0%" alt="Two DRV5056 Hall sensors connected to MCP3204 CH0/CH1, with numbered SPI, supply, and ground pins.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hardware-sensing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Hall sensors, ADC, and FPGA acquisition wiring.
+</figcaption>
 </figure>
 </div>
-<p>The <a href="assets/progress-report/maglev_schematic.docx">midpoint schematic document</a> and <a href="assets/progress-report/maglev_diagrams.zip">diagram bundle</a> remain available. They preserve development wiring rather than claiming an updated as-built drawing.</p>
+<div id="fig-hardware-digital" class="quarto-float quarto-figure quarto-figure-center anchored" alt="FPGA-to-STM32 SPI, STM32-to-ESP32 UART, USB power feeds, and common ground.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hardware-digital-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/schematic-digital.svg" class="img-fluid figure-img" style="width:100.0%" alt="FPGA-to-STM32 SPI, STM32-to-ESP32 UART, USB power feeds, and common ground.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hardware-digital-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Current SPI/UART board interconnect.
+</figcaption>
+</figure>
+</div>
+<div id="fig-hardware-power" class="quarto-float quarto-figure quarto-figure-center anchored" alt="PWM P48 drives the MOSFET through 1 kΩ; a 47 kΩ gate pull-down and flyback diode complete the power stage.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hardware-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/schematic-power.svg" class="img-fluid figure-img" style="width:100.0%" alt="PWM P48 drives the MOSFET through 1 kΩ; a 47 kΩ gate pull-down and flyback diode complete the power stage.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hardware-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: IRLZ44N low-side coil driver, gate resistors, and flyback diode.
+</figcaption>
+</figure>
+</div>
+<p>The team confirmed <strong>IRLZ44N</strong>, <strong>1 kΩ series gate resistance</strong>, and <strong>47 kΩ gate-to-ground resistance</strong>. The diode is reported as <strong>1N4007</strong>; the marking remains unconfirmed. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.</p>
+<p>C1-C3 are recommended 100 nF local sensing-supply bypass capacitors; their physical fitment was not recorded. They are distinguished from the confirmed coil-drive components.</p>
+<p><a href="./drawings.html">Full-size drawings</a> / <a href="./final-report.html#electrical-schematics">Schematics in the report</a> / <a href="assets/engineering/micrope-drawings.zip">Editable KiCad project</a></p>
+<p>The <a href="./progress.html">midpoint drawings</a> remain a dated development record and are not the current wiring reference.</p>
 </section>
 <section id="characterization-record" class="level2">
 <h2 class="anchored" data-anchor-id="characterization-record">Characterization record</h2>

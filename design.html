@@ -129,6 +129,10 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">Hardware</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./drawings.html">
+ <span class="dropdown-text">Diagrams and Schematics</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./web.html">
  <span class="dropdown-text">Web Interface</span></a>
   </li>  
@@ -163,6 +167,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#final-architecture" id="toc-final-architecture" class="nav-link active" data-scroll-target="#final-architecture">Final architecture</a></li>
+  <li><a href="#system-block-diagram" id="toc-system-block-diagram" class="nav-link" data-scroll-target="#system-block-diagram">System block diagram</a></li>
   <li><a href="#gap-and-position-control" id="toc-gap-and-position-control" class="nav-link" data-scroll-target="#gap-and-position-control">Gap and position control</a></li>
   <li><a href="#resolution-and-calibration" id="toc-resolution-and-calibration" class="nav-link" data-scroll-target="#resolution-and-calibration">Resolution and calibration</a></li>
   <li><a href="#stability-calculation" id="toc-stability-calculation" class="nav-link" data-scroll-target="#stability-calculation">Stability calculation</a></li>
@@ -254,6 +259,20 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>The FPGA loop operates independently of browser polling. The current source set is <code>fpga/pwm_sweeper2</code> with the STM32/ESP32 under <code>final_test1</code>. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications rather than sampling the ADC or scheduling PID. This is a change from the proposal’s MCU-owned sensing and earlier cascaded current-control design.</p>
+</section>
+<section id="system-block-diagram" class="level2">
+<h2 class="anchored" data-anchor-id="system-block-diagram">System block diagram</h2>
+<div id="fig-design-system" class="quarto-float quarto-figure quarto-figure-center anchored" alt="MicroPEs system diagram with Hall sensors, ADC, FPGA, MOSFET, electromagnet, STM32, ESP32, and browser.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-system-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/system-block.svg" class="img-fluid figure-img" style="width:100.0%" alt="MicroPEs system diagram with Hall sensors, ADC, FPGA, MOSFET, electromagnet, STM32, ESP32, and browser.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-system-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: System interfaces and feedback ownership. Arrow directions distinguish command, telemetry, actuation, and physical feedback.
+</figcaption>
+</figure>
+</div>
+<p>The <a href="./drawings.html">drawing set</a> separates this system view from the FPGA module diagrams and pin-level electrical schematics.</p>
 </section>
 <section id="gap-and-position-control" class="level2">
 <h2 class="anchored" data-anchor-id="gap-and-position-control">Gap and position control</h2>
