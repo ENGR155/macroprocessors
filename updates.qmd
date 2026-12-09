@@ -16,7 +16,7 @@ The recorded Jacquard build passes at 51.58 MHz against the unchanged 48 MHz tar
 
 The latest project tests have progressed from separate sensing and actuation experiments to **working FPGA PID control and stable levitation**, as reported by the team on November 30. The current controller uses the pipelined position-conversion and PID modules. A separate STM32/ESP8266 application now provides a web monitor without moving the feedback loop out of the FPGA.
 
-The web interface currently displays **PWM duty**, not the internal position estimate or a measured gap. Its gain values describe the FPGA source defaults; they are not live gain readback, and gain writes are disabled. These distinctions matter when comparing the current build with the proposal's requested position graph and web controls.
+The web interface at this stage displays **PWM duty**. At this stage, its gain values describe the FPGA source defaults and gain writes are disabled. These distinctions matter when comparing the current build with the proposal's requested position graph and web controls.
 
 ## Changes since the midpoint
 
@@ -32,15 +32,15 @@ The web interface currently displays **PWM duty**, not the internal position est
 
 ## Sensing and position conversion
 
-Two DRV5056-family Hall sensors feed MCP3204 CH0 and CH1. The FPGA owns the ADC SPI interface and forms a 12-bit channel difference. The MCU has a separate SPI connection to the FPGA; it does not acquire the ADC in this revision.
+Two DRV5056-family Hall sensors feed MCP3204 CH0 and CH1. The FPGA owns the ADC SPI interface and forms a 12-bit channel difference. The MCU has a separate SPI connection to the FPGA.
 
 Early 16-bit experiments produced zeros, changing high bits, and intermittent large spikes. Increasing sampling time improved the stability of the position readout, as reported in the November 17 design-review update. That sensing improvement preceded the later report of working closed-loop levitation.
 
-The current [ADC interface](fpga/pwm_sweeper/adc_spi.sv) has `SAMPLING_COUNTS = 9600` and `TRANSACTION_COUNTS = 24`. These are FPGA clock-count parameters, not measured sample rates. The [pipelined converter](fpga/pwm_sweeper/pipelined_conversion.sv) implements the integer reciprocal relation
+The current [ADC interface](fpga/pwm_sweeper/adc_spi.sv) has `SAMPLING_COUNTS = 9600` and `TRANSACTION_COUNTS = 24`. These parameters count FPGA clocks. The [pipelined converter](fpga/pwm_sweeper/pipelined_conversion.sv) implements the integer reciprocal relation
 
 $$p=\left\lfloor\frac{511630}{v_{\mathrm{diff}}+433}\right\rfloor.$$
 
-Here $p$ is the internal position representation. Its physical scale, zero, usable range, and independent accuracy still need an assembly-specific calibration record. A smooth estimate or stable suspension does not by itself establish millimetre accuracy. The [parameter-fitting script](fpga/pwm_sweeper/field_to_position_parameters.py) records model-development assumptions; it is not a measured validation dataset.
+Here $p$ is the internal position representation. Its physical scale, zero, usable range, and independent accuracy still need an assembly-specific calibration record. A smooth estimate or stable suspension does not by itself establish millimetre accuracy. The [parameter-fitting script](fpga/pwm_sweeper/field_to_position_parameters.py) records model-development assumptions.
 
 ## Working FPGA controller
 
@@ -54,7 +54,7 @@ The sweep remains in the top module, but its role has changed: it generates `set
 
 The November 20–21 bench discussion described a hand-wound electromagnet of approximately **350 turns of 28-AWG wire**, with **7.3 ohm** resistance. In that earlier run, the magnet initially levitated with strong damping at a reported 3.5 V supply setting, then developed growing oscillations and fell after a few seconds.
 
-Follow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These were proposed experiments, not the selected final controller. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. No measured hold duration or full performance dataset accompanied that report.
+Follow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These experiments were proposed during controller development. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. No measured hold duration or full performance dataset accompanied that report.
 
 The initial small-electromagnet tests used a 2N7000, and AO3400A was discussed for a larger coil. A later discussion requested an IRLZ44N replacement. The website records that change discussion without assuming which transistor is installed in the latest run. Record the coil, MOSFET, supply setting, sensor geometry, and bitstream together for reproducible results.
 
@@ -64,13 +64,13 @@ The full SEGGER project [finalprojectsp.emProject](mcu/finalprojectsp.emProject)
 
 The full application requests one FPGA word every **25 ms**. DMA1 channel 3 transmits a dummy SPI halfword to generate clocks, channel 2 receives the 16-bit response, and channel 4 transmits USART1 replies. UART reception uses an interrupt and a ring buffer. The SPI link remains mode 0, MSB first, nominally 125 kHz; the ESP UART runs at 125000 baud, 8N1. The 40 Hz monitor sampling rate is separate from FPGA acquisition and feedback timing.
 
-The FPGA exports duty counts from 0 to 255 with a zero high byte. The MCU rejects words outside that range and maintains a ten-sample duty average. This check detects malformed high bytes; it cannot prove that every in-range word is correct. The dashboard reports duty percentage as $100\,u/256$, plots a rolling 60-second window, shows sample age and communication errors, and exports CSV.
+The FPGA exports duty counts from 0 to 255 with a zero high byte. The MCU rejects words outside that range and maintains a ten-sample duty average. This check detects malformed high bytes. The dashboard reports duty percentage as $100\,u/256$, plots a rolling 60-second window, shows sample age and communication errors, and exports CSV.
 
 See the [web-monitor guide](web.qmd) for wiring, network details, source downloads, and the `pwm-duty-v1` protocol. A browser request cannot currently change the FPGA gains or setpoint. Position, commanded position, coil current, and controller faults need additional telemetry or hardware interfaces before the corresponding proposal features can be demonstrated.
 
 ## Evidence and remaining work
 
-The latest project chat reports passing STM32 Debug/Release builds, DMA simulator checks, and dashboard tests. Those are recorded software checks from the monitor update, not checks rerun for this website edit. The ESP8266 target build and physical STM32–ESP link still need bench confirmation. Stable levitation is attributed to the team's hardware report, rather than inferred from those software tests.
+The latest project chat reports passing STM32 Debug/Release builds, DMA simulator checks, and dashboard tests. Those software checks were recorded during the monitor update. The ESP8266 target build and physical STM32–ESP link still need bench confirmation. The team reported stable physical levitation.
 
 Remaining evidence includes independently measured gap and moving mass, continuous hold duration, repeatable commanded motion, position accuracy, thermal behaviour, controller timing, and shutdown response. Preserve the working levitation build while evaluating the monitoring path. [Results](results.qmd) and the [checkoff record](docs/checkoff.qmd) separate this progress from the proposal's acceptance criteria.
 

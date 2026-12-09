@@ -36,9 +36,9 @@
 #define PID_POLL_MS 250u
 #define PID_FRESH_MS 1000u
 #define TARGET_STEP 19u
-#define TARGET_MIN 240u
-#define TARGET_MAX 325u
-#define SET_TIMEOUT_MS 1000u
+/* 30..70 mm in the deployed reciprocal fit: mm=(count+583)/24.990965. */
+#define TARGET_MIN 167u
+#define TARGET_MAX 1166u
 
 /* Debugger/JS Scope variables. The average is in PWM counts. */
 volatile uint16_t fpga_word;
@@ -60,17 +60,14 @@ static void update_average(uint8_t duty) {
     fpga_average = (uint16_t)((sample_sum + sample_count / 2u) / sample_count);
 }
 
-/* The FPGA does not echo setpoints. All SET results are unconfirmed. */
+/* SET replies acknowledge the MCU queue; the FPGA does not echo setpoints. */
 typedef struct {
     uint32_t sample_ms, sequence, failures, uart_errors, rejected_requests, invalid_words;
-    uint32_t command_requested_ms, command_request_id;
-    uint16_t position, active_target, target_goal, accepted_id;
-    uint16_t command_id, command_target;
+    uint16_t position, active_target, target_goal;
     uint8_t duty;
-    bool have_sample, valid, position_valid, manual, command_pending;
+    bool have_sample, valid, position_valid, manual;
     uint16_t wire_target, previous_wire_target;
     bool previous_wire_valid;
-    unsigned goal_transfers;
     uint16_t pid_kp, pid_ki, pid_kd, pid_applied_id;
     uint16_t pid_goal_kp, pid_goal_ki, pid_goal_kd, pid_command_id;
     uint32_t pid_sample_ms, pid_requested_ms, pid_request_id;
@@ -106,10 +103,6 @@ static void record_fpga_reading(maglev_monitor_t *m,
     }
     m->previous_wire_target = m->wire_target;
     m->previous_wire_valid = true;
-    if (m->command_pending) {
-        if (m->wire_target == m->command_target) m->goal_transfers++;
-        else m->goal_transfers = 0;
-    }
     update_average(m->duty);
     m->sample_ms = now_ms;
     m->sequence++;
@@ -221,14 +214,11 @@ static void handle_uart_request(maglev_monitor_t *m, uint32_t now_ms) {
         } else if (!m->valid || !m->position_valid || now_ms - m->sample_ms > 100u) {
             format_status(m, id, now_ms, "no_fpga");
         } else {
-            m->command_id = (uint16_t)(m->accepted_id + 1u);
-            if (!m->command_id) m->command_id = 1;
-            m->command_target = (uint16_t)target;
             m->target_goal = (uint16_t)target;
-            m->goal_transfers = 0;
-            m->command_request_id = id;
-            m->command_requested_ms = now_ms;
-            m->command_pending = true;
+            /* Keep telemetry responsive during long moves. This acknowledges
+             * the MCU queue only; setpoint_confirmed stays false. The same
+             * bounded SPI ramp continues at 25 ms and can be retargeted. */
+            format_status(m, id, now_ms, "queued");
         }
     } else if (!strncmp(command, "PID ", 4)) {
         command += 4;
@@ -263,7 +253,7 @@ static void maglev_monitor_feed(maglev_monitor_t *m, char byte, uint32_t now_ms)
         m->line[m->used] = 0;
         /* The ESP makes one request at a time. Never overwrite an in-flight
          * response if a second client/request arrives unexpectedly. */
-        if (!m->tx_size && !m->command_pending && !m->pid_pending) handle_uart_request(m, now_ms);
+        if (!m->tx_size && !m->pid_pending) handle_uart_request(m, now_ms);
         else m->rejected_requests++;
         m->used = 0; m->overflow = false;
     } else {
@@ -274,8 +264,8 @@ static void maglev_monitor_feed(maglev_monitor_t *m, char byte, uint32_t now_ms)
 }
 
 static void prepare_spi_frame(maglev_monitor_t *m, uint8_t frame[FRAME_BYTES]) {
-    if (m->command_pending) {
-        uint16_t goal = m->command_target;
+    if (valid_target(m->target_goal)) {
+        uint16_t goal = m->target_goal;
         /* Zero is the FPGA startup sentinel. Later moves must be <20 counts. */
         if (m->wire_target == 0) m->wire_target = goal;
         else if (goal > m->wire_target) {
@@ -289,17 +279,6 @@ static void prepare_spi_frame(maglev_monitor_t *m, uint8_t frame[FRAME_BYTES]) {
     frame[0] = 0; /* Ignored by FPGA. */
     frame[1] = (uint8_t)(m->wire_target >> 8);
     frame[2] = (uint8_t)m->wire_target;
-}
-
-static void service_setpoint_reply(maglev_monitor_t *m, uint32_t now_ms) {
-    if (!m->command_pending) return;
-    /* Two goal transactions ensure another CS falling edge followed reception.
-     * This is a transmission attempt, NEVER a hardware acknowledgement. */
-    if (m->goal_transfers >= 2 ||
-        (uint32_t)(now_ms - m->command_requested_ms) >= SET_TIMEOUT_MS) {
-        m->command_pending = false;
-        format_status(m, m->command_request_id, now_ms, "unconfirmed");
-    }
 }
 
 static void service_pid_reply(maglev_monitor_t *m, uint32_t now_ms) {
@@ -553,7 +532,6 @@ static void service_spi_dma(uint32_t now_ms) {
         monitor.valid = false;
         monitor.position_valid = false;
         monitor.previous_wire_valid = false;
-        monitor.goal_transfers = 0;
         monitor.failures = ++spi_failures;
         if (spi_dma_pid) monitor.pid_sent = false;
     }
@@ -570,12 +548,11 @@ int main(void) {
         uint32_t now = TIM2->CNT;
         /* Check the DMA once per pass so UART processing continues during SPI. */
         service_spi_dma(now);
-        service_setpoint_reply(&monitor, now);
         service_pid_reply(&monitor, now);
         if (!spi_dma_active && (uint32_t)(now - last_sample) >= MAGLEV_SAMPLE_PERIOD_MS) {
             last_sample = now;
             start_spi_dma(now, false);
-        } else if (!spi_dma_active && !monitor.command_pending &&
+        } else if (!spi_dma_active &&
                    (uint32_t)(now - last_pid) >= (monitor.pid_pending ? 25u : PID_POLL_MS)) {
             last_pid = now;
             start_spi_dma(now, true);

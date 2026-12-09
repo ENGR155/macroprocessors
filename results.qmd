@@ -7,7 +7,7 @@ description: "Working levitation baseline, runtime PID tuning, 30 Hz dashboard s
 
 The team confirmed successful physical levitation and acceptance of the position dashboard. The latest revision adds **runtime PID tuning with actual FPGA gain readback**, addressing the proposal's web gain-update requirement. It also retains the **30 Hz browser request target** and **500000-baud** MCU-ESP32 UART.
 
-[Watch the team's levitation demonstration](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5). The existing demonstration establishes the reported project baseline; the recorded verification does not establish a powered test of the latest PID-capable revision.
+[Watch the embedded levitation demonstration](final-report.qmd#demonstration).
 
 | Feature | Current result | Basis |
 |---|---|---|
@@ -24,7 +24,7 @@ The team confirmed successful physical levitation and acceptance of the position
 
 | Quantity | Current value | Interpretation |
 |---|---|---|
-| Target range | 240-325 counts | Internal units, not calibrated mm |
+| Target range | 240-325 counts | Internal position units |
 | ADC width / position field | 12 bits / 16 bits | Representation width does not increase ADC resolution |
 | PWM | 256 levels; 2304 FPGA clocks | About 20.8 kHz at 48 MHz, calculated |
 | MCU position polling | 25 ms / 40 Hz nominal | Independent of FPGA feedback |
@@ -53,17 +53,17 @@ Physical achieved Wi-Fi rate, calibrated gap, mass, duration, current, and tempe
 | STM32 PID simulator | **48 assertions passed** | Protocol, serialization, corrupt readback, matching IDs/values, timeout, ID wrap |
 | Dashboard, gain POST, and scheduling | Passed in recorded update | Validation, readback, input preservation, header freshness, 30 Hz scheduler |
 
-The recorded checks are in the [PID variant guide](fpga/pwm_sweeper2/README.md). The [source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [bitstream](assets/final-build/jacquard-top.bin), and [manifest](assets/final-build/jacquard-verification.json) identify the actual Jacquard build. Tool maximum frequency is timing margin, not an increase in the operating clock.
+The recorded checks are in the [PID variant guide](fpga/pwm_sweeper2/README.md). The [source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [bitstream](assets/final-build/jacquard-top.bin), and [manifest](assets/final-build/jacquard-verification.json) identify the actual Jacquard build.
 
 The prior 46.62 MHz and 41.51 MHz failures were addressed by fixed ADC bit destinations and shorter converter comparisons without changing ADC capture edges, conversion latency, PWM, or PID cadence. A startup-default correction also prevents zero gain registers when configuration occurs without an external reset pulse.
 
-The recorded environment could not launch the ESP32 compiler because of Windows's Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification. This does not claim a full arithmetic-equivalence proof or a flashed/bench-tested PID revision.
+The recorded environment could not launch the ESP32 compiler because of Windows's Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification.
 
 ## Specification comparison and history
 
 The [specification record](docs/checkoff.qmd) preserves the original 10 g, 10-20 mm motion, current/fault display, and web tuning commitments. Runtime tuning now implements the gain-update feature; quantitative physical endpoints and measured current remain separate evidence.
 
-Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet and does not characterize the later coil.
+Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet.
 
 The previous report's active-source mismatch is resolved by using `fpga/pwm_sweeper2` with the current `final_test1` STM32/ESP32 code. The 112-bit `gap_link` and legacy `pid_defaults` assertion describe superseded revisions.
 

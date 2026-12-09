@@ -70,8 +70,34 @@ int main(void) {
     m.pid_pending = false; m.pid_sent = false; m.wire_target = 286;
     prepare_pid_frame(&m, frame); CHECK(wire_u16(frame + 17) == 0xc35a);
     // Ordinary position commands keep their original three-byte layout.
-    m.command_pending = false;
+    m.target_goal = 286;
     prepare_spi_frame(&m, frame); CHECK(frame[0] == 0 && wire_u16(frame + 1) == 286);
+    // Wider mm range, immediate queue reply, and unchanged 19-count SPI ramp.
+    record_fpga_reading(&m, normal, 4000);
+    CHECK(strstr(request("@M1 20 SET 166\n", 4000), "bad_target"));
+    CHECK(strstr(request("@M1 20 SET 1167\n", 4000), "bad_target"));
+    CHECK(strstr(request("@M1 20 SET 0\n", 4000), "bad_target"));
+    CHECK(strstr(request("@M1 21 SET 1166\n", 4000), "queued"));
+    CHECK(strstr(m.reply, "\"setpoint_confirmed\":false"));
+    CHECK(m.target_goal == 1166 && m.wire_target == 286);
+    CHECK(strstr(request("@M1 22 GET\n", 4001), "\"result\":\"ok\""));
+    unsigned steps = 0;
+    while (m.wire_target != 1166 && steps++ < 60) {
+        uint16_t before = m.wire_target;
+        prepare_spi_frame(&m, frame);
+        CHECK(m.wire_target > before && m.wire_target - before <= TARGET_STEP);
+        CHECK(frame[0] == 0 && wire_u16(frame + 1) == m.wire_target);
+    }
+    CHECK(m.wire_target == 1166 && steps < 60);
+    CHECK(strstr(request("@M1 23 SET 167\n", 4002), "queued"));
+    prepare_spi_frame(&m, frame); CHECK(m.wire_target == 1147);
+    // A new target can replace a long move while telemetry stays available.
+    CHECK(strstr(request("@M1 24 SET 500\n", 4003), "queued"));
+    CHECK(m.target_goal == 500);
+    steps = 0;
+    while (m.wire_target != 500 && steps++ < 60) prepare_spi_frame(&m, frame);
+    CHECK(m.wire_target == 500);
+    CHECK(strstr(request("@M1 25 GET\n", 4004), "\"min_target\":167,\"max_target\":1166"));
     // Bound the response even at maximum counters and maximum request ID.
     m.sequence = m.failures = m.uart_errors = m.rejected_requests = m.invalid_words = UINT32_MAX;
     format_status(&m, UINT32_MAX, UINT32_MAX, "pid_unconfirmed");

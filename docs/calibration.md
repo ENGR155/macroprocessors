@@ -2,11 +2,11 @@
 
 ## Measurements
 
-Use a fixed jig and known gap reference. Log `gap_mm,hall1,hall2,current_a` rows in CSV for two sensors, or `gap_mm,hall1,current_a` for one sensor; `data/calibration-format.csv` gives the header. Measure actual current, not just commanded current. Sample a grid of gaps and currents spanning the proposed operating interval, with repeated measurements after reversing each sweep. Include coil-only baseline, object orientation, supply, temperature, sensor mount dimensions, and ADC filter components in the experiment notes.
+Use a fixed jig and known gap reference. Log `gap_mm,hall1,hall2,current_a` rows in CSV for two sensors, or `gap_mm,hall1,current_a` for one sensor; `data/calibration-format.csv` gives the header. Measure actual current. Sample a grid of gaps and currents spanning the proposed operating interval, with repeated measurements after reversing each sweep. Include coil-only baseline, object orientation, supply, temperature, sensor mount dimensions, and ADC filter components in the experiment notes.
 
 Use a second independently collected sweep for holdout validation. Randomly splitting adjacent samples from one stationary measurement understates error. Repeat across relevant coil temperatures and several current trajectories. Hold the object fixed during current steps to quantify how much coil-field change leaks into estimated position. A static fit may pass while sequential-channel transient error makes feedback unusable.
 
-The local affine model is a practical first model, not a physical cancellation guarantee. Nonmonotonic or degenerate sensor responses require a change of placement, object, sensitivity, or estimator. A table/nonlinear estimator is a future design change if the local fit fails; it is not silently implemented by the calibration script. Restrict the committed gap/current interval to where this model has been validated.
+The local affine model provides an initial approximation. Nonmonotonic or degenerate sensor responses require a change of placement, object, sensitivity, or estimator. A table/nonlinear estimator is a future design change if the local fit fails; it is not silently implemented by the calibration script. Restrict the committed gap/current interval to where this model has been validated.
 
 ## Fit and validate
 
@@ -23,6 +23,6 @@ Current conversion is `I=(ADC-current_zero)/counts_per_amp`. Fit zero/gain again
 
 ## Gains and practical limits
 
-The height loop uses mm, A, and seconds: Kp has A/mm; Kd has A·s/mm; Ki has A/(mm·s). Begin with Ki zero. Verify lift direction on a supported object before release. The current loop uses ADC counts and PWM ticks, with Ki already multiplied by 0.0002 s. Quantizing a small Ki to zero changes loop behavior; verify the quantized loop rather than only the floating-point design.
+The height loop uses mm, A, and seconds: Kp has A/mm; Kd has A·s/mm; Ki has A/(mm·s). Begin with Ki zero. Verify lift direction on a supported object before release. The current loop uses ADC counts and PWM ticks, with Ki already multiplied by 0.0002 s. Quantizing a small Ki to zero changes loop behavior; verify both the quantized loop and the floating-point design.
 
 Tune around one measured equilibrium. The force model may change significantly with gap. `hover_a` is a constant bias in this implementation; there is no unvalidated gain scheduling or feedforward lookup. The feasible height interval may therefore be smaller than the candidate 8-10 mm values. Browser targets and fault limits must be updated to match the tested interval. Sampling rate, delay, sensor filtering, coil decay, object mass, and lateral/orientation motion all affect stability.

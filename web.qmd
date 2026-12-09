@@ -29,7 +29,7 @@ Runtime UART is **500000 baud, 8N1**, using 3.3 V logic. USB programming and dia
 
 1. Load **fpga/pwm_sweeper2**, build/download [the STM32 project](final_test1/mcu/finalprojectsp.emProject), and upload [MaglevWebESP32.ino](final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino) with its adjacent [server](final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp). The [variant guide](fpga/pwm_sweeper2/README.md) identifies the matching files.
 2. Join **MicroPEs-FinalTest1** using the source's initial password **MicroPEs155**, then open [http://192.168.4.1/](http://192.168.4.1/).
-3. Check position, PWM, and freshness. Enter a target from 240 to 325 and press **Set and hold**. Targets use internal counts, not calibrated millimetres.
+3. Check position, PWM, and freshness. Enter a target from 240 to 325 and press **Set and hold**. Targets use internal position counts.
 4. Wait for **FPGA gains** readback. Configuration/reset defaults are **1800 / 1000 / 15000**.
 5. Edit Kp/Ki/Kd as integers from **0 to 32767**, then press **Apply PID gains**. Editing alone sends nothing. Success requires matching FPGA request ID and readback values for all three gains.
 6. Export CSV to retain the plot window.
@@ -54,7 +54,7 @@ UART uses `@M1 <requestId> GET`, `SET <target>`, and `PID <kp> <ki> <kd>`. Repli
 
 ## Update rate and export
 
-The browser targets **30 requests per second**, including reply time within each approximately **33.3 ms** interval. Only one request runs at a time; slow responses reduce the achieved rate instead of creating a backlog. Failed requests retry after **500 ms**.
+The browser targets **30 requests per second**, including reply time within each approximately **33.3 ms** interval. Only one request runs at a time; slow responses reduce the achieved rate. Failed requests retry after **500 ms**.
 
 STM32 position polling remains **25 ms / 40 Hz**; gain queries normally run every **250 ms** between those polls. The FPGA feedback cadence is unchanged. Physical Wi-Fi throughput is not established by the scheduler target alone.
 

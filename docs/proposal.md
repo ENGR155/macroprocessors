@@ -14,7 +14,7 @@ The magnet, carrier, and object total **10 g**. Surface gap is measured downward
 | Control and webpage | Proficiency | Allow position PI constant updates from the webpage |
 | Control and webpage | Excellence | Demonstrate visibly noticeable webpage-controlled motion across the controllable range |
 
-Excellence includes all proficiency checks. These are commitments from the proposal, not completed tests. Check them with a ruler, stopwatch, webpage, and scope or logic analyzer as appropriate. Record quantitative latency even though the graph criterion is phrased visually.
+Excellence includes all proficiency checks. These are commitments from the proposal. Check them with a ruler, stopwatch, webpage, and scope or logic analyzer as appropriate. Record quantitative latency even though the graph criterion is phrased visually.
 
 ## Design and calculations
 
@@ -29,4 +29,4 @@ The [calculation summary](../overleaf_10mm/calculation_summary.pdf) distinguishe
 - [Calculation PDF](../overleaf_10mm/calculation_summary.pdf) and [LaTeX](../overleaf_10mm/calculation_summary.tex)
 - Project discussions: “Create magnetic levitation textbook…” (architecture, position PI correction, selected hardware, and SPI bring-up); “Add lifting calculations and specs” (two sensors and physical checkoff); “Convert to LaTeX proposal” (position-resolution notes).
 
-The proposal retains a $49 budget allowance and six-week schedule. Weeks 1–2 cover force/driver/PWM and ADC/calibration; weeks 3–4 cover FPGA PI, frame, estimator, and timing; weeks 5–6 cover the webpage, shutdown, motion evidence, and report. These are planned assignments, not a completion record.
+The proposal retains a $49 budget allowance and six-week schedule. Weeks 1–2 cover force/driver/PWM and ADC/calibration; weeks 3–4 cover FPGA PI, frame, estimator, and timing; weeks 5–6 cover the webpage, shutdown, motion evidence, and report. These are planned assignments.

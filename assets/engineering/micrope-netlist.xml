@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>C:\Users\steph\Documents\Harvey Mudd College\Junior Year\Semester 1\ENGR 155\macroprocessors\assets\engineering\kicad\micrope-schematics.kicad_sch</source>
+    <date>2026-12-08T17:52:48</date>
+    <tool>Eeschema 10.0.7</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>MicroPEs — electrical schematic set</title>
+        <company>Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155</company>
+        <rev>1.0</rev>
+        <date>2026-12-07</date>
+        <source>micrope-schematics.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="2" name="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/">
+      <title_block>
+        <title>MicroPEs — Hall sensing and ADC</title>
+        <company>MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara</company>
+        <rev>1.0</rev>
+        <date>2026-12-07</date>
+        <source>sensing.kicad_sch</source>
+        <comment number="1" value="ENGR 155 | Board pin names shown; development-board internals omitted"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="3" name="/digital/" tstamps="/91616e1c-45aa-41c1-a937-6867712521ff/">
+      <title_block>
+        <title>MicroPEs — FPGA, MCU, and ESP32 interconnect</title>
+        <company>MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara</company>
+        <rev>1.0</rev>
+        <date>2026-12-07</date>
+        <source>digital.kicad_sch</source>
+        <comment number="1" value="ENGR 155 | Board pin names shown; development-board internals omitted"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="4" name="/power/" tstamps="/64428718-8a4c-4929-ac95-931d4f0ad03f/">
+      <title_block>
+        <title>MicroPEs — electromagnet PWM drive</title>
+        <company>MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara</company>
+        <rev>1.0</rev>
+        <date>2026-12-07</date>
+        <source>power.kicad_sch</source>
+        <comment number="1" value="ENGR 155 | Board pin names shown; development-board internals omitted"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="A1">
+      <value>UPduino v3.1</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="MicroPEs" part="UPduino" description=""/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>4702e0a5-6b6a-4748-af58-246f9161842d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="44"/>
+            <pin num="18"/>
+            <pin num="9"/>
+            <pin num="13"/>
+            <pin num="3V3"/>
+            <pin num="GND"/>
+          </pins>
+        </unit>
+        <unit name="B">
+          <pins>
+            <pin num="21"/>
+            <pin num="20"/>
+            <pin num="12"/>
+            <pin num="10"/>
+          </pins>
+        </unit>
+        <unit name="C">
+          <pins>
+            <pin num="43"/>
+            <pin num="48"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C1">
+      <value>100nF</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>964ab485-2ded-4402-a746-fc26bedecb0b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>100nF</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>5d94270c-8870-4ead-ae82-ae98276941d3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>100nF</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>44cc3f71-961f-4a6e-a433-e45ebb58103f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>DRV5056</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="MicroPEs" part="DRV5056_TO92" description=""/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>33d856a2-d92c-4a29-ac02-7d2084d9d87e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>DRV5056</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="MicroPEs" part="DRV5056_TO92" description=""/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>eab4818a-19de-42f2-a62c-5352fb4d3db8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3">
+      <value>MCP3204 / PDIP-14</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="MicroPEs" part="MCP3204" description=""/>
+      <property name="Sheetname" value="sensing"/>
+      <property name="Sheetfile" value="sensing.kicad_sch"/>
+      <sheetpath names="/sensing/" tstamps="/47ec3861-73ed-4dbf-a499-4d94296b5387/"/>
+      <tstamps>2024b702-41de-49b0-abfc-4b7b552e4d06</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="14"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="7"/>
+            <pin num="11"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="8"/>
+            <pin num="6"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="A2">
+      <value>NUCLEO-L432KC</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="MicroPEs" part="NUCLEO_L432KC" description=""/>
+      <property name="Sheetname" value="digital"/>
+      <property name="Sheetfile" value="digital.kicad_sch"/>
+      <sheetpath names="/digital/" tstamps="/91616e1c-45aa-41c1-a937-6867712521ff/"/>
+      <tstamps>3c5df764-b465-482a-ab43-5977a8da71bc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="PB3"/>
+            <pin num="PA11"/>
+            <pin num="PB4"/>
+            <pin num="PB5"/>
+            <pin num="USB"/>
+            <pin num="GND"/>
+            <pin num="PA9"/>
+            <pin num="PA10"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="A3">
+      <value>ESP32 DevKit / USB-C</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="MicroPEs" part="ESP32_DEVKIT" description=""/>
+      <property name="Sheetname" value="digital"/>
+      <property name="Sheetfile" value="digital.kicad_sch"/>
+      <sheetpath names="/digital/" tstamps="/91616e1c-45aa-41c1-a937-6867712521ff/"/>
+      <tstamps>fc466d3b-ae77-46d7-a45b-c04389061fc5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="16"/>
+            <pin num="17"/>
+            <pin num="USB-C"/>
+            <pin num="GND"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>1N4007</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="D" description="Diode"/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="power.kicad_sch"/>
+      <property name="ki_keywords" value="diode"/>
+      <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
+      <sheetpath names="/power/" tstamps="/64428718-8a4c-4929-ac95-931d4f0ad03f/"/>
+      <tstamps>d565ec11-b265-4270-a9e0-320ab807c1d6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="L1">
+      <value>Coil 7.2 ohm</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="L" description="Inductor"/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="power.kicad_sch"/>
+      <property name="ki_keywords" value="inductor choke coil reactor magnetic"/>
+      <property name="ki_fp_filters" value="Choke_* *Coil* Inductor_* L_*"/>
+      <sheetpath names="/power/" tstamps="/64428718-8a4c-4929-ac95-931d4f0ad03f/"/>
+      <tstamps>2f7db15b-b739-46c0-afb1-e9efd1865937</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q1">
+      <value>IRLZ44N</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Transistor_FET" part="Q_NMOS_GDS" description="N-MOSFET transistor, gate/drain/source"/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="power.kicad_sch"/>
+      <property name="ki_keywords" value="transistor NMOS N-MOS N-MOSFET"/>
+      <sheetpath names="/power/" tstamps="/64428718-8a4c-4929-ac95-931d4f0ad03f/"/>
+      <tstamps>87c92d08-abdb-4648-ae44-c0f04cadacb4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>1k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="power.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/power/" tstamps="/64428718-8a4c-4929-ac95-931d4f0ad03f/"/>
+      <tstamps>1e303fd0-522e-4fe7-a6dd-e8e5920660d2</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>47k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Sheetname" value="power"/>
+      <property name="Sheetfile" value="power.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/power/" tstamps="/64428718-8a4c-4929-ac95-931d4f0ad03f/"/>
+      <tstamps>aac614f1-0276-47d2-a10d-daeadb40c6f0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Device" part="C">
+      <description>Unpolarized capacitor</description>
+      <footprints>
+        <fp>C_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Unpolarized capacitor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="D">
+      <description>Diode</description>
+      <footprints>
+        <fp>TO-???*</fp>
+        <fp>*_Diode_*</fp>
+        <fp>*SingleDiode*</fp>
+        <fp>D_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">D</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Diode</field>
+        <field name="Sim.Device">D</field>
+        <field name="Sim.Pins">1=K 2=A</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="L">
+      <description>Inductor</description>
+      <footprints>
+        <fp>Choke_*</fp>
+        <fp>*Coil*</fp>
+        <fp>Inductor_*</fp>
+        <fp>L_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">L</field>
+        <field name="Value">L</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Inductor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="R">
+      <description>Resistor</description>
+      <footprints>
+        <fp>R_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Resistor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="MicroPEs" part="DRV5056_TO92">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">DRV5056_TO92</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VCC" type="power_in"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="OUT" type="output"/>
+      </pins>
+    </libpart>
+    <libpart lib="MicroPEs" part="ESP32_DEVKIT">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">ESP32_DEVKIT</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="16" name="UART1_RX" type="input"/>
+        <pin num="17" name="UART1_TX" type="output"/>
+        <pin num="GND" name="GND" type="power_in"/>
+        <pin num="USB-C" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="MicroPEs" part="MCP3204">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">MCP3204</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="CH0" type="input"/>
+        <pin num="2" name="CH1" type="input"/>
+        <pin num="3" name="CH2" type="input"/>
+        <pin num="4" name="CH3" type="input"/>
+        <pin num="5" name="NC" type="no_connect"/>
+        <pin num="6" name="NC" type="no_connect"/>
+        <pin num="7" name="DGND" type="power_in"/>
+        <pin num="8" name="~{CS}/SHDN" type="input"/>
+        <pin num="9" name="DIN" type="input"/>
+        <pin num="10" name="DOUT" type="output"/>
+        <pin num="11" name="CLK" type="input"/>
+        <pin num="12" name="AGND" type="power_in"/>
+        <pin num="13" name="VREF" type="power_in"/>
+        <pin num="14" name="VDD" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="MicroPEs" part="NUCLEO_L432KC">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">NUCLEO_L432KC</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="GND" name="GND" type="power_in"/>
+        <pin num="PA9" name="USART1_TX" type="output"/>
+        <pin num="PA10" name="USART1_RX" type="input"/>
+        <pin num="PA11" name="SPI_CS_n" type="output"/>
+        <pin num="PB3" name="SPI1_SCK" type="output"/>
+        <pin num="PB4" name="SPI1_MISO" type="input"/>
+        <pin num="PB5" name="SPI1_MOSI" type="output"/>
+        <pin num="USB" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="MicroPEs" part="UPduino">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">UPduino</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="3V3" name="3V3" type="power_out"/>
+        <pin num="9" name="adc_miso" type="input"/>
+        <pin num="10" name="mcu_mosi" type="input"/>
+        <pin num="12" name="mcu_miso" type="output"/>
+        <pin num="13" name="adc_cs" type="output"/>
+        <pin num="18" name="adc_mosi" type="output"/>
+        <pin num="20" name="mcu_cs" type="input"/>
+        <pin num="21" name="mcu_clk" type="input"/>
+        <pin num="43" name="n_reset" type="input"/>
+        <pin num="44" name="adc_clk" type="output"/>
+        <pin num="48" name="pwm" type="output"/>
+        <pin num="GND" name="GND" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="Transistor_FET" part="Q_NMOS_GDS">
+      <description>N-MOSFET transistor, gate/drain/source</description>
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">Q_NMOS_GDS</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">N-MOSFET transistor, gate/drain/source</field>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="input"/>
+        <pin num="2" name="D" type="passive"/>
+        <pin num="3" name="S" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="Device">
+      <uri>${KIPRJMOD}/Device.kicad_sym</uri>
+    </library>
+    <library logical="MicroPEs">
+      <uri>${KIPRJMOD}/MicroPEs.kicad_sym</uri>
+    </library>
+    <library logical="Transistor_FET">
+      <uri>${KIPRJMOD}/Transistor_FET.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="+3V3" class="Default">
+      <node ref="A1" pin="3V3" pinfunction="3V3_3V3" pintype="power_out"/>
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="C2" pin="1" pintype="passive"/>
+      <node ref="C3" pin="1" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="VCC_1" pintype="power_in"/>
+      <node ref="U2" pin="1" pinfunction="VCC_1" pintype="power_in"/>
+      <node ref="U3" pin="13" pinfunction="VREF_13" pintype="power_in"/>
+      <node ref="U3" pin="14" pinfunction="VDD_14" pintype="power_in"/>
+    </net>
+    <net code="2" name="GND" class="Default">
+      <node ref="A1" pin="GND" pinfunction="GND_GND" pintype="power_in"/>
+      <node ref="A2" pin="GND" pinfunction="GND_GND" pintype="power_in"/>
+      <node ref="A3" pin="GND" pinfunction="GND_GND" pintype="power_in"/>
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="C2" pin="2" pintype="passive"/>
+      <node ref="C3" pin="2" pintype="passive"/>
+      <node ref="Q1" pin="3" pinfunction="S_3" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="U1" pin="2" pinfunction="GND_2" pintype="power_in"/>
+      <node ref="U2" pin="2" pinfunction="GND_2" pintype="power_in"/>
+      <node ref="U3" pin="12" pinfunction="AGND_12" pintype="power_in"/>
+      <node ref="U3" pin="7" pinfunction="DGND_7" pintype="power_in"/>
+    </net>
+    <net code="3" name="HALL_A" class="Default">
+      <node ref="U1" pin="3" pinfunction="OUT_3" pintype="output"/>
+      <node ref="U3" pin="1" pinfunction="CH0_1" pintype="input"/>
+    </net>
+    <net code="4" name="HALL_B" class="Default">
+      <node ref="U2" pin="3" pinfunction="OUT_3" pintype="output"/>
+      <node ref="U3" pin="2" pinfunction="CH1_2" pintype="input"/>
+    </net>
+    <net code="5" name="Net-(A1A-adc_clk)" class="Default">
+      <node ref="A1" pin="44" pinfunction="adc_clk_44" pintype="output"/>
+      <node ref="U3" pin="11" pinfunction="CLK_11" pintype="input"/>
+    </net>
+    <net code="6" name="Net-(A1A-adc_cs)" class="Default">
+      <node ref="A1" pin="13" pinfunction="adc_cs_13" pintype="output"/>
+      <node ref="U3" pin="8" pinfunction="~{CS}/SHDN_8" pintype="input"/>
+    </net>
+    <net code="7" name="Net-(A1A-adc_miso)" class="Default">
+      <node ref="A1" pin="9" pinfunction="adc_miso_9" pintype="input"/>
+      <node ref="U3" pin="10" pinfunction="DOUT_10" pintype="output"/>
+    </net>
+    <net code="8" name="Net-(A1A-adc_mosi)" class="Default">
+      <node ref="A1" pin="18" pinfunction="adc_mosi_18" pintype="output"/>
+      <node ref="U3" pin="9" pinfunction="DIN_9" pintype="input"/>
+    </net>
+    <net code="9" name="Net-(A1B-mcu_clk)" class="Default">
+      <node ref="A1" pin="21" pinfunction="mcu_clk_21" pintype="input"/>
+      <node ref="A2" pin="PB3" pinfunction="SPI1_SCK_PB3" pintype="output"/>
+    </net>
+    <net code="10" name="Net-(A1B-mcu_cs)" class="Default">
+      <node ref="A1" pin="20" pinfunction="mcu_cs_20" pintype="input"/>
+      <node ref="A2" pin="PA11" pinfunction="SPI_CS_n_PA11" pintype="output"/>
+    </net>
+    <net code="11" name="Net-(A1B-mcu_miso)" class="Default">
+      <node ref="A1" pin="12" pinfunction="mcu_miso_12" pintype="output"/>
+      <node ref="A2" pin="PB4" pinfunction="SPI1_MISO_PB4" pintype="input"/>
+    </net>
+    <net code="12" name="Net-(A1B-mcu_mosi)" class="Default">
+      <node ref="A1" pin="10" pinfunction="mcu_mosi_10" pintype="input"/>
+      <node ref="A2" pin="PB5" pinfunction="SPI1_MOSI_PB5" pintype="output"/>
+    </net>
+    <net code="13" name="Net-(A1C-pwm)" class="Default">
+      <node ref="A1" pin="48" pinfunction="pwm_48" pintype="output"/>
+      <node ref="R1" pin="1" pintype="passive"/>
+    </net>
+    <net code="14" name="Net-(A2-USART1_RX)" class="Default">
+      <node ref="A2" pin="PA10" pinfunction="USART1_RX_PA10" pintype="input"/>
+      <node ref="A3" pin="17" pinfunction="UART1_TX_17" pintype="output"/>
+    </net>
+    <net code="15" name="Net-(A2-USART1_TX)" class="Default">
+      <node ref="A2" pin="PA9" pinfunction="USART1_TX_PA9" pintype="output"/>
+      <node ref="A3" pin="16" pinfunction="UART1_RX_16" pintype="input"/>
+    </net>
+    <net code="16" name="Net-(D1-A)" class="Default">
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="L1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="Q1" pin="2" pinfunction="D_2" pintype="passive"/>
+    </net>
+    <net code="17" name="Net-(Q1-G)" class="Default">
+      <node ref="Q1" pin="1" pinfunction="G_1" pintype="input"/>
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+    </net>
+    <net code="18" name="USB_ESP32" class="Default">
+      <node ref="A3" pin="USB-C" pintype="passive"/>
+    </net>
+    <net code="19" name="USB_NUCLEO" class="Default">
+      <node ref="A2" pin="USB" pintype="passive"/>
+    </net>
+    <net code="20" name="VCOIL" class="Default">
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="L1" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="21" name="n_reset" class="Default">
+      <node ref="A1" pin="43" pinfunction="n_reset_43" pintype="input"/>
+    </net>
+    <net code="22" name="unconnected-(U3-CH2-Pad3)" class="Default">
+      <node ref="U3" pin="3" pinfunction="CH2_3" pintype="input+no_connect"/>
+    </net>
+    <net code="23" name="unconnected-(U3-CH3-Pad4)" class="Default">
+      <node ref="U3" pin="4" pinfunction="CH3_4" pintype="input+no_connect"/>
+    </net>
+    <net code="24" name="unconnected-(U3-NC-Pad5)" class="Default">
+      <node ref="U3" pin="5" pinfunction="NC_5" pintype="no_connect"/>
+    </net>
+    <net code="25" name="unconnected-(U3-NC-Pad6)" class="Default">
+      <node ref="U3" pin="6" pinfunction="NC_6" pintype="no_connect"/>
+    </net>
+  </nets>
+</export>

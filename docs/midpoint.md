@@ -11,4 +11,4 @@ Prepare the course-length midpoint narrative with these sections, using actual d
 5. The riskiest issue: Hall observability and transient compensation; current findings and next experiment.
 6. Remaining work, owner, estimate, and dependency for each item in docs/course.md.
 
-Append the relevant C and/or HDL source and explain how the demonstrated configuration was built. Keep absent measurements explicitly marked “not measured” rather than estimating completion percentages from file count. Preserve raw data and note firmware/FPGA configuration for reproducibility.
+Append the relevant C and/or HDL source and explain how the demonstrated configuration was built. Mark absent measurements explicitly. Preserve raw data and note firmware/FPGA configuration for reproducibility.

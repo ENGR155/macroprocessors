@@ -14,17 +14,23 @@ description: "Course, manufacturer, implementation, and website references for M
 
 - Manufacturer datasheets linked in the [technical reference list](docs/references.qmd) cover the STM32L432KC, UPduino/iCE40, MCP3204, and earlier candidate power/sensing components. Candidate INA240 and UCC27511 references do not establish installed parts.
 - Texas Instruments. [DRV5056 analog Hall sensor](https://www.ti.com/product/DRV5056). Final Hall-sensor family.
+- Texas Instruments. [DRV5056 datasheet](https://www.ti.com/lit/ds/symlink/drv5056.pdf). TO-92 pin numbering and recommended local supply bypassing.
+- Vishay General Semiconductor. [1N4001-1N4007 datasheet](https://www.vishay.com/docs/88503/1n4001.pdf), electrical characteristics, page 2. Maximum forward drop of 1.1 V at 1 A, 25 °C; basis for the calculated effective forward resistance.
+- Microchip Technology. [MCP3204/3208 datasheet, DS21298E](https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf). MCP3204 pin functions and ADC connections.
 - Espressif Systems. [Arduino-ESP32 installation](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) and [UART API](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/serial.html). ESP32 programming and dedicated UART1.
-- Espressif Systems. [ESP32 boot-mode selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) and [DevKitC guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html). Chip-family boot and GPIO restrictions; the DevKitC guide does not identify the exact USB-C clone.
+- Espressif Systems. [ESP32 boot-mode selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) and [DevKitC guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html). Chip-family boot and GPIO restrictions.
 - Harvey Mudd College. [QuestaSim/ModelSim tutorial](https://hmc-e155.github.io/tutorials/tutorial-posts/modelsim-simulation-tutorial/). Self-checking HDL testbench workflow.
 
 ## Website references
+
+- Ngoga and Wu. [MechaCrypt FPGA design](https://rex-josaphat.github.io/MechaCrypt-Portfolio/pages/fpga.html) and [electrical documentation](https://rex-josaphat.github.io/MechaCrypt-Portfolio/pages/documentation.html). Reference for separate module diagrams and electrical sheets.
+- Davis and Molinar. [Bode Plot Generator: system integration](https://matt-molinar.github.io/bode-plot-website/system.html). Reference for a system block diagram accompanied by separate circuit schematics.
 
 - Carlos and Maynor. [E155 Project](https://maynorb.github.io/E155ProjectSite/). Reference for a straightforward project-report layout.
 - Stephen Kanti Mahanty. [E155 Portfolio](https://stephenthecoder.github.io/engr155-portfolio/). Author information and writing reference.
 - Ben Lertwachara. [E155 Portfolio](https://jebeandiah.github.io/hmc-e155-portfolio/). Author information and writing reference.
 
-The report uses Quarto's Cosmo theme with local style adjustments. Reference projects supplied layout ideas rather than project results or demonstration media.
+The report uses Quarto's Cosmo theme with local style adjustments. Reference projects supplied layout ideas.
 
 ## Acknowledgements
 

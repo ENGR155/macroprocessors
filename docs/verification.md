@@ -15,7 +15,7 @@ This record applies to the implementation of the updated Word proposal's shared-
 | FPGA enabled top level | Synthesized and routed for iCE40UP5K-SG48 with supplied constraints; 1099/5280 logic cells, 2/8 DSP blocks; routed internal clock estimate 46.59 MHz, passing the 24 MHz requirement |
 | FPGA default disabled top level | Synthesized and routed separately; 644/5280 logic cells, 0/8 DSP blocks; routed internal clock estimate 52.99 MHz, passing 24 MHz |
 
-The enabled FPGA check overrides `top.COMMISSIONED=1`, `top.CURRENT_KP_Q8=256`, and `top.CURRENT_KI_Q8=16` before synthesis. These are verification gains, not calibrated plant settings. Shipped source defaults remain disabled with zero gains. The arithmetic simulation uses those same nonzero test gains. Tools: YoWASP Yosys 0.70 and nextpnr-ice40 0.11.1.
+The enabled FPGA check overrides `top.COMMISSIONED=1`, `top.CURRENT_KP_Q8=256`, and `top.CURRENT_KI_Q8=16` before synthesis. These gains are used for verification. Shipped source defaults remain disabled with zero gains. The arithmetic simulation uses those same nonzero test gains. Tools: YoWASP Yosys 0.70 and nextpnr-ice40 0.11.1.
 
 Run `./tests/run.ps1` with GCC, Icarus/VVP, Python, and NumPy available; compiler/simulator paths can be supplied as parameters. The script runs firmware tests, both HDL benches, and calibration tests. The MCU source compilation additionally needs the course CMSIS/device headers and embedded C runtime. Build logs/tool downloads remain in ignored `build/`.
 

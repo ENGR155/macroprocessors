@@ -1,0 +1,71 @@
+---
+title: "Block Diagrams and Schematics"
+description: "System and RTL block diagrams plus pin-level KiCad schematics for MicroPEs."
+---
+
+These drawings separate functional signal flow from electrical wiring. FPGA pad numbers match `fpga/pwm_sweeper2/pins.pcf`; MCU labels are STM32 GPIO names, and ESP32 labels are GPIO numbers. A1A/A1B/A1C are three views of the same UPduino board.
+
+The individual figures are embedded in the relevant sections of the [Final Report](final-report.qmd). SVG links below open each drawing at full size. Download the [editable KiCad project and diagram sources](assets/engineering/micrope-drawings.zip) to edit them.
+
+## System block diagram
+
+![System-level signal flow. Digital protocols and frame widths are labeled; the dashed path is physical magnetic feedback.](assets/engineering/system-block.svg){#fig-system-block width="100%" fig-alt="Hall sensors, MCP3204, FPGA, MOSFET, electromagnet, STM32, ESP32, and browser with labeled directional interfaces."}
+
+[Open system SVG](assets/engineering/system-block.svg)
+
+## FPGA acquisition and control
+
+![Acquisition and feedback datapath inside top.sv. The converter and PID use the FPGA oscillator; ADC-update control restarts the converter. The lower panel shows requested and active PID constants with both validation IDs.](assets/engineering/fpga-datapath.svg){#fig-fpga-datapath width="100%" fig-alt="HSOSC clock distribution, adc_spi, pipelined_conversion, pipelined_pid_controller, and PWM with named buses and control signals."}
+
+[Open datapath SVG](assets/engineering/fpga-datapath.svg)
+
+## FPGA target, telemetry, and PID interface
+
+![RTL connections between mcu_interface and pipelined_pid_controller. Requested coefficients, active coefficients, request ID, applied ID, and target are separate 16-bit buses.](assets/engineering/fpga-interface.svg){#fig-fpga-interface width="100%" fig-alt="SPI inputs and output, position and duty telemetry inputs, target bus, requested gains, applied gains, clock, and reset."}
+
+[Open interface SVG](assets/engineering/fpga-interface.svg)
+
+### PID constants and validation IDs
+
+| Signal | Width / type | Direction | Role |
+|---|---|---|---|
+| `requested_kp`, `requested_ki`, `requested_kd` | 16-bit signed each | `mcu_interface` → PID | Validated requested PID constants, each 0-32767 |
+| `active_kp`, `active_ki`, `active_kd` | 16-bit signed each | PID → `mcu_interface` | Coefficients currently used by the controller and returned in SPI readback |
+| `gain_request_id` | 16-bit unsigned | `mcu_interface` → PID | Identifier attached to the staged gain update |
+| `applied_gain_id` | 16-bit unsigned | PID → `mcu_interface` | Identifier copied when the complete gain set is applied |
+
+The interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when `gain_request_id != applied_gain_id` and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.
+
+## Schematic 1: Hall sensors and ADC
+
+![Two TO-92 DRV5056 Hall sensors feed MCP3204 CH0/CH1. ADC pins and FPGA pads are labeled individually; VDD/VREF and both ground pins are explicit.](assets/engineering/schematic-sensing.svg){#fig-schematic-sensing width="100%" fig-alt="Pin-numbered Hall sensors, MCP3204, 3.3-volt reference and ground, unused channels, and ADC SPI wiring to the FPGA."}
+
+The sensor pinout is **1 VCC, 2 GND, 3 OUT** for the TO-92 package. C1-C3 are 100 nF local bypass capacitors recommended for the sensing supply; their installed fitment was not recorded. Pins 5/6 on the MCP3204 are NC, and CH2/CH3 are unused.
+
+[Open sensing SVG](assets/engineering/schematic-sensing.svg) / [Full drawing sheet](assets/engineering/micrope-schematics-sensing.svg)
+
+## Schematic 2: Board interconnect
+
+![FPGA-to-STM32 SPI and crossed STM32-to-ESP32 UART. PA11 is chip select, PB5 connects to FPGA P10, and all boards share ground.](assets/engineering/schematic-digital.svg){#fig-schematic-digital width="100%" fig-alt="STM32 PB3 to FPGA P21, PA11 to P20, PB4 to P12, PB5 to P10, PA9 to ESP32 GPIO16, and PA10 to GPIO17."}
+
+SPI uses mode 0 at nominally 125 kHz. Ordinary position frames are 24 bits; PID transactions are 152 bits. Runtime UART is 500000 baud, 8N1. The Nucleo and ESP32 use separate USB power feeds with a common ground; their 3V3/5V/VIN headers are not tied together.
+
+[Open interconnect SVG](assets/engineering/schematic-digital.svg) / [Full drawing sheet](assets/engineering/micrope-schematics-digital.svg)
+
+## Schematic 3: Electromagnet drive
+
+![IRLZ44N low-side drive with a confirmed 1 kΩ series gate resistor, 47 kΩ gate-to-ground resistor, and flyback diode across the coil. FPGA PWM is P48.](assets/engineering/schematic-power.svg){#fig-schematic-power width="100%" fig-alt="IRLZ44N gate pin 1, drain pin 2, source pin 3, series gate resistor, pull-down, coil, and flyback diode with cathode on VCOIL."}
+
+The team confirmed **IRLZ44N**, **R1 = 1 kΩ**, and **R2 = 47 kΩ**. D1 is a **1N4007**. Its **cathode/band connects to VCOIL**, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail, originally set to 12 V.
+
+[Open power SVG](assets/engineering/schematic-power.svg) / [Full drawing sheet](assets/engineering/micrope-schematics-power.svg)
+
+The electromagnet has an effective DC resistance of **7.2 Ω**. For the **1N4007 flyback diode**, the [Vishay datasheet](https://www.vishay.com/docs/88503/1n4001.pdf) specifies a maximum forward voltage of **1.1 V at 1 A** and **25 °C**. Using $R_{\mathrm{eff}}=V_F/I_F$ gives a calculated effective forward resistance of **at most 1.1 Ω at 1 A**. The diode's effective resistance varies with forward current and temperature during flyback.
+
+## Drawing sources and checks
+
+The editable source is [micrope-schematics.kicad_sch](assets/engineering/kicad/micrope-schematics.kicad_sch), with three child sheets and project-local symbol libraries included in the ZIP. Open the project file from the extracted folder to edit the complete set.
+
+`node tools/draw-engineering.mjs` regenerates the vector drawings and uses KiCad CLI to export the schematics. The combined PDF stays in the local build directory and is excluded from the website and source bundle. `node tools/check-engineering.mjs` checks the exported netlist against the FPGA constraints, expected board wiring, component values, and flyback polarity. Twenty-seven connectivity/value checks pass.
+
+The [references](references.qmd) include the device datasheets and past course reports used as documentation examples. [Historical midpoint drawings](progress.qmd) remain separate from this current schematic set.

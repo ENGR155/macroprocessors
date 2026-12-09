@@ -13,8 +13,8 @@ The team confirms a working levitator and a website that passes all website spec
 | Team biographies and personal links | [About](../about.qmd) | Stephen and Ben |
 | References and acknowledgements | [References](../references.qmd) / [AI Use](../ai.qmd) | Sources and assistance |
 | Software and HDL | [Repository](https://github.com/ENGR155/macroprocessors) / [Documentation](../documentation.qmd) | Current matching set: pwm_sweeper2 plus final_test1 STM32/ESP32 |
-| Block diagram | [Final architecture](../final-report.qmd#system-architecture) | Owners, protocols, and internal data widths |
-| Schematics | [Midpoint report](../progress.qmd) | Historical CAD drawings; final pin changes labeled |
+| Block diagrams | [Drawing set](../drawings.qmd) | System view and two RTL views with directions, clocks, protocols, and bus widths |
+| Schematics | [Report figures](../final-report.qmd#electrical-schematics) / [Current drawing set](../drawings.qmd) | Three native KiCad sheets with pin names/numbers and confirmed gate-drive values |
 | Demonstration video | [Team video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5) | Supplied project demonstration; latest runtime-PID bench acceptance is separate |
 | Final assembly photos | Not supplied for this revision | CAD views are not final photographs |
 

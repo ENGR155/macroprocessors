@@ -47,7 +47,7 @@ UART requests use `@M1 <requestId> GET`, `SET <target>`, or `PID <kp> <ki> <kd>`
 
 ## Source and verification
 
-Use `fpga/pwm_sweeper2` with `final_test1/mcu`. The older `final_test1/fpga/pwm_sweeper` 112-bit interface is a historical alternative, not the current build target. A buildable pre-PID baseline is preserved in `final_test1/workingcopy`.
+Use `fpga/pwm_sweeper2` with `final_test1/mcu`. The older `final_test1/fpga/pwm_sweeper` 112-bit interface remains in the development archive. A buildable pre-PID baseline is preserved in `final_test1/workingcopy`.
 
 The recorded STM32 Debug build and PID protocol simulator passed **48 assertions**. The simulator checks framing, bounds, serialization, corrupted readback, matching IDs/values, pending state, timeout, and ID wrap. The [results page](results.qmd) distinguishes these software checks from physical acceptance.
 

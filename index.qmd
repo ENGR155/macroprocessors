@@ -20,6 +20,8 @@ The current matching build uses **fpga/pwm_sweeper2** plus the STM32/ESP32 sourc
 
 ## Documentation
 
+The [Final Report](final-report.qmd#system-architecture) includes the system block diagram, two FPGA module views, and three pin-level KiCad schematics in context. The [engineering drawing set](drawings.qmd) provides individual full-size figures and editable sources.
+
 | Page | Contents |
 |---|---|
 | [Final Report](final-report.qmd) | Complete project narrative, final outcome, architecture, and limitations |

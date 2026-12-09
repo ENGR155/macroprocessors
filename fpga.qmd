@@ -17,6 +17,25 @@ The current PID-capable FPGA is **fpga/pwm_sweeper2**, based on the working `fpg
 | PWM | [pwm.sv](fpga/pwm_sweeper2/pwm.sv) | Unchanged 256-level drive |
 | Constraints | [pins.pcf](fpga/pwm_sweeper2/pins.pcf) | Current wiring |
 
+## FPGA module diagrams
+
+![Acquisition and feedback datapath with named signals and bus widths.](assets/engineering/fpga-datapath.svg){#fig-fpga-page-datapath width="100%" fig-alt="Clock distribution and connections among ADC acquisition, position conversion, PID, and PWM."}
+
+![SPI interface and runtime PID coefficient/readback buses.](assets/engineering/fpga-interface.svg){#fig-fpga-page-interface width="100%" fig-alt="mcu_interface and pipelined_pid_controller with individually labeled target, coefficient, and acknowledgment signals."}
+
+[Open full-size diagrams and schematics](drawings.qmd). These are two views of the same top module: the first shows acquisition/control, and the second shows the complete gain and telemetry interface.
+
+### PID constants and validation IDs
+
+| Signal | Width / type | Direction | Role |
+|---|---|---|---|
+| `requested_kp`, `requested_ki`, `requested_kd` | 16-bit signed each | `mcu_interface` → PID | Validated requested PID constants, each 0-32767 |
+| `active_kp`, `active_ki`, `active_kd` | 16-bit signed each | PID → `mcu_interface` | Coefficients currently used by the controller and returned in SPI readback |
+| `gain_request_id` | 16-bit unsigned | `mcu_interface` → PID | Identifier attached to the staged gain update |
+| `applied_gain_id` | 16-bit unsigned | PID → `mcu_interface` | Identifier copied when the complete gain set is applied |
+
+The interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when `gain_request_id != applied_gain_id` and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.
+
 ## ADC acquisition
 
 Hall sensors connect to MCP3204 CH0/CH1. Acquisition uses sampling and transaction defaults of **9600** and **24** counts. The timing correction decodes ADC data counts 7 through 18 into fixed bit destinations, replacing the variable packed-array write that produced the critical path. Capture edges and sampling intervals are unchanged.
@@ -46,13 +65,13 @@ STM32 CS is **PA11**. Earlier PA12/P26 assignments describe prior revisions. P10
 
 ## PWM output
 
-The unchanged PWM period is $9\times256=2304$ FPGA clocks, approximately **20.8 kHz at 48 MHz**. Duty is ideally $u/256$ for an 8-bit command. These are source calculations, not new scope measurements.
+The unchanged PWM period is $9\times256=2304$ FPGA clocks, approximately **20.8 kHz at 48 MHz**. Duty is ideally $u/256$ for an 8-bit command.
 
 ## Timing and verification
 
-The final recorded **Jacquard/Slang** build achieved **51.58 MHz** against the unchanged **48 MHz** target, with zero errors. A separate native Yosys/nextpnr routed build achieved **49.92 MHz**. These are tool timing estimates rather than changes to the operating clock.
+The final recorded **Jacquard/Slang** build achieved **51.58 MHz** against the unchanged **48 MHz** target, with zero errors. A separate native Yosys/nextpnr routed build achieved **49.92 MHz**.
 
-Recorded checks include synthesized SPI protocol and controller-register regressions, a **66-cell ADC equivalence proof** against the bounded original reference, and the earlier **83-cell converter proof**. The ADC reference explicitly restricts writes to valid data counts 7-18. These checks do not constitute a full PID arithmetic-equivalence result or physical tuning test.
+Recorded checks include synthesized SPI protocol and controller-register regressions, a **66-cell ADC equivalence proof** against the bounded original reference, and the earlier **83-cell converter proof**. The ADC reference explicitly restricts writes to valid data counts 7-18.
 
 Download the [verified Jacquard source archive](assets/final-build/pwm_sweeper2-jacquard-verified.zip), [bitstream](assets/final-build/jacquard-top.bin), and [verification manifest](assets/final-build/jacquard-verification.json). Build and test commands are in the [variant README](fpga/pwm_sweeper2/README.md). The recorded verification did not flash a board; the new tuning revision needs its own powered bench confirmation.
 

@@ -1,6 +1,6 @@
 # Design review speaking outline
 
-Use the [course presentation rubric](https://hmc-e155.github.io/project/specs/project-design-review-presentation-specs.html). This is content for a 10-minute team review, not a slide deck or a completed presentation.
+Use the [course presentation rubric](https://hmc-e155.github.io/project/specs/project-design-review-presentation-specs.html). This page provides content for a 10-minute team review.
 
 | Time | Content / visual |
 |---|---|

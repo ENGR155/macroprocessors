@@ -15,7 +15,7 @@ The team previously confirmed working physical levitation and a passing position
 | Local operation | ESP32 access point; runtime UART at 500000 baud | Current source configuration |
 | Latest powered PID demonstration | Not established by recorded software checks | Requires matching FPGA/MCU/ESP32 bench confirmation |
 
-The current matching source set is `fpga/pwm_sweeper2` plus `final_test1/mcu` and the ESP32 sketch. Ordinary position packets remain 24 bits with software-estimated targets. Gain transactions are 152 bits with checksum and validated acknowledgment. The older 112-bit `gap_link` is historical, not the current target.
+The current matching source set is `fpga/pwm_sweeper2` plus `final_test1/mcu` and the ESP32 sketch. Ordinary position packets remain 24 bits with software-estimated targets. Gain transactions are 152 bits with checksum and validated acknowledgment. The older 112-bit `gap_link` remains in the development archive.
 
 ## Original proposal comparison
 

@@ -1,6 +1,6 @@
 # Implementation and control design
 
-This earlier implementation follows the detailed **shared-control option 2**. Its original Word proposal is not present in this checkout; the [MicroPEs proposal PDF](../MicroPEs_Proposal.pdf) is available as a separate proposal record. The alternative FPGA position controller was not selected for this earlier implementation. Its target was a permanent magnet with ballast below an electromagnet, with sustainable suspension and visible commanded motion at gaps no greater than 10 mm. These were hardware acceptance goals, not demonstrated software results. See the [current progress report](../progress.qmd) for the later bench setup.
+This earlier implementation follows the detailed **shared-control option 2**. Its original Word proposal is not present in this checkout; the [MicroPEs proposal PDF](../MicroPEs_Proposal.pdf) is available as a separate proposal record. The alternative FPGA position controller was not selected for this earlier implementation. Its target was a permanent magnet with ballast below an electromagnet, with sustainable suspension and visible commanded motion at gaps no greater than 10 mm. These were hardware acceptance goals. See the [current progress report](../progress.qmd) for the later bench setup.
 
 ## Subsystems
 
@@ -42,7 +42,7 @@ The MCU runs every fifth scan with `e = measured_gap - ramped_target`:
 
 Positive error or falling motion requests more lift. Derivative acts on measurement, with initialization to avoid kick; integral uses conditional anti-windup. Gap commands are bounded and slew-limited. The supplied example interval is 8-10 mm with 1 mm/s target motion and a 10 mm/s filtered velocity trip. These values require measurements; they are not calibrated plant limits. Current-test mode ramps current separately with the object supported. Additional permanent magnets and any separate velocity loop require characterization before use.
 
-ADC channels are sampled sequentially, with current first. Packet pairing preserves the scan association, but cannot remove interchannel aperture skew or PWM ripple. Measure compensation error with the target clamped while changing coil current. Moving averages, coil-off sampling, lookup tables, and alternate optical/ultrasonic sensing remain possible future changes, not claimed features.
+ADC channels are sampled sequentially, with current first. Packet pairing preserves the scan association, but cannot remove interchannel aperture skew or PWM ripple. Measure compensation error with the target clamped while changing coil current. Moving averages, coil-off sampling, lookup tables, and alternate optical/ultrasonic sensing remain possible future changes.
 
 ## Current controller and shutdown
 
@@ -68,6 +68,6 @@ MCU permit and external fault gate the physical output immediately, independentl
 | Shunt dissipation at 0.5 A | I squared R | 25 mW |
 | UART useful rate | 125000 / 10 | 12500 bytes/s |
 
-The driver also inserts ADC CS setup time and incurs DMA interrupt, CRC, and controller execution time. Thus 143 us is the proposal's ideal wire budget, not a measured implementation duration. Measure worst-case scan completion, including the fifth-sample control calculation, before commissioning. Completion past the next 200 us release is a fault. Capture actual SCK, CS timing, PWM phase, and current/Hall apertures. MCU and FPGA use separate clocks; scans are not locked to PWM phase. No stability or simultaneous-sampling claim follows from these nominal rates.
+The driver also inserts ADC CS setup time and incurs DMA interrupt, CRC, and controller execution time. The proposal allocates 143 us to ideal wire time. Measure worst-case scan completion, including the fifth-sample control calculation, before commissioning. Completion past the next 200 us release is a fault. Capture actual SCK, CS timing, PWM phase, and current/Hall apertures. MCU and FPGA use separate clocks; scans are not locked to PWM phase. No stability or simultaneous-sampling claim follows from these nominal rates.
 
 TIM2 provides a free-running 1 MHz timestamp; TIM6 releases ADC scans at 5 kHz. DMA1 RX interrupts advance current/Hall conversions, execute every-fifth-scan position control, pack the current pair, and handle FPGA feedback. Foreground code handles nonblocking USART1 and HTML using a brief interrupt-protected state snapshot. The 5-second browser lease is enforced in the sampling path even if foreground page service stops.

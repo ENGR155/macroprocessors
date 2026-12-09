@@ -7,8 +7,8 @@
 namespace {
 constexpr uint32_t baud = 125000;
 constexpr uint32_t replyTimeoutMs = 360;
-constexpr unsigned minTarget = 240;
-constexpr unsigned maxTarget = 325;
+constexpr unsigned minTarget = 167;
+constexpr unsigned maxTarget = 1166;
 constexpr char ssid[] = "MicroPEs-FinalTest1";
 constexpr char password[] = "MicroPEs155";
 constexpr char commandHeader[] = "X-Maglev-Command";
@@ -169,8 +169,8 @@ void setTarget() {
     }
     const String input = server.arg("target");
     unsigned target = 0;
-    if (input.length() == 3) {
-        for (unsigned i = 0; i < 3; ++i) {
+    if (input.length() >= 1 && input.length() <= 4) {
+        for (unsigned i = 0; i < input.length(); ++i) {
             if (input[i] < '0' || input[i] > '9') {
                 target = 0;
                 break;

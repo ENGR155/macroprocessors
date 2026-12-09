@@ -23,13 +23,26 @@ canvas { display: block; width: 100%; height: 300px; margin-top: 12px; }
 button, input { font: inherit; padding: 7px 10px; color: #173d53; background: white; border: 1px solid #b3c5d0; border-radius: 6px; }
 button { cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
+button.primary { color: white; background: #087d92; border-color: #087d92; padding: 10px 18px; }
+button.secondary { background: #f1f6f8; }
+select { font: inherit; padding: 9px 12px; color: #173d53; border: 1px solid #b3c5d0; border-radius: 8px; background: white; }
+.setpoint { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 8px; }
+.setpoint output { color: #087d92; font-size: 2.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.setpoint span { color: #506777; font-size: 1.1rem; }
+input[type=range] { display: block; width: 100%; height: 28px; padding: 0; border: 0; accent-color: #087d92; cursor: pointer; background: transparent; }
+.range-labels { display: flex; justify-content: space-between; font-size: .8rem; color: #506777; margin: 2px 0 14px; }
+.wave-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 18px 0; }
+.wave-grid label { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.wave-grid output { color: #173d53; font-weight: 600; font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.hint { font-size: .85rem; }
 footer { font-size: .8rem; margin-top: 16px; }
-@media (max-width: 600px) { body { padding: 18px 12px; } .card, .panel { padding: 12px; } }
+@media (max-width: 600px) { body { padding: 18px 12px; } .card, .panel { padding: 12px; } .wave-grid { grid-template-columns: 1fr; gap: 16px; } .value { font-size: 1.2rem; } }
 </style>
 </head>
 <body>
 <header>
-  <div><h1>MicroPEs</h1><p>Final Test 1 · Position control</p></div>
+  <div><h1>MicroPEs</h1><p>Position control in millimeters</p></div>
   <span id="connection" class="badge" role="status">Connecting</span>
 </header>
 <div class="cards">
@@ -43,12 +56,30 @@ footer { font-size: .8rem; margin-top: 16px; }
     <span id="mode" class="badge">Waiting for FPGA</span>
   </div>
   <form id="target-form">
-    <p><label for="target">Target in FPGA counts</label></p>
-    <input id="target" name="target" type="number" min="240" max="325" step="1" value="286" required>
-    <button id="apply" type="submit" disabled>Set and hold</button>
+    <div class="setpoint"><output id="target-value" for="target">34.8</output><span>mm</span></div>
+    <label for="target">Choose a position</label>
+    <input id="target" name="target" type="range" min="30" max="70" step="0.1" value="34.8" required>
+    <div class="range-labels"><span>30 mm</span><span>50 mm</span><span>70 mm</span></div>
+    <button id="apply" class="primary" type="submit" disabled>Set and hold</button>
+    <p class="hint">Drag to choose a target, then press Set and hold.</p>
   </form>
   <p id="goal"></p>
   <p id="command-message" role="status"></p>
+</section>
+<section class="panel">
+  <div class="toolbar"><h2>Wave motion</h2><span id="wave-state" class="badge">Stopped</span></div>
+  <p>Move between two positions with a repeating wave.</p>
+  <form id="wave-form">
+    <p><label for="wave-shape">Wave shape</label> <select id="wave-shape"><option value="triangle">Triangle</option><option value="square">Square</option></select></p>
+    <div class="wave-grid">
+      <div><label for="wave-low">Lower position <output id="wave-low-value" for="wave-low">33.0 mm</output></label><input id="wave-low" type="range" min="30" max="70" step="0.1" value="33"></div>
+      <div><label for="wave-high">Upper position <output id="wave-high-value" for="wave-high">36.0 mm</output></label><input id="wave-high" type="range" min="30" max="70" step="0.1" value="36"></div>
+      <div><label for="wave-period">Period <output id="wave-period-value" for="wave-period">8 s</output></label><input id="wave-period" type="range" min="4" max="60" step="1" value="8"></div>
+    </div>
+    <div class="actions"><button id="start-wave" class="primary" type="submit" disabled>Start wave</button><button id="stop-wave" class="secondary" type="button" disabled>Stop and hold</button></div>
+  </form>
+  <p id="wave-message" role="status"></p>
+  <p class="hint">Keep this page visible while running. Stop holds the last requested target. Square edges follow the controller's normal ramp.</p>
 </section>
 <section class="panel">
   <h2>PID tuning</h2>
@@ -67,10 +98,10 @@ footer { font-size: .8rem; margin-top: 16px; }
     <h2>Estimated position and active target</h2>
     <button id="export" disabled>Export CSV</button>
   </div>
-  <p><span style="color:#087d92">● Estimated position</span> · <span style="color:#aa542f">● Active target</span> · FPGA counts over the last 60 s</p>
-  <canvas id="position-plot" aria-label="Estimated position and target in FPGA counts"></canvas>
+  <p><span style="color:#087d92">Estimated position</span> &middot; <span style="color:#aa542f">Active target</span> &middot; mm over the last 60 s</p>
+  <canvas id="position-plot" aria-label="Estimated position and target in millimeters"></canvas>
   <p id="link-message" role="status"></p>
-  <p>The position estimate uses FPGA counts. Measure the physical gap to calibrate millimetres.</p>
+  <p class="hint">Millimeter estimates use the existing position calibration. The active target is the STM32's transmission estimate.</p>
 </section>
 <section class="panel">
   <h2>PWM duty over time</h2>
@@ -81,16 +112,60 @@ footer { font-size: .8rem; margin-top: 16px; }
 'use strict';
 const el = id => document.getElementById(id);
 const targetInput = el('target');
+// Deployed FPGA: 511630/(field+433), from the historical 25..70 mm fit.
+// The generator scaled by b/(2**13)/0.1; its additive term is 583 counts.
+const countsPerMm = Math.sqrt(511630 / (8192 * 0.1)), positionOffset = 583;
 const targetMin = Number(targetInput.min), targetMax = Number(targetInput.max);
-const targetRange = targetMin + '–' + targetMax + ' counts';
-const targetError = 'Enter a whole number from ' + targetMin + ' to ' + targetMax + '.';
-el('goal').textContent = 'Accepted range: ' + targetRange + '.';
+const countMin = 167, countMax = 1166;
+const countToMm = count => (count + positionOffset) / countsPerMm;
+const mmToCount = mm => Math.max(countMin, Math.min(countMax, Math.round(mm * countsPerMm - positionOffset)));
+const mmText = count => countToMm(count).toFixed(1) + ' mm';
+const targetRange = targetMin + '-' + targetMax + ' mm';
+const targetError = 'Choose a position from ' + targetMin + ' to ' + targetMax + ' mm.';
+el('goal').textContent = 'Available range: ' + targetRange + '.';
 const historyMs = 60000, pollMs = 1000 / 30, retryMs = 500, staleMs = 1500;
 const demo = new URLSearchParams(location.search).get('demo') === '1';
 const demoStart = Date.now();
 let history = [], previousStatus = null, lastContact = 0;
 let deviceReady = false, queuedTarget = null, settingTarget = false;
+let wave = null;
 let pidReady = false, queuedPid = null, settingPid = false, pidInputsInitialized = false;
+
+function previewControls() {
+  el('target-value').textContent = Number(targetInput.value).toFixed(1);
+  for (const id of ['wave-low', 'wave-high']) el(id + '-value').textContent = Number(el(id).value).toFixed(1) + ' mm';
+  el('wave-period-value').textContent = el('wave-period').value + ' s';
+}
+
+function stopWave(message = 'Stopped. Holding the last requested target.') {
+  if (!wave) return;
+  wave = null;
+  // Discard a wave target that has not entered the single HTTP request yet.
+  if (queuedTarget !== null) { queuedTarget = null; settingTarget = false; }
+  el('wave-message').textContent = message;
+  updateControls();
+}
+
+function waveTarget(now) {
+  const phase = ((now - wave.started) % wave.period) / wave.period;
+  const fraction = wave.shape === 'square' ? (phase < 0.5 ? 0 : 1) :
+    (phase < 0.5 ? 2 * phase : 2 - 2 * phase);
+  return mmToCount(wave.low + (wave.high - wave.low) * fraction);
+}
+
+function queueWaveTarget() {
+  if (!wave || !deviceReady || settingTarget || settingPid) return;
+  const now = performance.now();
+  if (now - wave.lastSent < 100) return;
+  const target = waveTarget(now);
+  if (target === wave.lastTarget) return;
+  wave.lastSent = now;
+  wave.lastTarget = target;
+  queuedTarget = target;
+  settingTarget = true;
+  targetInput.value = countToMm(target).toFixed(1);
+  previewControls();
+}
 
 function dutyPercent(sample) {
   return 100 * sample.duty_count / sample.period_counts;
@@ -113,7 +188,7 @@ function drawPlot(canvas, series, min, max, unit) {
     ctx.moveTo(left, y);
     ctx.lineTo(right, y);
     ctx.stroke();
-    ctx.fillText(String(Math.round(max - (max - min) * i / 4)), 4, y + 4);
+    ctx.fillText(unit === 'mm' ? (max - (max - min) * i / 4).toFixed(1) : String(Math.round(max - (max - min) * i / 4)), 4, y + 4);
   }
   ctx.fillText(unit, 4, 12);
   for (const seconds of [-60, -40, -20, 0]) {
@@ -152,21 +227,25 @@ function drawPlot(canvas, series, min, max, unit) {
 function draw() {
   const values = [targetMin, targetMax];
   for (const sample of history) {
-    values.push(sample.active_target);
-    if (sample.position_valid) values.push(sample.position_count);
+    if (sample.active_target) values.push(countToMm(sample.active_target));
+    if (sample.position_valid) values.push(countToMm(sample.position_count));
   }
   const min = Math.floor(Math.min(...values) / 10) * 10;
   const max = Math.ceil(Math.max(...values) / 10) * 10;
   drawPlot(el('position-plot'), [
-    {color: '#087d92', value: p => p.position_valid ? p.position_count : null},
-    {color: '#aa542f', value: p => p.active_target},
-  ], min, max, 'counts');
+    {color: '#087d92', value: p => p.position_valid ? countToMm(p.position_count) : null},
+    {color: '#aa542f', value: p => p.active_target ? countToMm(p.active_target) : null},
+  ], min, max, 'mm');
   drawPlot(el('plot'), [{color: '#087d92', value: dutyPercent}], 0, 100, '%');
 }
 
 function updateControls() {
   el('apply').disabled = demo || !deviceReady || settingTarget || settingPid;
-  el('apply-pid').disabled = demo || !pidReady || settingTarget || settingPid;
+  el('apply-pid').disabled = demo || !pidReady || settingTarget || settingPid || !!wave;
+  el('start-wave').disabled = demo || !deviceReady || settingTarget || settingPid || !!wave;
+  el('stop-wave').disabled = !wave;
+  el('wave-state').textContent = wave ? (wave.shape === 'triangle' ? 'Triangle running' : 'Square running') : 'Stopped';
+  el('wave-state').className = wave ? 'badge live' : 'badge';
 }
 
 function setLink(label, live) {
@@ -182,7 +261,9 @@ function render(data) {
   previousStatus = data;
   lastContact = Date.now();
   const fresh = data.valid && data.age_ms <= staleMs;
-  deviceReady = fresh && data.position_valid;
+  const rangeReady = data.min_target <= countMin && data.max_target >= countMax;
+  deviceReady = fresh && data.position_valid && rangeReady;
+  if (!deviceReady) stopWave('Wave stopped: waiting for fresh data and matching STM32 firmware.');
   const gains = data.pid;
   pidReady = fresh && data.pid_supported === true && data.pid_confirmed === true &&
     gains && ['kp', 'ki', 'kd'].every(key => Number.isInteger(gains[key]) && gains[key] >= 0 && gains[key] <= 32767);
@@ -195,13 +276,13 @@ function render(data) {
   updateControls();
   setLink(demo ? 'Demo / simulated' : fresh ? 'Live' : 'Waiting for FPGA data', fresh && !demo);
   el('duty').textContent = fresh ? dutyPercent(data).toFixed(1) + '%' : '--';
-  el('position').textContent = deviceReady ? data.position_count + ' counts' : '--';
-  el('active-target').textContent = fresh ? data.active_target + ' counts' : '--';
-  el('mode').textContent = !fresh ? 'Waiting for FPGA' :
-    !data.manual ? 'Automatic sweep' : data.active_target === data.target_goal ? 'Holding target' : 'Ramping';
-  el('goal').textContent = fresh && data.manual ? 'Requested goal: ' + data.target_goal + ' counts.' :
+  el('position').textContent = deviceReady ? mmText(data.position_count) : '--';
+  el('active-target').textContent = fresh ? (data.active_target ? mmText(data.active_target) : '--') : '--';
+  el('mode').textContent = !fresh ? 'Waiting for FPGA' : wave ? 'Wave motion' :
+    !data.manual ? 'Ready' : data.active_target === data.target_goal ? 'Holding target' : 'Ramping';
+  el('goal').textContent = fresh && data.manual ? 'Requested goal: ' + mmText(data.target_goal) + '.' :
     'Accepted range: ' + targetRange + '.';
-  el('link-message').textContent = fresh ? '' : 'Check FPGA power and SPI if readings do not resume.';
+  el('link-message').textContent = !fresh ? 'Check FPGA power and SPI if readings do not resume.' : !rangeReady ? 'Update the STM32 firmware to enable the 30-70 mm target range.' : '';
   el('diagnostics').textContent = 'SPI failures: ' + data.spi_failures +
     ' | Invalid SPI words: ' + data.invalid_words + ' | UART errors: ' + data.uart_errors;
   if (fresh && history.at(-1)?.seq !== data.seq) {
@@ -217,6 +298,7 @@ function showDisconnected(message) {
   for (const id of ['duty', 'position', 'active-target']) el(id).textContent = '--';
   el('mode').textContent = 'Disconnected';
   deviceReady = false;
+  stopWave('Wave stopped: connection lost. Holding the last requested target.');
   pidReady = false;
   el('pid-live').textContent = 'Gain readback unavailable while disconnected.';
   updateControls();
@@ -229,12 +311,13 @@ function sampleDemo() {
     duty_count: Math.round(80 + 15 * Math.sin(ms / 1300)), period_counts: 256,
     position_valid: true, position_count: Math.round(286 + 24 * Math.sin((ms - 150) / 1000)),
     active_target: Math.round(286 + 25 * Math.sin(ms / 1000)), target_goal: 286, manual: false,
-    spi_failures: 0, invalid_words: 0, uart_errors: 0};
+    min_target: countMin, max_target: countMax, spi_failures: 0, invalid_words: 0, uart_errors: 0};
 }
 
 async function poll() {
   const started = performance.now();
   let succeeded = false;
+  queueWaveTarget();
   const target = queuedTarget;
   queuedTarget = null;
   const gains = queuedPid;
@@ -272,12 +355,14 @@ async function poll() {
       }
       if (target !== null) {
         const messages = {
-          accepted: 'FPGA accepted ' + target + ' counts.',
+          queued: 'Requested ' + mmText(target) + '. Follow the active target as it ramps.',
+          accepted: 'Requested ' + mmText(target) + '.',
           no_fpga: 'Wait for a valid FPGA position sample.',
           bad_target: targetError,
-          unconfirmed: 'No FPGA acknowledgment. Check the reported goal before trying again.'
+          unconfirmed: 'Requested ' + mmText(target) + '; FPGA setpoint readback is unavailable.'
         };
         el('command-message').textContent = messages[data.result] ?? 'Target request failed.';
+        if (!['queued', 'accepted', 'unconfirmed'].includes(data.result)) stopWave('Wave stopped: target request rejected.');
       }
     }
     succeeded = true;
@@ -301,20 +386,46 @@ async function poll() {
 el('target-form').addEventListener('submit', event => {
   event.preventDefault();
   if (!deviceReady || settingTarget || settingPid || demo) return;
-  const input = targetInput.value.trim();
-  const target = Number(input);
-  if (!/^\d{3}$/.test(input) || target < targetMin || target > targetMax) {
+  const mm = Number(targetInput.value);
+  if (!Number.isFinite(mm) || mm < targetMin || mm > targetMax) {
     el('command-message').textContent = targetError;
     return;
   }
+  stopWave();
+  const target = mmToCount(mm);
   queuedTarget = target;
   settingTarget = true;
   updateControls();
-  el('command-message').textContent = 'Waiting for FPGA acknowledgment…';
+  el('command-message').textContent = 'Sending ' + mmText(target) + '.';
 });
+targetInput.addEventListener('input', () => { stopWave('Stopped. Choose a target and press Set and hold.'); previewControls(); });
+for (const id of ['wave-low', 'wave-high', 'wave-period', 'wave-shape']) {
+  el(id).addEventListener(id === 'wave-shape' ? 'change' : 'input', () => {
+    stopWave('Settings changed. Press Start wave to run.');
+    previewControls();
+  });
+}
+el('wave-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!deviceReady || settingTarget || settingPid || demo || wave) return;
+  const low = Number(el('wave-low').value), high = Number(el('wave-high').value);
+  const period = Number(el('wave-period').value), shape = el('wave-shape').value;
+  if (![low, high, period].every(Number.isFinite) || low < targetMin || high > targetMax || low >= high ||
+      period < 4 || period > 60 || !['triangle', 'square'].includes(shape)) {
+    el('wave-message').textContent = 'Choose a lower position below the upper position, within 30-70 mm, and a period of 4-60 seconds.';
+    return;
+  }
+  if (document.hidden) return;
+  wave = {low, high, period: period * 1000, shape, started: performance.now(), lastSent: -Infinity, lastTarget: null};
+  el('wave-message').textContent = 'Running ' + shape + ': ' + low.toFixed(1) + '-' + high.toFixed(1) + ' mm, ' + period + ' s per cycle.';
+  updateControls();
+});
+el('stop-wave').addEventListener('click', () => stopWave());
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopWave('Wave stopped because this page was hidden. Holding the last requested target.'); });
+window.addEventListener('pagehide', () => stopWave());
 el('pid-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (!pidReady || settingTarget || settingPid || demo) return;
+  if (!pidReady || settingTarget || settingPid || demo || wave) return;
   const gains = {};
   for (const key of ['kp', 'ki', 'kd']) {
     const raw = el(key).value.trim();
@@ -335,9 +446,12 @@ el('export').addEventListener('click', () => {
   if (!history.length) return;
   const rows = history.map(sample => [
     sample.sample_ms, sample.seq, sample.position_valid ? sample.position_count : '',
-    sample.active_target, sample.target_goal, sample.duty_count, dutyPercent(sample).toFixed(4)
+    sample.active_target, sample.target_goal, sample.duty_count, dutyPercent(sample).toFixed(4),
+    sample.position_valid ? countToMm(sample.position_count).toFixed(3) : '',
+    sample.active_target ? countToMm(sample.active_target).toFixed(3) : '',
+    sample.target_goal ? countToMm(sample.target_goal).toFixed(3) : ''
   ].join(','));
-  const csv = ['sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent', ...rows].join('\n');
+  const csv = ['sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent,position_mm,active_target_mm,target_goal_mm', ...rows].join('\n');
   const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
   const link = document.createElement('a');
   link.href = url;
@@ -351,6 +465,7 @@ setInterval(() => {
     lastContact = 0;
   }
 }, 500);
+previewControls();
 draw();
 poll();
 </script>

@@ -14,7 +14,8 @@ The **[Final Report](final-report.qmd)** describes the levitator, current PID-ca
 | Architecture | [System Design](design.qmd) |
 | Implementation | [MCU](mcu.qmd), [FPGA](fpga.qmd), [Web Interface](web.qmd) |
 | Hardware | [Hardware](hardware.qmd) / [component inventory](hardware/final-components.csv) |
-| Demonstration | [Team's levitation video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5) |
+| Block diagrams and schematics | [Figures in the report](final-report.qmd#system-architecture), [drawing set](drawings.qmd), [editable KiCad bundle](assets/engineering/micrope-drawings.zip) |
+| Demonstration | [Embedded levitation video](final-report.qmd#demonstration) |
 | Team and credits | [About](about.qmd), [References](references.qmd), [AI Use](ai.qmd) |
 | Full repository | [GitHub](https://github.com/ENGR155/macroprocessors) |
 
@@ -47,7 +48,7 @@ node web_monitor/test_dashboard.mjs
 node web_monitor/test_update_rate.mjs
 ~~~
 
-FPGA, SEGGER, and Arduino commands are in the current guides above. A full repository checkout supplies the MCU headers, startup code, and linker support. The verified FPGA downloads identify their exact source/bitstream hashes; they do not claim the board was programmed or the latest PID revision passed a powered test.
+FPGA, SEGGER, and Arduino commands are in the current guides above. A full repository checkout supplies the MCU headers, startup code, and linker support. The verified FPGA downloads identify their exact source and bitstream hashes.
 
 ## Development record
 

@@ -1,0 +1,483 @@
+(kicad_sch (version 20250114) (generator "eeschema") (uuid 47ec3861-73ed-4dbf-a499-4d94296b5387) (paper "A4") (title_block (title "MicroPEs — Hall sensing and ADC") (date "2026-12-07") (rev "1.0") (company "MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara") (comment 1 "ENGR 155 | Board pin names shown; development-board internals omitted")) (lib_symbols (symbol "MicroPEs:DRV5056_TO92" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 0 0) (effects (font (size 1.7 1.7)))) (property "Value" "DRV5056_TO92" (at 0 0 0) (effects (font (size 1.7 1.7))))
+ (symbol "DRV5056_TO92_1_1" (rectangle (start -12 10) (end 12 -10) (stroke (width 0.254) (type default)) (fill (type background))) (pin power_in line (at 0 15.08 270) (length 5.08) (name "VCC" (effects (font (size 1.55 1.55)))) (number "1" (effects (font (size 1.35 1.35))))) (pin power_in line (at 0 -15.08 90) (length 5.08) (name "GND" (effects (font (size 1.55 1.55)))) (number "2" (effects (font (size 1.35 1.35))))) (pin output line (at 17.08 0 180) (length 5.08) (name "OUT" (effects (font (size 1.55 1.55)))) (number "3" (effects (font (size 1.35 1.35)))))))
+(symbol "MicroPEs:MCP3204" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 0 0) (effects (font (size 1.7 1.7)))) (property "Value" "MCP3204" (at 0 0 0) (effects (font (size 1.7 1.7))))
+ (symbol "MCP3204_1_1" (rectangle (start -21 32) (end 21 -32) (stroke (width 0.254) (type default)) (fill (type background))) (pin input line (at -26.08 18 0) (length 5.08) (name "CH0" (effects (font (size 1.55 1.55)))) (number "1" (effects (font (size 1.35 1.35))))) (pin input line (at -26.08 6 0) (length 5.08) (name "CH1" (effects (font (size 1.55 1.55)))) (number "2" (effects (font (size 1.35 1.35))))) (pin input line (at -26.08 -6 0) (length 5.08) (name "CH2" (effects (font (size 1.55 1.55)))) (number "3" (effects (font (size 1.35 1.35))))) (pin input line (at -26.08 -18 0) (length 5.08) (name "CH3" (effects (font (size 1.55 1.55)))) (number "4" (effects (font (size 1.35 1.35))))) (pin no_connect line (at -26.08 -26 0) (length 5.08) (name "NC" (effects (font (size 1.55 1.55)))) (number "5" (effects (font (size 1.35 1.35))))) (pin no_connect line (at 26.08 -26 180) (length 5.08) (name "NC" (effects (font (size 1.55 1.55)))) (number "6" (effects (font (size 1.35 1.35))))) (pin input line (at 26.08 18 180) (length 5.08) (name "CLK" (effects (font (size 1.55 1.55)))) (number "11" (effects (font (size 1.35 1.35))))) (pin input line (at 26.08 6 180) (length 5.08) (name "DIN" (effects (font (size 1.55 1.55)))) (number "9" (effects (font (size 1.35 1.35))))) (pin output line (at 26.08 -6 180) (length 5.08) (name "DOUT" (effects (font (size 1.55 1.55)))) (number "10" (effects (font (size 1.35 1.35))))) (pin input line (at 26.08 -18 180) (length 5.08) (name "~{CS}/SHDN" (effects (font (size 1.55 1.55)))) (number "8" (effects (font (size 1.35 1.35))))) (pin power_in line (at -8 37.08 270) (length 5.08) (name "VDD" (effects (font (size 1.55 1.55)))) (number "14" (effects (font (size 1.35 1.35))))) (pin power_in line (at 8 37.08 270) (length 5.08) (name "VREF" (effects (font (size 1.55 1.55)))) (number "13" (effects (font (size 1.35 1.35))))) (pin power_in line (at -8 -37.08 90) (length 5.08) (name "AGND" (effects (font (size 1.55 1.55)))) (number "12" (effects (font (size 1.35 1.35))))) (pin power_in line (at 8 -37.08 90) (length 5.08) (name "DGND" (effects (font (size 1.55 1.55)))) (number "7" (effects (font (size 1.35 1.35)))))))
+(symbol "MicroPEs:UPduino" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 0 0) (effects (font (size 1.7 1.7)))) (property "Value" "UPduino" (at 0 0 0) (effects (font (size 1.7 1.7))))
+ (symbol "UPduino_1_1" (rectangle (start -18 37) (end 18 -37) (stroke (width 0.254) (type default)) (fill (type background))) (pin output line (at -23.08 18 0) (length 5.08) (name "adc_clk" (effects (font (size 1.55 1.55)))) (number "44" (effects (font (size 1.35 1.35))))) (pin output line (at -23.08 6 0) (length 5.08) (name "adc_mosi" (effects (font (size 1.55 1.55)))) (number "18" (effects (font (size 1.35 1.35))))) (pin input line (at -23.08 -6 0) (length 5.08) (name "adc_miso" (effects (font (size 1.55 1.55)))) (number "9" (effects (font (size 1.35 1.35))))) (pin output line (at -23.08 -18 0) (length 5.08) (name "adc_cs" (effects (font (size 1.55 1.55)))) (number "13" (effects (font (size 1.35 1.35))))) (pin power_out line (at 0 42.08 270) (length 5.08) (name "3V3" (effects (font (size 1.55 1.55)))) (number "3V3" (effects (font (size 1.35 1.35))))) (pin power_in line (at 0 -42.08 90) (length 5.08) (name "GND" (effects (font (size 1.55 1.55)))) (number "GND" (effects (font (size 1.35 1.35))))))
+(symbol "UPduino_2_1" (rectangle (start -18 37) (end 18 -37) (stroke (width 0.254) (type default)) (fill (type background))) (pin input line (at 23.08 18 180) (length 5.08) (name "mcu_clk" (effects (font (size 1.55 1.55)))) (number "21" (effects (font (size 1.35 1.35))))) (pin input line (at 23.08 6 180) (length 5.08) (name "mcu_cs" (effects (font (size 1.55 1.55)))) (number "20" (effects (font (size 1.35 1.35))))) (pin output line (at 23.08 -6 180) (length 5.08) (name "mcu_miso" (effects (font (size 1.55 1.55)))) (number "12" (effects (font (size 1.35 1.35))))) (pin input line (at 23.08 -18 180) (length 5.08) (name "mcu_mosi" (effects (font (size 1.55 1.55)))) (number "10" (effects (font (size 1.35 1.35))))))
+(symbol "UPduino_3_1" (rectangle (start -18 18) (end 18 -18) (stroke (width 0.254) (type default)) (fill (type background))) (pin output line (at 23.08 0 180) (length 5.08) (name "pwm" (effects (font (size 1.55 1.55)))) (number "48" (effects (font (size 1.35 1.35))))) (pin input line (at -23.08 0 0) (length 5.08) (name "n_reset" (effects (font (size 1.55 1.55)))) (number "43" (effects (font (size 1.35 1.35)))))))
+(symbol "power:+3V3"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 0 3.556 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "+3V3_0_1"
+			(polyline
+				(pts
+					(xy -0.762 1.27) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "+3V3_1_1"
+			(pin power_in line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "power:GND"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)) (text "SHEET 1 — HALL SENSORS / MCP3204 / FPGA ADC PORT" (at 17 18 0) (effects (font (size 2.8 2.8)) (justify left)) (uuid 23fa037c-21e0-4b49-af6e-5460125975f4))
+(symbol (lib_id "MicroPEs:DRV5056_TO92") (at 48 65 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 33d856a2-d92c-4a29-ac02-7d2084d9d87e) (property "Reference" "U1" (at 23 62 0) (effects (font (size 1.7 1.7)))) (property "Value" "DRV5056" (at 23 68 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 69c7ca9f-f0dd-44a6-ab70-e46a77cc49e4)) (pin "2" (uuid a188576c-076b-4085-a43f-6e038c770791)) (pin "3" (uuid de14d162-1a2f-4696-a9e2-a527504467c0)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "U1") (unit 1)))))
+(symbol (lib_id "MicroPEs:DRV5056_TO92") (at 48 112 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid eab4818a-19de-42f2-a62c-5352fb4d3db8) (property "Reference" "U2" (at 23 109 0) (effects (font (size 1.7 1.7)))) (property "Value" "DRV5056" (at 23 115 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 11ed7209-302a-429d-a9b1-bd6b875bf138)) (pin "2" (uuid f46613ae-c55c-410f-aabc-f87e3a6c7d2b)) (pin "3" (uuid 6fab4643-68e3-42c6-ac37-1362cc00a1c0)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "U2") (unit 1)))))
+(symbol (lib_id "MicroPEs:MCP3204") (at 137 83 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 2024b702-41de-49b0-abfc-4b7b552e4d06) (property "Reference" "U3" (at 137 56 0) (effects (font (size 1.7 1.7)))) (property "Value" "MCP3204 / PDIP-14" (at 137 61 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid bbb90110-c21e-4edc-a256-a60b5fb48ea9)) (pin "2" (uuid 7559c8e5-1fbd-462c-a313-ee3865c1a408)) (pin "3" (uuid 65abbc9c-9cf9-4055-a238-143e5ceb04b4)) (pin "4" (uuid 8b4906bb-b627-428f-ac8d-64465536e8d3)) (pin "5" (uuid b9d4c910-ce32-47df-a209-6d98802d7634)) (pin "6" (uuid f188982c-f159-4204-ae25-663baabaa497)) (pin "11" (uuid f09133d0-6815-4ec3-af91-1a5cf33b7150)) (pin "9" (uuid 2f151444-2683-435a-a90e-d60ead3b2c93)) (pin "10" (uuid 9c7b36d6-282c-4f4b-a6ef-b8efdfe33c9c)) (pin "8" (uuid fe5755ca-a2bc-4b77-a468-86f9df838588)) (pin "14" (uuid ce13fd27-f578-4cfd-a926-32f5d88a00ff)) (pin "13" (uuid 3e8f6d98-f3e5-4487-a09e-b208a43a3185)) (pin "12" (uuid 48bdb8c8-b043-40d1-ad89-23a5bcbeaabe)) (pin "7" (uuid ae121d34-3e3e-49e2-ae7d-f97952fe01eb)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "U3") (unit 1)))))
+(symbol (lib_id "MicroPEs:UPduino") (at 237 83 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 4702e0a5-6b6a-4748-af58-246f9161842d) (property "Reference" "A1" (at 229 51 0) (effects (font (size 1.7 1.7)))) (property "Value" "UPduino v3.1" (at 237 56 0) (effects (font (size 1.7 1.7)))) (pin "44" (uuid fbcacb52-f961-4372-a45e-fe6bdeaf9f0d)) (pin "18" (uuid 0cb0a73b-1ed4-4208-ae43-522c7b28814a)) (pin "9" (uuid 1a0f2edd-0410-4e5f-aa95-a65525a3d593)) (pin "13" (uuid 83f2e8a2-f6ce-4326-ab49-acb8f468c3d5)) (pin "3V3" (uuid 02a230ca-7079-4760-a51a-40f492cc92a4)) (pin "GND" (uuid b504ef53-3af1-4f80-afea-f76acde4940c)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "A1") (unit 1)))))
+(wire (pts (xy 65.08 65) (xy 110.92 65)) (stroke (width 0) (type default)) (uuid 213eaabe-3b83-4e69-a0a2-5b2975eb5771))
+(global_label "HALL_A" (shape bidirectional) (at 84 65 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid 7b3528e9-3786-4d89-a87a-e7fbd0fe3521) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 84 65 0) (effects (font (size 1.7 1.7)) (hide yes))))
+(wire (pts (xy 65.08 112) (xy 91 112)) (stroke (width 0) (type default)) (uuid d60359ef-8509-491e-a221-3bd8b460101f))
+(wire (pts (xy 91 112) (xy 91 77)) (stroke (width 0) (type default)) (uuid 5bd07c09-a8e7-4031-afc3-43fd1c041a66))
+(wire (pts (xy 91 77) (xy 110.92 77)) (stroke (width 0) (type default)) (uuid aec1950e-59b5-431d-aab8-7cbd7d5082ba))
+(global_label "HALL_B" (shape bidirectional) (at 72 112 0) (effects (font (size 1.6 1.6)) (justify left)) (uuid f44ad813-6828-4622-aab1-9fde14e444b3) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 72 112 0) (effects (font (size 1.7 1.7)) (hide yes))))
+(wire (pts (xy 48 49.92) (xy 48 43.92)) (stroke (width 0) (type default)) (uuid 89d463fd-471a-4e00-a71b-22d6d1da1840))
+(symbol (lib_id "power:+3V3") (at 48 43.92 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 430d8480-8ec4-402b-a10d-0e3c329ffb2d) (property "Reference" "#PWR112" (at 48 35.92 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 48 38.92 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid a4969649-83a7-4f44-a791-d7bf63fb61bf)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR112") (unit 1)))))
+(wire (pts (xy 48 80.08) (xy 48 85.08)) (stroke (width 0) (type default)) (uuid 36f30c4a-ddaa-427b-ada7-02803ff0a808))
+(symbol (lib_id "power:GND") (at 48 85.08 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 4e976a1e-1648-43fd-a292-e7d812f4dc21) (property "Reference" "#PWR114" (at 48 77.08 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 48 80.08 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 86b89420-b84b-4830-a9c1-03f503235948)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR114") (unit 1)))))
+(wire (pts (xy 48 96.92) (xy 26 96.92)) (stroke (width 0) (type default)) (uuid 48b97054-551a-4a7c-a200-46af547910ca))
+(wire (pts (xy 26 96.92) (xy 26 90.92)) (stroke (width 0) (type default)) (uuid 09944ee3-1237-40c3-a35f-15ed6b1e38d0))
+(symbol (lib_id "power:+3V3") (at 26 90.92 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 0b49711d-c322-476c-afa5-a058789d9722) (property "Reference" "#PWR117" (at 26 82.92 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 26 85.92 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 3369b471-1815-481b-a6be-c59523b73433)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR117") (unit 1)))))
+(wire (pts (xy 48 127.08) (xy 48 132.07999999999998)) (stroke (width 0) (type default)) (uuid aa16f1af-391a-40f9-a7b8-96e9c36553e3))
+(symbol (lib_id "power:GND") (at 48 132.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 0fe6a021-b4c2-4e29-a1e9-46a75b028c04) (property "Reference" "#PWR119" (at 48 124.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 48 127.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid b5ab5f4d-2a6d-4cfa-ae03-3d865391418d)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR119") (unit 1)))))
+(wire (pts (xy 129 45.92) (xy 129 36.92)) (stroke (width 0) (type default)) (uuid 7b5c6725-03a5-4731-a28d-17c9f33ad457))
+(symbol (lib_id "power:+3V3") (at 129 36.92 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid a755a4ca-c6cb-4cab-a5d0-e34745c8cee0) (property "Reference" "#PWR121" (at 129 28.92 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 129 31.92 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid a96e6609-3a9c-452d-a6ca-e227faea814f)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR121") (unit 1)))))
+(wire (pts (xy 145 45.92) (xy 145 36.92)) (stroke (width 0) (type default)) (uuid 0c9ad672-44ab-41e0-a46b-5963936cfdf4))
+(symbol (lib_id "power:+3V3") (at 145 36.92 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid acfad5e4-0876-41da-a462-44b5aba27833) (property "Reference" "#PWR123" (at 145 28.92 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 145 31.92 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 14411df0-ba5e-4c81-a290-4888d1bde38e)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR123") (unit 1)))))
+(wire (pts (xy 129 120.08) (xy 129 125.08)) (stroke (width 0) (type default)) (uuid 1398a919-b5f7-45dc-aa01-e3dd0213665f))
+(symbol (lib_id "power:GND") (at 129 125.08 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 8219f00d-00c9-403b-a121-de82de81cb89) (property "Reference" "#PWR125" (at 129 117.08 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 129 120.08 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid c1d36871-6dc9-41b3-ac54-c2caa019f1a5)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR125") (unit 1)))))
+(wire (pts (xy 145 120.08) (xy 145 125.08)) (stroke (width 0) (type default)) (uuid 0671a613-68d2-458c-a05e-b70139883085))
+(symbol (lib_id "power:GND") (at 145 125.08 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid b8d6e858-27a1-4661-a7b9-7bf52031ad1e) (property "Reference" "#PWR127" (at 145 117.08 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 145 120.08 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 8aa172a6-f34a-4c37-a6ac-33e6b9312f78)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR127") (unit 1)))))
+(no_connect (at 110.92 89) (uuid 40fb9b0e-0a67-46a9-a764-56b5e2ada176))
+(no_connect (at 110.92 101) (uuid b07e8378-a0b6-4b2d-a247-2c40fd778474))
+(no_connect (at 110.92 109) (uuid ec890f86-e7b4-4348-a0cb-a22314b46ca6))
+(no_connect (at 163.08 109) (uuid f00a6516-8d9b-4731-ad53-eab403860a83))
+(wire (pts (xy 237 40.92) (xy 237 33.92)) (stroke (width 0) (type default)) (uuid ea202b8a-eeca-48e3-afa9-fa21aaf00190))
+(symbol (lib_id "power:+3V3") (at 237 33.92 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 76f1dd23-3846-4524-af68-2f06d7c6e3b8) (property "Reference" "#PWR133" (at 237 25.92 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 237 28.92 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 6a0a4796-73f0-45f9-a703-48b5b25d5102)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR133") (unit 1)))))
+(wire (pts (xy 237 125.08) (xy 237 130.07999999999998)) (stroke (width 0) (type default)) (uuid f56f43ce-6aaf-408e-a2ef-f0ac67cf17fd))
+(symbol (lib_id "power:GND") (at 237 130.07999999999998 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid d7622b7c-2545-403d-aee9-ebd08dcaf6f2) (property "Reference" "#PWR135" (at 237 122.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 237 125.07999999999998 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid c36576e5-c2a2-4b48-a07c-1dac9bc846ba)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR135") (unit 1)))))
+(wire (pts (xy 163.08 65) (xy 213.92 65)) (stroke (width 0) (type default)) (uuid 53c72b7b-0beb-4544-aee0-3681eb965fac))
+(text "ADC_SCK" (at 179 63 0) (effects (font (size 1.65 1.65)) (justify left)) (uuid fe71873b-0df4-48ed-ab65-855256868364))
+(wire (pts (xy 163.08 77) (xy 213.92 77)) (stroke (width 0) (type default)) (uuid 55419e5f-22fd-41d5-a881-57066b958a54))
+(text "ADC_MOSI" (at 179 75 0) (effects (font (size 1.65 1.65)) (justify left)) (uuid 7a4a0021-bef4-4e1c-a479-24a57ba51f43))
+(wire (pts (xy 163.08 89) (xy 213.92 89)) (stroke (width 0) (type default)) (uuid 4e261f8a-56c7-4455-a093-61ae9c0a6460))
+(text "ADC_MISO" (at 179 87 0) (effects (font (size 1.65 1.65)) (justify left)) (uuid 5aafadbd-6aa5-4bd3-a028-c442faf57f9f))
+(wire (pts (xy 163.08 101) (xy 213.92 101)) (stroke (width 0) (type default)) (uuid 1cdf4ff7-2521-43a0-a90d-aa66641c32fd))
+(text "ADC_CS_n" (at 179 99 0) (effects (font (size 1.65 1.65)) (justify left)) (uuid c9f72ab7-6837-4299-a1f2-f64812c473de))
+(symbol (lib_id "Device:C") (at 45 153 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 964ab485-2ded-4402-a746-fc26bedecb0b) (property "Reference" "C1" (at 54 150 0) (effects (font (size 1.7 1.7)))) (property "Value" "100nF" (at 54 155 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid f7925970-cd31-44d7-aaaf-232f81c139b5)) (pin "2" (uuid 266f7f3b-414e-41e3-a05a-c0bb7d15d1c5)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "C1") (unit 1)))))
+(wire (pts (xy 45 149.19) (xy 45 143.19)) (stroke (width 0) (type default)) (uuid 23ed1d70-1c2b-4d95-a39d-18137cf0508d))
+(symbol (lib_id "power:+3V3") (at 45 143.19 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 169a5832-769b-490f-aa18-60f3ca978c4f) (property "Reference" "#PWR146" (at 45 135.19 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 45 138.19 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 5030947c-fad3-4273-a643-95983d9c531c)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR146") (unit 1)))))
+(wire (pts (xy 45 156.81) (xy 45 161.81)) (stroke (width 0) (type default)) (uuid 29aff360-d609-4048-acdd-5f4391476333))
+(symbol (lib_id "power:GND") (at 45 161.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 6f1727aa-497f-46e3-a25c-33a8d4a516bb) (property "Reference" "#PWR148" (at 45 153.81 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 45 156.81 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 62322f4c-2187-43f3-a817-ec430c190ed8)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR148") (unit 1)))))
+(symbol (lib_id "Device:C") (at 90 153 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 5d94270c-8870-4ead-ae82-ae98276941d3) (property "Reference" "C2" (at 99 150 0) (effects (font (size 1.7 1.7)))) (property "Value" "100nF" (at 99 155 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 2d9cce86-8cf3-4f26-a482-426e6db7d7d3)) (pin "2" (uuid cea4c405-6fe1-44e2-a8e1-633923d2438e)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "C2") (unit 1)))))
+(wire (pts (xy 90 149.19) (xy 90 143.19)) (stroke (width 0) (type default)) (uuid d36dd9ea-82c2-4087-a778-98549bd531c7))
+(symbol (lib_id "power:+3V3") (at 90 143.19 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 449d50bd-19b6-4874-aa9a-f91d9e413a16) (property "Reference" "#PWR151" (at 90 135.19 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 90 138.19 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 1baf008a-b746-4d90-a066-8110326573e7)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR151") (unit 1)))))
+(wire (pts (xy 90 156.81) (xy 90 161.81)) (stroke (width 0) (type default)) (uuid 50db182d-db74-48f3-a2c4-c6d8a6c60f9e))
+(symbol (lib_id "power:GND") (at 90 161.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid f547070d-fada-4539-a3cc-e09e4a9ca325) (property "Reference" "#PWR153" (at 90 153.81 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 90 156.81 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 98936877-4d6b-4a1b-a080-d2d1d0bd4840)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR153") (unit 1)))))
+(symbol (lib_id "Device:C") (at 137 153 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 44cc3f71-961f-4a6e-a433-e45ebb58103f) (property "Reference" "C3" (at 146 150 0) (effects (font (size 1.7 1.7)))) (property "Value" "100nF" (at 146 155 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid de069a53-18a5-489d-a2b5-f7588737df88)) (pin "2" (uuid 02d329b4-91ed-45d7-afd7-c2ccb5f3ada3)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "C3") (unit 1)))))
+(wire (pts (xy 137 149.19) (xy 137 143.19)) (stroke (width 0) (type default)) (uuid 1aa690b9-14e7-4621-ab79-5ea87b37b92a))
+(symbol (lib_id "power:+3V3") (at 137 143.19 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid b295d0fb-0ff2-48cf-a84f-5933d60d2974) (property "Reference" "#PWR156" (at 137 135.19 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "+3V3" (at 137 138.19 0) (effects (font (size 1.7 1.7)))) (pin "1" (uuid 829773f0-e65b-4076-aa1b-59b858fcecbc)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR156") (unit 1)))))
+(wire (pts (xy 137 156.81) (xy 137 161.81)) (stroke (width 0) (type default)) (uuid e21e8d63-e274-40b4-af7e-21886afe3ecf))
+(symbol (lib_id "power:GND") (at 137 161.81 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid e4df8a4c-4fc0-4b22-a90f-4977f9b27018) (property "Reference" "#PWR158" (at 137 153.81 0) (effects (font (size 1.7 1.7)) (hide yes))) (property "Value" "GND" (at 137 156.81 0) (effects (font (size 1.7 1.7)) (hide yes))) (pin "1" (uuid 9a82ef4a-c4f2-4ffc-ad02-a96f0dc2866e)) (instances (project "micrope-schematics" (path "/1ef402f8-1243-4082-a32a-72c8e8acb79b/47ec3861-73ed-4dbf-a499-4d94296b5387" (reference "#PWR158") (unit 1)))))
+(text "C1/C2: one at each Hall sensor." (at 166 142 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid e0d0f681-a720-475e-adbc-d09775ec8268))
+(text "C3: local ADC supply bypass." (at 166 149 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 68171737-1372-4984-a41d-a6ec81c9252c))
+(text "Bypass capacitors are recommended;" (at 166 156 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid fbd78a3e-90e9-43b2-a2a9-f74e55812de4))
+(text "installed fitment was not recorded." (at 166 163 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 1b530320-839e-4967-a40e-c52a1978c6a3))
+(text "CH2 / CH3 unused; pins 5 / 6 are NC. VDD and VREF use the +3V3 logic rail." (at 17 183 0) (effects (font (size 1.7 1.7)) (justify left)) (uuid 18f85da5-76eb-4ad7-a792-ae5b1b381ef8)))

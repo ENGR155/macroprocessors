@@ -17,7 +17,13 @@ The team confirms working physical levitation and a website that passes all webs
 | Browser interface | ESP32 | UART1 at 500000 baud, 8N1; Wi-Fi access point and HTTP |
 | User interaction | Browser | Position/PID requests, live plots, CSV export |
 
-The FPGA loop operates independently of browser polling. The current source set is `fpga/pwm_sweeper2` with the STM32/ESP32 under `final_test1`. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications rather than sampling the ADC or scheduling PID. This is a change from the proposal's MCU-owned sensing and earlier cascaded current-control design.
+The FPGA loop operates independently of browser polling. The current source set is `fpga/pwm_sweeper2` with the STM32/ESP32 under `final_test1`. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications. This is a change from the proposal's MCU-owned sensing and earlier cascaded current-control design.
+
+## System block diagram
+
+![System interfaces and feedback ownership. Arrow directions distinguish command, telemetry, actuation, and physical feedback.](assets/engineering/system-block.svg){#fig-design-system width="100%" fig-alt="MicroPEs system diagram with Hall sensors, ADC, FPGA, MOSFET, electromagnet, STM32, ESP32, and browser."}
+
+The [drawing set](drawings.qmd) separates this system view from the FPGA module diagrams and pin-level electrical schematics.
 
 ## Gap and position control
 
@@ -37,7 +43,7 @@ The final project operates successfully, but no independent calibration error or
 
 ## Stability calculation
 
-The [proposal calculation summary](overleaf_10mm/calculation_summary.pdf) used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains design risk; it does not identify the final plant's parameters or gains.
+The [proposal calculation summary](overleaf_10mm/calculation_summary.pdf) used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains the design risk.
 
 ## Implementation status
 

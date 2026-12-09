@@ -43,7 +43,7 @@ The geometry has been revised as the actual components and assembly constraints 
 :::
 :::
 
-The CAD work has therefore become part of the experimental process: changing sensor position or magnet placement can be tested on a supported assembly rather than with loose components. A position change also changes the measured field, so the final sensor configuration will be fixed before collecting the calibration dataset.
+The printed assembly supports experiments with sensor position and magnet placement. A position change also changes the measured field, so the final sensor configuration will be fixed before collecting the calibration dataset.
 
 ## Parts received and put to use
 
@@ -57,7 +57,7 @@ The project has progressed beyond a candidate parts list. The electromagnet, Hal
 | Switching tests | 2N7000 used in the small-electromagnet test; AO3400A selected for a larger coil |
 | Magnets and mounting | CAD fitted to the D68-N52 moving magnet, DC1 helper disks, printed supports, and revised fasteners |
 
-The latest drawings identify the Hall family as **DRV5056**, replacing the DRV5055 name used on older website pages. CAD accommodates the A3/A4 package variants; the final record still needs to identify which installed sensor occupies each position. The proposal BOM and budget remain historical planning documents rather than a final receipt total.
+The latest drawings identify the Hall family as **DRV5056**, replacing the DRV5055 name used on older website pages. CAD accommodates the A3/A4 package variants; the final record still needs to identify which installed sensor occupies each position. The proposal BOM and budget preserve the original planning estimates.
 
 ## Hall sensors, ADC, and data width
 
@@ -81,9 +81,9 @@ The updated bench architecture places the **ADC SPI master in the FPGA**. The MC
 
 ![Updated system block diagram used for the design review. Acquisition is routed from the ADC into the FPGA.](assets/progress-report/maglev_block_simple.svg){#fig-current-block fig-alt="Current magnetic levitation system block diagram with Hall sensors, ADC, FPGA, MCU, and electromagnet drive."}
 
-The earlier standalone test returned decimal **165**, or **0xA5**, from the FPGA to the MCU. We have since written a 16-bit MCU receive routine and FPGA word sender and connected the ADC readout path in the FPGA top module. Successful reception of live samples still needs repeatability checks; the earlier fixed-byte result alone does not validate the complete acquisition path.
+The earlier standalone test returned decimal **165**, or **0xA5**, from the FPGA to the MCU. We have since written a 16-bit MCU receive routine and FPGA word sender and connected the ADC readout path in the FPGA top module. Successful reception of live samples still needs repeatability checks.
 
-The current MCU test uses SPI mode 0, MSB first, at a nominal **125 kHz**, and exposes the received value as `fpga_word` for debugger inspection. The debug loop reads roughly twice per second. It is a bring-up loop, so this polling rate is not a demonstrated control-loop rate.
+The current MCU test uses SPI mode 0, MSB first, at a nominal **125 kHz**, and exposes the received value as `fpga_word` for debugger inspection. The debug loop reads roughly twice per second. This polling rate was used for bring-up.
 
 ![Presentation view of the MCU and FPGA functions and their separate SPI paths. Functional control blocks show the intended integration.](assets/progress-report/maglev_block_mcu_fpga_internal.svg){#fig-internal-block fig-alt="MCU and FPGA internal functional diagram with the ADC SPI interface, MCU SPI interface, and PWM path."}
 
@@ -106,11 +106,11 @@ We assembled and tested a low-side MOSFET circuit for the electromagnet. The coi
 
 The latest schematic shows a **1 kΩ gate series resistor**, a **47 kΩ gate-to-source resistor**, and PWM on **FPGA pad 10**. The diode cathode connects to +12 V and its anode to the drain. Earlier fixed-frequency experiments used pad 36; those pin assignments should not be mixed with the current sweeper build.
 
-The FPGA sweeper varies an 8-bit duty value up and down to exercise the output stage without position feedback. Bench discussion reported supply current rising to approximately **28 mA** and falling during the sweep, with input power around **0.34 W** near the reported maximum. These are approximate observations from the sweeping test rather than a rated coil-current or force measurement. They establish progress on actuation testing, while lifting force, thermal behavior, and a validated high-frequency switching waveform remain to be characterized.
+The FPGA sweeper varies an 8-bit duty value up and down to exercise the output stage without position feedback. Bench discussion reported supply current rising to approximately **28 mA** and falling during the sweep, with input power around **0.34 W** near the reported maximum. These are approximate observations from the sweeping test. They establish progress on actuation testing, while lifting force, thermal behavior, and a validated high-frequency switching waveform remain to be characterized.
 
 ## Updated schematic and design review
 
-We prepared a basic design-review presentation and diagrams at several levels: a system overview, a more detailed block diagram, and a compact view of the MCU and FPGA internals. The updated two-sheet schematic records the Hall-to-ADC wiring and the electromagnet power stage. It follows the current bench connections rather than the proposal's earlier ADC ownership and assumed current-sense/driver hardware.
+We prepared a basic design-review presentation and diagrams at several levels: a system overview, a more detailed block diagram, and a compact view of the MCU and FPGA internals. The updated two-sheet schematic records the Hall-to-ADC wiring and the electromagnet power stage. It follows the midpoint bench connections.
 
 ::: {.panel-tabset}
 ### Hall sensing

@@ -18,15 +18,20 @@ The new hardware combines analog magnetic sensing, an external ADC, an inductive
 | Wi-Fi | Classic ESP32 DevKit-style USB-C board with CH340C | Final dashboard board; ESP8266 retained as history |
 | Hall sensing | Two DRV5056-family analog sensors | Separate MCP3204 CH0/CH1 inputs |
 | ADC | MCP3204 | 12-bit external SPI ADC |
-| Later coil | Approximately 350 turns, 28-AWG wire | Reported resistance 7.3 Ω |
-| Power switch | N-channel MOSFET | 2N7000 used early; AO3400A and IRLZ44N discussed; installed final part not supplied |
-| Flyback and gate network | Diode, series resistor, gate pull-down | Final part numbers/values not supplied |
+| Later coil | Approximately 350 turns, 28-AWG wire | Effective DC resistance 7.2 Ω |
+| Power switch | IRLZ44N, TO-220 | Confirmed final part; gate 1, drain/tab 2, source 3 |
+| Flyback diode | 1N4007 | Effective forward resistance ≤ 1.1 Ω at 1 A, 25 °C; cathode to positive coil rail |
+| Gate network | 1 kΩ series, 47 kΩ gate-to-ground | Confirmed final resistor values |
 | Magnet/carrier | Permanent magnet in printed assembly | CAD references D68-N52 and DC1 helper disks; final mass not supplied |
 | Structure | Printed frame and sensor mounts | Iterated and assembled |
 
-Download the [component inventory CSV](hardware/final-components.csv). Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied. Blank costs are unknown values, not zero. The [candidate BOM](hardware/bom.csv) preserves planning allowances and should not be used as an actual spending total.
+Download the [component inventory CSV](hardware/final-components.csv). Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied.
 
-An INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans; the supplied bench record does not establish their installation.
+An INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans.
+
+### Effective resistances
+
+The electromagnet has an effective DC resistance of **7.2 Ω**. For the **1N4007 flyback diode**, the [Vishay datasheet](https://www.vishay.com/docs/88503/1n4001.pdf) specifies a maximum forward voltage of **1.1 V at 1 A** and **25 °C**. Using $R_{\mathrm{eff}}=V_F/I_F$ gives a calculated effective forward resistance of **at most 1.1 Ω at 1 A**. The diode's effective resistance varies with forward current and temperature during flyback.
 
 ## Wiring revisions
 
@@ -42,16 +47,26 @@ An INA240/shunt, separate gate driver, overcurrent comparator, and external inte
 
 See [current constraints](fpga/pwm_sweeper2/pins.pcf) and [web connections](web.qmd#connections). The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The current runtime-PID build uses PA11 CS and FPGA P10 MOSI; PA12/P26 describe an earlier revision. Runtime UART is 500000 baud on the STM32 and ESP32.
 
-## Power stage and drawings
+## Electrical schematics
 
-The low-side MOSFET switches the coil. The flyback diode's cathode connects to the positive coil rail and its anode to the drain. A shared ground references the FPGA gate drive. Earlier tests used different coils and supply settings; the final operating supply voltage/current and temperature were not supplied as a measured dataset.
+The current electrical design is drawn in KiCad on three sheets. A1A/A1B/A1C are the same UPduino board; FPGA numbers are silicon-pad labels, MCU pins use GPIO names, and ESP32 pins use GPIO numbers.
 
-![Historical November 15 power-stage drawing. The PWM pad-10 label predates final P48; this is not a revised final schematic.](assets/progress-report/maglev_schematic_2_power.svg){fig-alt="Midpoint low-side MOSFET circuit and flyback diode; historical PWM pad 10."}
+![Hall sensors, ADC, and FPGA acquisition wiring.](assets/engineering/schematic-sensing.svg){#fig-hardware-sensing width="100%" fig-alt="Two DRV5056 Hall sensors connected to MCP3204 CH0/CH1, with numbered SPI, supply, and ground pins."}
 
-The [midpoint schematic document](assets/progress-report/maglev_schematic.docx) and [diagram bundle](assets/progress-report/maglev_diagrams.zip) remain available. They preserve development wiring rather than claiming an updated as-built drawing.
+![Current SPI/UART board interconnect.](assets/engineering/schematic-digital.svg){#fig-hardware-digital width="100%" fig-alt="FPGA-to-STM32 SPI, STM32-to-ESP32 UART, USB power feeds, and common ground."}
+
+![IRLZ44N low-side coil driver, gate resistors, and flyback diode.](assets/engineering/schematic-power.svg){#fig-hardware-power width="100%" fig-alt="PWM P48 drives the MOSFET through 1 kΩ; a 47 kΩ gate pull-down and flyback diode complete the power stage."}
+
+The team confirmed **IRLZ44N**, **1 kΩ series gate resistance**, and **47 kΩ gate-to-ground resistance**. The diode is a **1N4007**. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.
+
+C1-C3 are recommended 100 nF local sensing-supply bypass capacitors; their physical fitment was not recorded. They are distinguished from the confirmed coil-drive components.
+
+[Full-size drawings](drawings.qmd) / [Schematics in the report](final-report.qmd#electrical-schematics) / [Editable KiCad project](assets/engineering/micrope-drawings.zip)
+
+The [midpoint drawings](progress.qmd) document the earlier bench setup.
 
 ## Characterization record
 
-Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are [proposal commitments](docs/proposal.qmd), while the final dashboard commands internal counts. A [team demonstration video](https://photos.app.goo.gl/ZrwjrXndgtsAcPfx5) is available. Final assembly photographs and quantitative characterization datasets remain separate supporting material.
+Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are [proposal commitments](docs/proposal.qmd), while the final dashboard commands internal counts. A [demonstration video](final-report.qmd#demonstration) is available. Final assembly photographs and quantitative characterization datasets remain separate supporting material.
 
 [Final report](final-report.qmd) | [Results](results.qmd)

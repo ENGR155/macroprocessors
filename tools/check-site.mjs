@@ -21,6 +21,12 @@ await collect(root);
 if (!pages.length) throw new Error('No rendered HTML pages found; run quarto render before checking the site.');
 const content = new Map(await Promise.all(pages.map(async p => [p, await readFile(p, 'utf8')])));
 const issues = [];
+try {
+  await stat(path.join(root, 'assets/engineering/micrope-schematics.pdf'));
+  issues.push('Combined schematic PDF must stay local; remove it from site output.');
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 let checked = 0;
 for (const [page, html] of content) {
   for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {

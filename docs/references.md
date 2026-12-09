@@ -1,6 +1,6 @@
 # Design references
 
-Accessed 2026-10-15 unless noted. Manufacturer datasheets govern electrical limits; links identify candidate hardware, not approved purchases.
+Accessed 2026-10-15 unless noted. Manufacturer datasheets govern electrical limits; links identify candidate hardware.
 
 1. HMC E155, [Project](https://hmc-e155.github.io/project/) and [Final project requirements](https://hmc-e155.github.io/project/final-project-requirements.html). Scope and deliverables; confirm dates/budget with instructors.
 2. HMC E155, [proposal](https://hmc-e155.github.io/project/specs/project-proposal-specs.html), [presentation](https://hmc-e155.github.io/project/specs/project-design-review-presentation-specs.html), [midpoint](https://hmc-e155.github.io/project/specs/project-midpoint-specs.html), [checkoff](https://hmc-e155.github.io/project/specs/project-checkoff-specs.html), and [portfolio](https://hmc-e155.github.io/project/specs/project-final-report-specs.html) rubrics.

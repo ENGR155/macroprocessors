@@ -32,6 +32,8 @@ project:
     - /Magnetic_Levitation_Midpoint_Report.docx
     - /data/results/**
     - /tools/calibrate.py
+    - /tools/draw-engineering.mjs
+    - /tools/check-engineering.mjs
     - /tests/**
     - /MicroPEs_Proposal.pdf
     - /Magnetic_Levitation_Overleaf_10mm.zip
@@ -84,6 +86,8 @@ website:
             text: FPGA Design
           - href: hardware.qmd
             text: Hardware
+          - href: drawings.qmd
+            text: Diagrams and Schematics
           - href: web.qmd
             text: Web Interface
       - href: documentation.qmd

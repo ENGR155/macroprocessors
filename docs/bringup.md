@@ -4,7 +4,7 @@ Record hardware revision, configuration commit/hash, supply limit, instruments, 
 
 ## 1. Establish sensing feasibility before a parts commitment
 
-Mount the candidate coil and actual object at known gaps using nonmagnetic spacers. Measure both Hall voltages with no object, with the object, and at multiple coil currents. Choose sensor orientation/sensitivity so signals remain in their linear range and neither clips. Measure whether object position remains distinguishable after coil-current effects and noise are included. Sweep the gap in both directions to expose hysteresis, rotation, and ambiguous responses. For a plain steel sphere, explicitly check the current-dependent magnetization model rather than adopting the permanent-magnet assumptions.
+Mount the candidate coil and actual object at known gaps using nonmagnetic spacers. Measure both Hall voltages with no object, with the object, and at multiple coil currents. Choose sensor orientation/sensitivity so signals remain in their linear range and neither clips. Measure whether object position remains distinguishable after coil-current effects and noise are included. Sweep the gap in both directions to expose hysteresis, rotation, and ambiguous responses. For a plain steel sphere, explicitly check the current-dependent magnetization model.
 
 Acceptance: at least one contiguous operating interval has repeatable position estimates with independent holdout RMSE ≤0.25 mm and worst error ≤0.5 mm. These are proposed design thresholds; revise the committed specification with the team/instructor before proposal submission if feasibility measurements require it. Stop expanding the system if observability fails; change geometry/sensor arrangement/object first.
 
@@ -30,7 +30,7 @@ Acceptance: no unintended pulse at startup; physical fault removes gate drive pr
 
 Select current-test mode while stopped. Start at zero target. Begin with Ki zero and small Kp; increase until current follows small supported-load steps without sustained ringing. Add a modest Ki to remove steady error. Convert gains into the documented Q8.8 per-sample units. Examine response across PWM duty and supply voltage. Avoid integral gains below one representable step unless a different fixed-point scale is implemented.
 
-Acceptance: no sustained oscillation, no saturation under nominal commands, bounded overshoot, and measured response sufficiently faster than the intended position loop. Sweep current through the allowed range and verify the cap. Test MCU cable removal, identical frozen packets, checksum errors, missed updates, ADC disconnect, comparator trip, permit loss, and E-stop. An ADC disconnect can yield a plausible stuck value; the physical cutoff remains necessary. Retain scope captures, not just a pass checkbox.
+Acceptance: no sustained oscillation, no saturation under nominal commands, bounded overshoot, and measured response sufficiently faster than the intended position loop. Sweep current through the allowed range and verify the cap. Test MCU cable removal, identical frozen packets, checksum errors, missed updates, ADC disconnect, comparator trip, permit loss, and E-stop. An ADC disconnect can yield a plausible stuck value; the physical cutoff remains necessary. Retain scope captures.
 
 ## 6. Fit Hall calibration and tune the position loop
 
