@@ -12,14 +12,14 @@ const esp32Server=readFileSync(new URL('esp32/MaglevWebESP32/web_server.cpp',imp
 const [,targetMin,targetMax]=html.match(/id="target"[^>]+min="(\d+)" max="(\d+)"/);
 assert.equal(targetMin, '10'); assert.equal(targetMax, '20');
 assert.match(html, /id="target"[^>]*type="range"/);
-const countMin = 167, countMax = 1166;
+const countMin = 217, countMax = 427;
 for (const [name, value] of [['MIN', countMin], ['MAX', countMax]]) {
   const firmwareValue=Number(firmware.match(new RegExp('#define TARGET_'+name+'\\s+(\\d+)u'))?.[1]);
   for (const source of [webServer, esp32Server]) {
     const espValue=Number(source.match(new RegExp(name.toLowerCase()+'Target\\s*=\\s*(\\d+)'))?.[1]);
     assert.equal(espValue,value);
   }
-  assert.equal(firmwareValue,value);
+  assert(name === 'MIN' ? firmwareValue <= value : firmwareValue >= value, 'STM32 must support the restricted website range');
 }
 // Preserve the proven framing, reply validation, HTTP guard, range and timeout
 // behavior across the two ports; only the protocol serial object may differ.
@@ -73,8 +73,8 @@ const sandbox={performance:{now:()=>clockMs},document:{hidden:false,getElementBy
 vm.createContext(sandbox);vm.runInContext(script,sandbox);
 const flush=()=>new Promise(resolve=>setImmediate(resolve));await flush();
 assert.equal(element('duty').textContent,'50.0%');
-assert.equal(element('position').textContent,'11.2 mm');
-assert.equal(element('active-target').textContent,'11.2 mm');
+assert.equal(element('position').textContent,'13.1 mm');
+assert.equal(element('active-target').textContent,'13.3 mm');
 assert.equal(vm.runInContext('history.length',sandbox),1);assert(!aborted);
 async function tick(){const i=queued.findIndex(x=>x.fn.name==='poll');assert(i>=0,'Poll must reschedule after completion');const [task]=queued.splice(i,1);await task.fn();await flush();}
 await tick();assert.equal(vm.runInContext('history.length',sandbox),1,'Repeated sample must not duplicate graph points');
@@ -86,12 +86,12 @@ assert.match(element('command-message').textContent,/10 to 20 mm/);
 element('target').value='20';
 element('target-form').events.submit({preventDefault(){}});
 assert(element('apply').disabled);
-response={...response,ms:1150,seq:3,sample_ms:1125,manual:true,target_goal:1166,result:'queued'};
+response={...response,ms:1150,seq:3,sample_ms:1125,manual:true,target_goal:427,result:'queued'};
 await tick();
 assert.equal(fetches.at(-1).url,'/api/target');
 assert.equal(fetches.at(-1).options.method,'POST');
 assert.equal(fetches.at(-1).options.headers['X-Maglev-Command'],'1');
-assert.equal(fetches.at(-1).options.body.toString(),'target=1166');
+assert.equal(fetches.at(-1).options.body.toString(),'target=427');
 assert.equal(element('mode').textContent,'Ramping');
 assert.match(element('command-message').textContent,/Requested 20.0 mm/);
 response={...response,ms:1200,valid:false,invalid_words:1};await tick();
@@ -100,15 +100,15 @@ assert.match(element('diagnostics').textContent,/Invalid SPI words: 1/);
 assert.equal(vm.runInContext('history.length',sandbox),3,'Invalid data must not enter the graph');
 // Bench example: an accepted goal of 286 ramps to a plotted hold at 286.
 response={...data,ms:1300,sample_ms:1275,seq:4,manual:true};await tick();
-element('target').value='11.2';
+element('target').value='13.3';
 element('target-form').events.submit({preventDefault(){}});
-response={...response,ms:1400,sample_ms:1375,seq:5,active_target:285,target_goal:287,result:'queued'};await tick();
-assert.equal(fetches.at(-1).options.body.toString(),'target=287');
-assert.match(element('command-message').textContent,/Requested 11.2 mm/);
+response={...response,ms:1400,sample_ms:1375,seq:5,active_target:285,target_goal:286,result:'queued'};await tick();
+assert.equal(fetches.at(-1).options.body.toString(),'target=286');
+assert.match(element('command-message').textContent,/Requested 13.3 mm/);
 assert.equal(element('mode').textContent,'Ramping');
-response={...response,ms:1500,sample_ms:1475,seq:6,active_target:287,result:'ok'};await tick();
+response={...response,ms:1500,sample_ms:1475,seq:6,active_target:286,result:'ok'};await tick();
 assert.equal(element('mode').textContent,'Holding target');
-assert.equal(vm.runInContext('history.at(-1).active_target',sandbox),287);
+assert.equal(vm.runInContext('history.at(-1).active_target',sandbox),286);
 response={...data,schema:undefined};await tick();
 assert.match(element('link-message').textContent,/matching Final Test 1 STM32/);
 response=new Error('link down');await tick();assert.equal(element('connection').textContent,'Disconnected');
@@ -118,7 +118,7 @@ assert.equal(element('duty').textContent,'0.0%');
 response={...data,ms:9000,sample_ms:10,seq:1,age_ms:8990};await tick();
 assert.equal(element('connection').textContent,'Waiting for FPGA data');
 element('export').events.click();
-assert.equal(await exported.text(),'sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent,position_mm,active_target_mm,target_goal_mm\n10,1,282,286,286,0,0.0000,11.151,11.191,11.191');
+assert.equal(await exported.text(),'sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent,position_mm,active_target_mm,target_goal_mm\n10,1,282,286,286,0,0.0000,13.095,13.286,13.286');
 assert(fetches.length>5);assert(queued.some(x=>x.fn.name==='poll' && x.ms===1000/30));
 assert.equal(fetches.filter(({options})=>options.method==='POST').length,2);
 // Gain editing is unavailable with old firmware, and comes from FPGA readback.
@@ -145,35 +145,35 @@ element('kp').value='1234'; await tick(); assert.equal(element('kp').value,'1234
 element('pid-form').events.submit({preventDefault(){}});
 await tick(); assert.match(element('pid-message').textContent,/not confirmed/);
 response={...response,pid_supported:false}; await tick(); assert(element('apply-pid').disabled);
-console.log('PASS dashboard: both ESP ports, live position/PWM, millimeter target POST (1166/287), queued target status, stale samples, reboot, and CSV');
+console.log('PASS dashboard: both ESP ports, live position/PWM, millimeter target POST (427/286), queued target status, stale samples, reboot, and CSV');
 
 // Exercise the actual waveform dispatcher, including its bounded queue and stops.
 response={...data,result:'queued'}; await tick();
-const mmCount=mm=>Math.round(167+(mm-10)*999/10);
+const mmCount=mm=>Math.round(217+(mm-10)*21);
 assert.equal(vm.runInContext('mmToCount(10)',sandbox),countMin);
 assert.equal(vm.runInContext('mmToCount(20)',sandbox),countMax);
-assert.equal(vm.runInContext('countToMm(167)',sandbox),10);
-assert.equal(vm.runInContext('countToMm(1166)',sandbox),20);
+assert.equal(vm.runInContext('countToMm(217)',sandbox),10);
+assert.equal(vm.runInContext('countToMm(427)',sandbox),20);
 for(let mm=10;mm<=20;mm+=0.1) {
   const count=mmCount(mm);
   assert(count>=countMin && count<=countMax);
-  assert(Math.abs(10+(count-167)*10/999-mm)<0.006);
+  assert(Math.abs(10+(count-217)/21-mm)<0.024);
 }
 function startWave(shape='triangle') {
   element('wave-shape').value=shape;
-  element('wave-low').value='10.8'; element('wave-high').value='11.5'; element('wave-period').value='8';
+  element('wave-low').value='11.4'; element('wave-high').value='14.8'; element('wave-period').value='8';
   element('wave-form').events.submit({preventDefault(){}});
 }
 function lastTarget(){return Number(fetches.at(-1).options.body.get('target'));}
 clockMs=0;startWave(); assert(!element('stop-wave').disabled);await tick();
-assert.equal(lastTarget(),mmCount(10.8));
-clockMs=2000;await tick();assert.equal(lastTarget(),mmCount(11.15));
-clockMs=4000;await tick();assert.equal(lastTarget(),mmCount(11.5));
-clockMs=6000;await tick();assert.equal(lastTarget(),mmCount(11.15));
+assert.equal(lastTarget(),mmCount(11.4));
+clockMs=2000;await tick();assert.equal(lastTarget(),mmCount(13.1));
+clockMs=4000;await tick();assert.equal(lastTarget(),mmCount(14.8));
+clockMs=6000;await tick();assert.equal(lastTarget(),mmCount(13.1));
 element('stop-wave').events.click();await tick();assert.equal(fetches.at(-1).url,'/api/status');
 assert(element('stop-wave').disabled);
-clockMs=8000;startWave('square');await tick();assert.equal(lastTarget(),mmCount(10.8));
-clockMs=12000;await tick();assert.equal(lastTarget(),mmCount(11.5));
+clockMs=8000;startWave('square');await tick();assert.equal(lastTarget(),mmCount(11.4));
+clockMs=12000;await tick();assert.equal(lastTarget(),mmCount(14.8));
 sandbox.document.hidden=true;documentEvents.visibilitychange();await tick();
 assert.equal(fetches.at(-1).url,'/api/status');assert.match(element('wave-message').textContent,/hidden/);
 sandbox.document.hidden=false;
@@ -188,3 +188,12 @@ element('wave-form').events.submit({preventDefault(){}});
 assert.equal(vm.runInContext('wave',sandbox),null);
 assert.match(element('wave-message').textContent,/lower position below/);
 console.log('PASS millimeter conversion and limits; triangle/square endpoints, stop/hold, visibility/disconnect stops and firmware range detection');
+
+// Endpoints come from the old website's 10.5 and 12.6 mm selections.
+assert.equal(vm.runInContext('mmToCount(10)',sandbox),Math.round(167+(10.5-10)*999/10));
+assert.equal(vm.runInContext('mmToCount(20)',sandbox),Math.round(167+(12.6-10)*999/10));
+response={...data,position_count:216,active_target:428,target_goal:428};await tick();
+assert.equal(element('position').textContent,'Outside range');
+assert.equal(element('active-target').textContent,'Outside range');
+assert.equal(vm.runInContext('inPositionRange(216) || inPositionRange(428)',sandbox),false);
+console.log('PASS old 10.5/12.6 mm endpoints relabeled 10/20; restricted range and out-of-range readouts');

@@ -10,7 +10,9 @@ The team confirms that the physical levitator works and the website passes all w
 
 The dashboard uses a **10.0-20.0 mm slider in 0.1 mm steps**, with the same scale on position/target cards, plots, wave endpoints, and CSV columns. Choose a target and press **Set and hold**.
 
-The user-selected display scale maps the existing **167-1166-count** command range linearly: `mm = 10 + (count - 167) * 10 / 999`; commands use `count = round(167 + (mm - 10) * 999 / 10)`. The endpoints are 10 mm at 167 counts and 20 mm at 1166 counts. This replaces the previous display conversion inferred from the Python fit. The FPGA conversion and the STM32/ESP command bounds remain unchanged.
+The current scale keeps only what the previous website labeled **10.5-12.6 mm** and relabels those endpoints **10-20 mm**. Applying the previous conversion gives rounded wire endpoints **217 and 427 counts**. Display conversion is `mm = 10 + (count - 217) / 21`; commands use `count = round(217 + (mm - 10) * 21)`. Both ESP target routes reject commands outside 217-427 counts. All position/wave sliders stay within 10-20 mm, and the position plot keeps that axis. Measurements outside the window display **Outside range** and leave a gap in the trace; CSV retains their raw counts and leaves the scaled mm columns blank.
+
+Reupload the ESP32 sketch for this endpoint correction. The previously updated STM32 accepts the entire restricted window and needs no further change. FPGA source and clocks are unchanged.
 
 **Triangle** and **Square** motion have lower/upper position sliders and a **4-60 second period**. Press **Start wave** to run; **Stop and hold** stops future commands and retains the last requested goal. Settings changes, a hidden/closed page, rejected commands, or a lost connection stop the browser's wave generator. Return to the page and press Start to resume. Square-wave requests still pass through the normal 19-count-per-25-ms STM32 ramp. Wave targets use the existing serialized request loop, at most 10 updates/s; telemetry keeps its 30 Hz polling schedule. PID application is disabled during a wave.
 

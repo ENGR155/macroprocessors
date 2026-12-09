@@ -56,9 +56,9 @@ footer { font-size: .8rem; margin-top: 16px; }
     <span id="mode" class="badge">Waiting for FPGA</span>
   </div>
   <form id="target-form">
-    <div class="setpoint"><output id="target-value" for="target">11.2</output><span>mm</span></div>
+    <div class="setpoint"><output id="target-value" for="target">13.3</output><span>mm</span></div>
     <label for="target">Choose a position</label>
-    <input id="target" name="target" type="range" min="10" max="20" step="0.1" value="11.2" required>
+    <input id="target" name="target" type="range" min="10" max="20" step="0.1" value="13.3" required>
     <div class="range-labels"><span>10 mm</span><span>15 mm</span><span>20 mm</span></div>
     <button id="apply" class="primary" type="submit" disabled>Set and hold</button>
     <p class="hint">Drag to choose a target, then press Set and hold.</p>
@@ -72,8 +72,8 @@ footer { font-size: .8rem; margin-top: 16px; }
   <form id="wave-form">
     <p><label for="wave-shape">Wave shape</label> <select id="wave-shape"><option value="triangle">Triangle</option><option value="square">Square</option></select></p>
     <div class="wave-grid">
-      <div><label for="wave-low">Lower position <output id="wave-low-value" for="wave-low">10.8 mm</output></label><input id="wave-low" type="range" min="10" max="20" step="0.1" value="10.8"></div>
-      <div><label for="wave-high">Upper position <output id="wave-high-value" for="wave-high">11.5 mm</output></label><input id="wave-high" type="range" min="10" max="20" step="0.1" value="11.5"></div>
+      <div><label for="wave-low">Lower position <output id="wave-low-value" for="wave-low">11.4 mm</output></label><input id="wave-low" type="range" min="10" max="20" step="0.1" value="11.4"></div>
+      <div><label for="wave-high">Upper position <output id="wave-high-value" for="wave-high">14.8 mm</output></label><input id="wave-high" type="range" min="10" max="20" step="0.1" value="14.8"></div>
       <div><label for="wave-period">Period <output id="wave-period-value" for="wave-period">8 s</output></label><input id="wave-period" type="range" min="4" max="60" step="1" value="8"></div>
     </div>
     <div class="actions"><button id="start-wave" class="primary" type="submit" disabled>Start wave</button><button id="stop-wave" class="secondary" type="button" disabled>Stop and hold</button></div>
@@ -112,13 +112,15 @@ footer { font-size: .8rem; margin-top: 16px; }
 'use strict';
 const el = id => document.getElementById(id);
 const targetInput = el('target');
-// User-selected 10..20 mm scale across the existing wire-command endpoints.
+// Previous scale: 167..1166 counts = 10..20 mm.
+// Keep only old 10.5..12.6 mm, rounded to wire counts, and relabel it 10..20 mm.
 const targetMin = Number(targetInput.min), targetMax = Number(targetInput.max);
-const countMin = 167, countMax = 1166;
+const countMin = 217, countMax = 427;
 const countToMm = count => targetMin + (count - countMin) * (targetMax - targetMin) / (countMax - countMin);
 const mmToCount = mm => Math.max(countMin, Math.min(countMax,
   Math.round(countMin + (mm - targetMin) * (countMax - countMin) / (targetMax - targetMin))));
-const mmText = count => countToMm(count).toFixed(1) + ' mm';
+const inPositionRange = count => count >= countMin && count <= countMax;
+const mmText = count => inPositionRange(count) ? countToMm(count).toFixed(1) + ' mm' : 'Outside range';
 const targetRange = targetMin + '-' + targetMax + ' mm';
 const targetError = 'Choose a position from ' + targetMin + ' to ' + targetMax + ' mm.';
 el('goal').textContent = 'Available range: ' + targetRange + '.';
@@ -224,17 +226,10 @@ function drawPlot(canvas, series, min, max, unit) {
 }
 
 function draw() {
-  const values = [targetMin, targetMax];
-  for (const sample of history) {
-    if (sample.active_target) values.push(countToMm(sample.active_target));
-    if (sample.position_valid) values.push(countToMm(sample.position_count));
-  }
-  const min = Math.floor(Math.min(...values) / 10) * 10;
-  const max = Math.ceil(Math.max(...values) / 10) * 10;
   drawPlot(el('position-plot'), [
-    {color: '#087d92', value: p => p.position_valid ? countToMm(p.position_count) : null},
-    {color: '#aa542f', value: p => p.active_target ? countToMm(p.active_target) : null},
-  ], min, max, 'mm');
+    {color: '#087d92', value: p => p.position_valid && inPositionRange(p.position_count) ? countToMm(p.position_count) : null},
+    {color: '#aa542f', value: p => p.active_target && inPositionRange(p.active_target) ? countToMm(p.active_target) : null},
+  ], targetMin, targetMax, 'mm');
   drawPlot(el('plot'), [{color: '#087d92', value: dutyPercent}], 0, 100, '%');
 }
 
@@ -446,9 +441,9 @@ el('export').addEventListener('click', () => {
   const rows = history.map(sample => [
     sample.sample_ms, sample.seq, sample.position_valid ? sample.position_count : '',
     sample.active_target, sample.target_goal, sample.duty_count, dutyPercent(sample).toFixed(4),
-    sample.position_valid ? countToMm(sample.position_count).toFixed(3) : '',
-    sample.active_target ? countToMm(sample.active_target).toFixed(3) : '',
-    sample.target_goal ? countToMm(sample.target_goal).toFixed(3) : ''
+    sample.position_valid && inPositionRange(sample.position_count) ? countToMm(sample.position_count).toFixed(3) : '',
+    sample.active_target && inPositionRange(sample.active_target) ? countToMm(sample.active_target).toFixed(3) : '',
+    sample.target_goal && inPositionRange(sample.target_goal) ? countToMm(sample.target_goal).toFixed(3) : ''
   ].join(','));
   const csv = ['sample_ms,seq,position_count,active_target,target_goal,duty_count,duty_percent,position_mm,active_target_mm,target_goal_mm', ...rows].join('\n');
   const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));

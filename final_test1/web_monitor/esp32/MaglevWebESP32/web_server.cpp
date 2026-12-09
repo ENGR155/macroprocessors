@@ -18,8 +18,8 @@ constexpr int stm32TxPin = 17;
 HardwareSerial stm32(1);
 constexpr uint32_t baud = 500000; // Must match STM32 MAGLEV_UART_BAUD.
 constexpr uint32_t replyTimeoutMs = 360;
-constexpr unsigned minTarget = 167;
-constexpr unsigned maxTarget = 1166;
+constexpr unsigned minTarget = 217;
+constexpr unsigned maxTarget = 427;
 constexpr char ssid[] = "MicroPEs-FinalTest1";
 constexpr char password[] = "MicroPEs155";
 constexpr char commandHeader[] = "X-Maglev-Command";

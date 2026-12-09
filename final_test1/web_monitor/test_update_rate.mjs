@@ -89,7 +89,7 @@ fail = false;
 await tick();
 
 // A target request shares the polling loop and cannot race a telemetry request.
-element('target').value = '11.2';
+element('target').value = '13.3';
 element('target-form').events.submit({preventDefault() {}});
 pending = new Promise(resolve => { release = resolve; });
 const timer = pollTimer();
@@ -100,7 +100,7 @@ assert.equal(active, 1);
 assert(!timers.some(item => item.fn.name === 'poll'), 'No next poll until HTTP completes');
 assert.equal(fetches.at(-1).url, '/api/target');
 assert.equal(fetches.at(-1).options.method, 'POST');
-assert.equal(fetches.at(-1).options.body.toString(), 'target=287');
+assert.equal(fetches.at(-1).options.body.toString(), 'target=286');
 assert.equal(fetches.at(-1).options.headers['X-Maglev-Command'], '1');
 release();
 await inFlight;
