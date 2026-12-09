@@ -56,10 +56,10 @@ footer { font-size: .8rem; margin-top: 16px; }
     <span id="mode" class="badge">Waiting for FPGA</span>
   </div>
   <form id="target-form">
-    <div class="setpoint"><output id="target-value" for="target">34.8</output><span>mm</span></div>
+    <div class="setpoint"><output id="target-value" for="target">11.2</output><span>mm</span></div>
     <label for="target">Choose a position</label>
-    <input id="target" name="target" type="range" min="30" max="70" step="0.1" value="34.8" required>
-    <div class="range-labels"><span>30 mm</span><span>50 mm</span><span>70 mm</span></div>
+    <input id="target" name="target" type="range" min="10" max="20" step="0.1" value="11.2" required>
+    <div class="range-labels"><span>10 mm</span><span>15 mm</span><span>20 mm</span></div>
     <button id="apply" class="primary" type="submit" disabled>Set and hold</button>
     <p class="hint">Drag to choose a target, then press Set and hold.</p>
   </form>
@@ -72,8 +72,8 @@ footer { font-size: .8rem; margin-top: 16px; }
   <form id="wave-form">
     <p><label for="wave-shape">Wave shape</label> <select id="wave-shape"><option value="triangle">Triangle</option><option value="square">Square</option></select></p>
     <div class="wave-grid">
-      <div><label for="wave-low">Lower position <output id="wave-low-value" for="wave-low">33.0 mm</output></label><input id="wave-low" type="range" min="30" max="70" step="0.1" value="33"></div>
-      <div><label for="wave-high">Upper position <output id="wave-high-value" for="wave-high">36.0 mm</output></label><input id="wave-high" type="range" min="30" max="70" step="0.1" value="36"></div>
+      <div><label for="wave-low">Lower position <output id="wave-low-value" for="wave-low">10.8 mm</output></label><input id="wave-low" type="range" min="10" max="20" step="0.1" value="10.8"></div>
+      <div><label for="wave-high">Upper position <output id="wave-high-value" for="wave-high">11.5 mm</output></label><input id="wave-high" type="range" min="10" max="20" step="0.1" value="11.5"></div>
       <div><label for="wave-period">Period <output id="wave-period-value" for="wave-period">8 s</output></label><input id="wave-period" type="range" min="4" max="60" step="1" value="8"></div>
     </div>
     <div class="actions"><button id="start-wave" class="primary" type="submit" disabled>Start wave</button><button id="stop-wave" class="secondary" type="button" disabled>Stop and hold</button></div>
@@ -101,7 +101,7 @@ footer { font-size: .8rem; margin-top: 16px; }
   <p><span style="color:#087d92">Estimated position</span> &middot; <span style="color:#aa542f">Active target</span> &middot; mm over the last 60 s</p>
   <canvas id="position-plot" aria-label="Estimated position and target in millimeters"></canvas>
   <p id="link-message" role="status"></p>
-  <p class="hint">Millimeter estimates use the existing position calibration. The active target is the STM32's transmission estimate.</p>
+  <p class="hint">Positions use the 10-20 mm display scale. The active target is the STM32's transmission estimate.</p>
 </section>
 <section class="panel">
   <h2>PWM duty over time</h2>
@@ -112,13 +112,12 @@ footer { font-size: .8rem; margin-top: 16px; }
 'use strict';
 const el = id => document.getElementById(id);
 const targetInput = el('target');
-// Deployed FPGA: 511630/(field+433), from the historical 25..70 mm fit.
-// The generator scaled by b/(2**13)/0.1; its additive term is 583 counts.
-const countsPerMm = Math.sqrt(511630 / (8192 * 0.1)), positionOffset = 583;
+// User-selected 10..20 mm scale across the existing wire-command endpoints.
 const targetMin = Number(targetInput.min), targetMax = Number(targetInput.max);
 const countMin = 167, countMax = 1166;
-const countToMm = count => (count + positionOffset) / countsPerMm;
-const mmToCount = mm => Math.max(countMin, Math.min(countMax, Math.round(mm * countsPerMm - positionOffset)));
+const countToMm = count => targetMin + (count - countMin) * (targetMax - targetMin) / (countMax - countMin);
+const mmToCount = mm => Math.max(countMin, Math.min(countMax,
+  Math.round(countMin + (mm - targetMin) * (countMax - countMin) / (targetMax - targetMin))));
 const mmText = count => countToMm(count).toFixed(1) + ' mm';
 const targetRange = targetMin + '-' + targetMax + ' mm';
 const targetError = 'Choose a position from ' + targetMin + ' to ' + targetMax + ' mm.';
@@ -282,7 +281,7 @@ function render(data) {
     !data.manual ? 'Ready' : data.active_target === data.target_goal ? 'Holding target' : 'Ramping';
   el('goal').textContent = fresh && data.manual ? 'Requested goal: ' + mmText(data.target_goal) + '.' :
     'Accepted range: ' + targetRange + '.';
-  el('link-message').textContent = !fresh ? 'Check FPGA power and SPI if readings do not resume.' : !rangeReady ? 'Update the STM32 firmware to enable the 30-70 mm target range.' : '';
+  el('link-message').textContent = !fresh ? 'Check FPGA power and SPI if readings do not resume.' : !rangeReady ? 'Update the STM32 firmware to enable the 10-20 mm target range.' : '';
   el('diagnostics').textContent = 'SPI failures: ' + data.spi_failures +
     ' | Invalid SPI words: ' + data.invalid_words + ' | UART errors: ' + data.uart_errors;
   if (fresh && history.at(-1)?.seq !== data.seq) {
@@ -412,7 +411,7 @@ el('wave-form').addEventListener('submit', event => {
   const period = Number(el('wave-period').value), shape = el('wave-shape').value;
   if (![low, high, period].every(Number.isFinite) || low < targetMin || high > targetMax || low >= high ||
       period < 4 || period > 60 || !['triangle', 'square'].includes(shape)) {
-    el('wave-message').textContent = 'Choose a lower position below the upper position, within 30-70 mm, and a period of 4-60 seconds.';
+    el('wave-message').textContent = 'Choose a lower position below the upper position, within 10-20 mm, and a period of 4-60 seconds.';
     return;
   }
   if (document.hidden) return;

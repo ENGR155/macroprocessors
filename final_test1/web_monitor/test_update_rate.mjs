@@ -25,7 +25,7 @@ const canvas = new Proxy({}, {get: () => () => {}});
 function element(id) {
   if (!elements.has(id)) elements.set(id, {
     textContent: '', value: id === 'metric' ? 'percent' : '', disabled: true,
-    min: '30', max: '70', clientWidth: 900, clientHeight: 300,
+    min: '10', max: '20', clientWidth: 900, clientHeight: 300,
     getContext: () => canvas, events: {},
     addEventListener(type, fn) { this.events[type] = fn; }
   });
@@ -89,7 +89,7 @@ fail = false;
 await tick();
 
 // A target request shares the polling loop and cannot race a telemetry request.
-element('target').value = '34.8';
+element('target').value = '11.2';
 element('target-form').events.submit({preventDefault() {}});
 pending = new Promise(resolve => { release = resolve; });
 const timer = pollTimer();
