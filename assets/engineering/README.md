@@ -21,7 +21,11 @@ KiCad CLI defaults to `C:/Program Files/KiCad/10.0/bin/kicad-cli.exe`; set
 are read as references and are not modified by these drawing tools.
 
 Hardware record: IRLZ44N, 1k series gate resistor, 47k gate pull-down confirmed
-by the team. The flyback diode is reported as 1N4007, with marking unconfirmed.
+by the team. The flyback diode is 1N4007. The coil DC resistance is 7.2 ohm.
+The diode effective forward resistance V_F/I_F is at most 1.1 ohm at 1 A
+and 25 C, calculated from the maximum 1.1 V forward drop in the Vishay
+datasheet: https://www.vishay.com/docs/88503/1n4001.pdf. Its effective
+resistance varies with current and temperature.
 C1-C3 are recommended 100nF local bypass capacitors; installed fitment was not
 recorded. VCOIL denotes the bench coil supply; the original drawing used 12V.
 Board-interface labels are GPIO/pad names, not package-ball coordinates.

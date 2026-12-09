@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>C:\Users\steph\Documents\Harvey Mudd College\Junior Year\Semester 1\ENGR 155\macroprocessors\assets\engineering\kicad\micrope-schematics.kicad_sch</source>
-    <date>2026-12-07T18:41:16</date>
+    <date>2026-12-08T16:43:23</date>
     <tool>Eeschema 10.0.7</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -314,7 +314,7 @@
       </units>
     </comp>
     <comp ref="D1">
-      <value>1N4007 (reported)</value>
+      <value>1N4007</value>
       <fields>
         <field name="Footprint"/>
         <field name="Datasheet"/>
@@ -337,7 +337,7 @@
       </units>
     </comp>
     <comp ref="L1">
-      <value>Electromagnet</value>
+      <value>Coil 7.2 ohm</value>
       <fields>
         <field name="Footprint"/>
         <field name="Datasheet"/>

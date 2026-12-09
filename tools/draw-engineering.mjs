@@ -177,8 +177,8 @@ class Sheet{
  const r=s.part('Device:R','R1','1k',111,91,90);
  const q1=s.part('Transistor_FET:Q_NMOS_GDS','Q1','IRLZ44N',182,91);
  const pd=s.part('Device:R','R2','47k',145,120);
- const l=s.part('Device:L','L1','Electromagnet',184.54,48);
- const d=s.part('Device:D','D1','1N4007 (reported)',238,48,270);
+ const l=s.part('Device:L','L1','Coil 7.2 ohm',184.54,48);
+ const d=s.part('Device:D','D1','1N4007',238,48,270);
  s.wire(f('48'),r('1'));s.wire(r('2'),q1('1'));s.text(83,87,'PWM',1.7);
  s.wire([145,91],pd('1'));s.dot(145,91);s.ground(pd('2'));
  s.wire(l('2'),q1('2'));s.wire([184.54,66],[238,66],d('2'));s.dot(184.54,66);
@@ -187,9 +187,10 @@ class Sheet{
  s.wire(f('43'),[18,91]);s.label(18,91,'n_reset',90);
  s.text(20,141,'Q1 TO-220 pinout: 1 = gate, 2 = drain (also tab), 3 = source.',1.9);
  s.text(20,150,'D1 cathode (band) connects to VCOIL; anode connects to the drain / coil-low node.',1.9);
- s.text(20,159,'IRLZ44N, R1 = 1k, and R2 = 47k confirmed by the team. D1 marking not confirmed.',1.9);
+ s.text(20,159,'IRLZ44N, R1 = 1k, R2 = 47k, and D1 = 1N4007.',1.9);
  s.text(20,168,'VCOIL is the separate bench-supply rail (12 V in the original drive circuit).',1.9);
- s.text(20,177,'Bench-supply negative connects to common GND. n_reset: P43 pull-up enabled in constraints.',1.8);s.save();
+ s.text(20,177,'Bench-supply negative connects to common GND. n_reset: P43 pull-up enabled in constraints.',1.8);
+ s.text(20,186,'Coil: 7.2 ohm DC. D1: R_eff = V_F / I_F <= 1.1 ohm at 1 A, 25 C (Vishay datasheet).',1.8);s.save();
 }
 // Native hierarchical project: global net labels join the three drawing sheets.
 const sheetBlocks=Object.entries(sheetids).map(([name,id],i)=>`(sheet (at ${40+i*80} 70) (size 65 35) (fields_autoplaced yes) (stroke (width 0.254) (type default)) (fill (color 0 0 0 0)) (uuid ${id}) (property "Sheetname" ${q(name)} (at ${40+i*80} 69 0) ${fx}) (property "Sheetfile" ${q(name+'.kicad_sch')} (at ${40+i*80} 106 0) ${fx}) (instances (project "micrope-schematics" (path "/${rootid}" (page ${q(i+2)})))))`).join('\n');
@@ -209,7 +210,7 @@ process.stdout.write(execFileSync(cli,['sch','export','netlist','--format','kica
 fs.rmSync(path.join(cad,'micrope-schematics.kicad_prl'),{force:true});
 // Trim drawing-sheet borders for readable embedded website figures. The PDF
 // and original SVGs retain the complete KiCad drawing sheets and title blocks.
-for(const [name,view]of Object.entries({sensing:[14,25,264,143],digital:[18,25,264,112],power:[15,25,265,112]})){
+for(const [name,view]of Object.entries({sensing:[14,25,264,143],digital:[18,25,264,112],power:[15,25,265,165]})){
  let svg=fs.readFileSync(path.join(out,'micrope-schematics-'+name+'.svg'),'utf8');
  svg=svg.replace(/width="[^"]+" height="[^"]+" viewBox="[^"]+"/,`width="${view[2]}mm" height="${view[3]}mm" viewBox="${view.join(' ')}"`);
  fs.writeFileSync(path.join(out,'schematic-'+name+'.svg'),svg);

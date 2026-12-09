@@ -291,8 +291,9 @@ Figure&nbsp;6: IRLZ44N low-side drive with a confirmed 1 kΩ series gate resisto
 </figcaption>
 </figure>
 </div>
-<p>The team confirmed <strong>IRLZ44N</strong>, <strong>R1 = 1 kΩ</strong>, and <strong>R2 = 47 kΩ</strong>. D1 is reported as <strong>1N4007</strong>; its marking remains unconfirmed. Its <strong>cathode/band connects to VCOIL</strong>, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail, originally set to 12 V.</p>
+<p>The team confirmed <strong>IRLZ44N</strong>, <strong>R1 = 1 kΩ</strong>, and <strong>R2 = 47 kΩ</strong>. D1 is a <strong>1N4007</strong>. Its <strong>cathode/band connects to VCOIL</strong>, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail, originally set to 12 V.</p>
 <p><a href="assets/engineering/schematic-power.svg">Open power SVG</a> / <a href="assets/engineering/micrope-schematics-power.svg">Full drawing sheet</a></p>
+<p>The electromagnet has an effective DC resistance of <strong>7.2 Ω</strong>. For the <strong>1N4007 flyback diode</strong>, the <a href="https://www.vishay.com/docs/88503/1n4001.pdf">Vishay datasheet</a> specifies a maximum forward voltage of <strong>1.1 V at 1 A</strong> and <strong>25 °C</strong>. Using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>F</mi></msub><mi>/</mi><msub><mi>I</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">R_{\mathrm{eff}}=V_F/I_F</annotation></semantics></math> gives a calculated effective forward resistance of <strong>at most 1.1 Ω at 1 A</strong>. The diode’s effective resistance varies with forward current and temperature during flyback.</p>
 </section>
 <section id="drawing-sources-and-checks" class="level2">
 <h2 class="anchored" data-anchor-id="drawing-sources-and-checks">Drawing sources and checks</h2>

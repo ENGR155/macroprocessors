@@ -167,7 +167,10 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#final-assembly-and-new-hardware" id="toc-final-assembly-and-new-hardware" class="nav-link active" data-scroll-target="#final-assembly-and-new-hardware">Final assembly and new hardware</a></li>
-  <li><a href="#component-inventory" id="toc-component-inventory" class="nav-link" data-scroll-target="#component-inventory">Component inventory</a></li>
+  <li><a href="#component-inventory" id="toc-component-inventory" class="nav-link" data-scroll-target="#component-inventory">Component inventory</a>
+  <ul class="collapse">
+  <li><a href="#effective-resistances" id="toc-effective-resistances" class="nav-link" data-scroll-target="#effective-resistances">Effective resistances</a></li>
+  </ul></li>
   <li><a href="#wiring-revisions" id="toc-wiring-revisions" class="nav-link" data-scroll-target="#wiring-revisions">Wiring revisions</a></li>
   <li><a href="#electrical-schematics" id="toc-electrical-schematics" class="nav-link" data-scroll-target="#electrical-schematics">Electrical schematics</a></li>
   <li><a href="#characterization-record" id="toc-characterization-record" class="nav-link" data-scroll-target="#characterization-record">Characterization record</a></li>
@@ -252,7 +255,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Later coil</td>
 <td>Approximately 350 turns, 28-AWG wire</td>
-<td>Reported resistance 7.3 Ω</td>
+<td>Effective DC resistance 7.2 Ω</td>
 </tr>
 <tr class="odd">
 <td>Power switch</td>
@@ -261,8 +264,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>Flyback diode</td>
-<td>Reported 1N4007</td>
-<td>Part marking unconfirmed; cathode to positive coil rail</td>
+<td>1N4007</td>
+<td>Effective forward resistance ≤ 1.1 Ω at 1 A, 25 °C; cathode to positive coil rail</td>
 </tr>
 <tr class="odd">
 <td>Gate network</td>
@@ -283,6 +286,10 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>Download the <a href="hardware/final-components.csv">component inventory CSV</a>. Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied.</p>
 <p>An INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans.</p>
+<section id="effective-resistances" class="level3">
+<h3 class="anchored" data-anchor-id="effective-resistances">Effective resistances</h3>
+<p>The electromagnet has an effective DC resistance of <strong>7.2 Ω</strong>. For the <strong>1N4007 flyback diode</strong>, the <a href="https://www.vishay.com/docs/88503/1n4001.pdf">Vishay datasheet</a> specifies a maximum forward voltage of <strong>1.1 V at 1 A</strong> and <strong>25 °C</strong>. Using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>F</mi></msub><mi>/</mi><msub><mi>I</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">R_{\mathrm{eff}}=V_F/I_F</annotation></semantics></math> gives a calculated effective forward resistance of <strong>at most 1.1 Ω at 1 A</strong>. The diode’s effective resistance varies with forward current and temperature during flyback.</p>
+</section>
 </section>
 <section id="wiring-revisions" class="level2">
 <h2 class="anchored" data-anchor-id="wiring-revisions">Wiring revisions</h2>
@@ -359,7 +366,7 @@ Figure&nbsp;3: IRLZ44N low-side coil driver, gate resistors, and flyback diode.
 </figcaption>
 </figure>
 </div>
-<p>The team confirmed <strong>IRLZ44N</strong>, <strong>1 kΩ series gate resistance</strong>, and <strong>47 kΩ gate-to-ground resistance</strong>. The diode is reported as <strong>1N4007</strong>; the marking remains unconfirmed. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.</p>
+<p>The team confirmed <strong>IRLZ44N</strong>, <strong>1 kΩ series gate resistance</strong>, and <strong>47 kΩ gate-to-ground resistance</strong>. The diode is a <strong>1N4007</strong>. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.</p>
 <p>C1-C3 are recommended 100 nF local sensing-supply bypass capacitors; their physical fitment was not recorded. They are distinguished from the confirmed coil-drive components.</p>
 <p><a href="./drawings.html">Full-size drawings</a> / <a href="./final-report.html#electrical-schematics">Schematics in the report</a> / <a href="assets/engineering/micrope-drawings.zip">Editable KiCad project</a></p>
 <p>The <a href="./progress.html">midpoint drawings</a> document the earlier bench setup.</p>
