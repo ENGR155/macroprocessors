@@ -54,7 +54,7 @@
 <polyline points="1330,222 1330,250" fill="none" stroke="#303841" stroke-width="2" marker-end="url(#arr)"  stroke-dasharray="9 6"/>
 <text x="685" y="244" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111">n_reset (active low)</text>
 <text x="270" y="920" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">SPI: mode 0, MSB first. Position: 24 bits; PID query/write: 152 bits.</text>
-<text x="40" y="993" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">PID gain writes are acknowledged by applied ID + actual register values. Position targets are not echoed.</text>
+<text x="40" y="993" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">MCU confirmation: applied_gain_id matches the sent ID, and active_kp/ki/kd match the requested values.</text>
 <polyline points="40,1020 1590,1020" fill="none" stroke="#303841" stroke-width="2"   />
 <text x="40" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111">MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155</text>
 <text x="1590" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#111">Current source: fpga/pwm_sweeper2 + final_test1</text>

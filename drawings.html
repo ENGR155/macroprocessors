@@ -168,7 +168,10 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#system-block-diagram" id="toc-system-block-diagram" class="nav-link active" data-scroll-target="#system-block-diagram">System block diagram</a></li>
   <li><a href="#fpga-acquisition-and-control" id="toc-fpga-acquisition-and-control" class="nav-link" data-scroll-target="#fpga-acquisition-and-control">FPGA acquisition and control</a></li>
-  <li><a href="#fpga-target-telemetry-and-pid-interface" id="toc-fpga-target-telemetry-and-pid-interface" class="nav-link" data-scroll-target="#fpga-target-telemetry-and-pid-interface">FPGA target, telemetry, and PID interface</a></li>
+  <li><a href="#fpga-target-telemetry-and-pid-interface" id="toc-fpga-target-telemetry-and-pid-interface" class="nav-link" data-scroll-target="#fpga-target-telemetry-and-pid-interface">FPGA target, telemetry, and PID interface</a>
+  <ul class="collapse">
+  <li><a href="#pid-constants-and-validation-ids" id="toc-pid-constants-and-validation-ids" class="nav-link" data-scroll-target="#pid-constants-and-validation-ids">PID constants and validation IDs</a></li>
+  </ul></li>
   <li><a href="#schematic-1-hall-sensors-and-adc" id="toc-schematic-1-hall-sensors-and-adc" class="nav-link" data-scroll-target="#schematic-1-hall-sensors-and-adc">Schematic 1: Hall sensors and ADC</a></li>
   <li><a href="#schematic-2-board-interconnect" id="toc-schematic-2-board-interconnect" class="nav-link" data-scroll-target="#schematic-2-board-interconnect">Schematic 2: Board interconnect</a></li>
   <li><a href="#schematic-3-electromagnet-drive" id="toc-schematic-3-electromagnet-drive" class="nav-link" data-scroll-target="#schematic-3-electromagnet-drive">Schematic 3: Electromagnet drive</a></li>
@@ -229,7 +232,7 @@ Figure&nbsp;1: System-level signal flow. Digital protocols and frame widths are 
 <img src="assets/engineering/fpga-datapath.svg" class="img-fluid figure-img" style="width:100.0%" alt="HSOSC clock distribution, adc_spi, pipelined_conversion, pipelined_pid_controller, and PWM with named buses and control signals.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fpga-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Acquisition and feedback datapath inside top.sv. The converter and PID use the FPGA oscillator; ADC-update control restarts the converter. The runtime gain interface is detailed separately below.
+Figure&nbsp;2: Acquisition and feedback datapath inside top.sv. The converter and PID use the FPGA oscillator; ADC-update control restarts the converter. The lower panel shows requested and active PID constants with both validation IDs.
 </figcaption>
 </figure>
 </div>
@@ -248,6 +251,52 @@ Figure&nbsp;3: RTL connections between mcu_interface and pipelined_pid_controlle
 </figure>
 </div>
 <p><a href="assets/engineering/fpga-interface.svg">Open interface SVG</a></p>
+<section id="pid-constants-and-validation-ids" class="level3">
+<h3 class="anchored" data-anchor-id="pid-constants-and-validation-ids">PID constants and validation IDs</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Width / type</th>
+<th>Direction</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>requested_kp</code>, <code>requested_ki</code>, <code>requested_kd</code></td>
+<td>16-bit signed each</td>
+<td><code>mcu_interface</code> → PID</td>
+<td>Validated requested PID constants, each 0-32767</td>
+</tr>
+<tr class="even">
+<td><code>active_kp</code>, <code>active_ki</code>, <code>active_kd</code></td>
+<td>16-bit signed each</td>
+<td>PID → <code>mcu_interface</code></td>
+<td>Coefficients currently used by the controller and returned in SPI readback</td>
+</tr>
+<tr class="odd">
+<td><code>gain_request_id</code></td>
+<td>16-bit unsigned</td>
+<td><code>mcu_interface</code> → PID</td>
+<td>Identifier attached to the staged gain update</td>
+</tr>
+<tr class="even">
+<td><code>applied_gain_id</code></td>
+<td>16-bit unsigned</td>
+<td>PID → <code>mcu_interface</code></td>
+<td>Identifier copied when the complete gain set is applied</td>
+</tr>
+</tbody>
+</table>
+<p>The interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when <code>gain_request_id != applied_gain_id</code> and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.</p>
+</section>
 </section>
 <section id="schematic-1-hall-sensors-and-adc" class="level2">
 <h2 class="anchored" data-anchor-id="schematic-1-hall-sensors-and-adc">Schematic 1: Hall sensors and ADC</h2>

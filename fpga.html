@@ -167,7 +167,10 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#feedback-implementation" id="toc-feedback-implementation" class="nav-link active" data-scroll-target="#feedback-implementation">Feedback implementation</a></li>
-  <li><a href="#fpga-module-diagrams" id="toc-fpga-module-diagrams" class="nav-link" data-scroll-target="#fpga-module-diagrams">FPGA module diagrams</a></li>
+  <li><a href="#fpga-module-diagrams" id="toc-fpga-module-diagrams" class="nav-link" data-scroll-target="#fpga-module-diagrams">FPGA module diagrams</a>
+  <ul class="collapse">
+  <li><a href="#pid-constants-and-validation-ids" id="toc-pid-constants-and-validation-ids" class="nav-link" data-scroll-target="#pid-constants-and-validation-ids">PID constants and validation IDs</a></li>
+  </ul></li>
   <li><a href="#adc-acquisition" id="toc-adc-acquisition" class="nav-link" data-scroll-target="#adc-acquisition">ADC acquisition</a></li>
   <li><a href="#pipelined-position-and-pid" id="toc-pipelined-position-and-pid" class="nav-link" data-scroll-target="#pipelined-position-and-pid">Pipelined position and PID</a></li>
   <li><a href="#spi-telemetry-and-pins" id="toc-spi-telemetry-and-pins" class="nav-link" data-scroll-target="#spi-telemetry-and-pins">SPI telemetry and pins</a></li>
@@ -278,6 +281,52 @@ Figure&nbsp;2: SPI interface and runtime PID coefficient/readback buses.
 </figure>
 </div>
 <p><a href="./drawings.html">Open full-size diagrams and schematics</a>. These are two views of the same top module: the first shows acquisition/control, and the second shows the complete gain and telemetry interface.</p>
+<section id="pid-constants-and-validation-ids" class="level3">
+<h3 class="anchored" data-anchor-id="pid-constants-and-validation-ids">PID constants and validation IDs</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Width / type</th>
+<th>Direction</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>requested_kp</code>, <code>requested_ki</code>, <code>requested_kd</code></td>
+<td>16-bit signed each</td>
+<td><code>mcu_interface</code> → PID</td>
+<td>Validated requested PID constants, each 0-32767</td>
+</tr>
+<tr class="even">
+<td><code>active_kp</code>, <code>active_ki</code>, <code>active_kd</code></td>
+<td>16-bit signed each</td>
+<td>PID → <code>mcu_interface</code></td>
+<td>Coefficients currently used by the controller and returned in SPI readback</td>
+</tr>
+<tr class="odd">
+<td><code>gain_request_id</code></td>
+<td>16-bit unsigned</td>
+<td><code>mcu_interface</code> → PID</td>
+<td>Identifier attached to the staged gain update</td>
+</tr>
+<tr class="even">
+<td><code>applied_gain_id</code></td>
+<td>16-bit unsigned</td>
+<td>PID → <code>mcu_interface</code></td>
+<td>Identifier copied when the complete gain set is applied</td>
+</tr>
+</tbody>
+</table>
+<p>The interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when <code>gain_request_id != applied_gain_id</code> and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.</p>
+</section>
 </section>
 <section id="adc-acquisition" class="level2">
 <h2 class="anchored" data-anchor-id="adc-acquisition">ADC acquisition</h2>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1010" width="1840" height="1010" role="img"><title>FPGA block diagram — acquisition and feedback datapath</title><defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="context-stroke"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1580" width="1840" height="1580" role="img"><title>FPGA block diagram — acquisition and feedback datapath</title><defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 Z" fill="context-stroke"/></marker></defs><rect width="100%" height="100%" fill="white"/>
 <text x="40" y="42" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#111">FPGA block diagram — acquisition and feedback datapath</text>
 <text x="40" y="78" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#111">top.sv | Arrow labels are RTL signals; each external SPI signal is one bit.</text>
 <rect x="140" y="115" width="1640" height="770" fill="white" stroke="#111" stroke-width="2" />
@@ -69,9 +69,38 @@
 <text x="1210" y="852" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#111">from mcu_interface</text>
 <text x="1430" y="642" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#111">n_reset → PID reset</text>
 <text x="1430" y="681" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#111">Gain request/readback ports:</text>
-<text x="1430" y="712" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#111">see interface block diagram.</text>
+<text x="1430" y="712" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#111">see signal panel below.</text>
 <text x="175" y="919" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">ADC and PWM reset inputs are tied high in top.sv. The converter restarts on each ADC update.</text>
-<polyline points="40,950 1800,950" fill="none" stroke="#303841" stroke-width="2"   />
-<text x="40" y="984" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111">MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155</text>
-<text x="1800" y="984" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#111">Current source: fpga/pwm_sweeper2 + final_test1</text>
+<rect x="140" y="965" width="1640" height="510" fill="white" stroke="#111" stroke-width="2" />
+<text x="165" y="1000" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#111">Runtime PID constants and validation IDs - same mcu_interface and PID instance</text>
+<rect x="250" y="1040" width="350" height="400" fill="white" stroke="#111" stroke-width="2" />
+<text x="425" y="1202" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#111">mcu_interface</text>
+<text x="425" y="1232" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Validate SPI packet</text>
+<text x="425" y="1262" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Stage requested gains</text>
+<text x="425" y="1292" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Serialize active readback</text>
+<rect x="1230" y="1040" width="350" height="400" fill="white" stroke="#111" stroke-width="2" />
+<text x="1405" y="1202" font-family="Arial, Helvetica, sans-serif" font-size="23.830409356725145" font-weight="700" text-anchor="middle" fill="#111">pipelined_pid_controller</text>
+<text x="1405" y="1232" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Apply all gains while idle</text>
+<text x="1405" y="1262" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Store active gains</text>
+<text x="1405" y="1292" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111">Copy applied request ID</text>
+<polyline points="600,1080 1230,1080" fill="none" stroke="#2457a7" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1068" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2457a7">requested_kp[15:0]</text>
+<polyline points="600,1125 1230,1125" fill="none" stroke="#2457a7" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1113" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2457a7">requested_ki[15:0]</text>
+<polyline points="600,1170 1230,1170" fill="none" stroke="#2457a7" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1158" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2457a7">requested_kd[15:0]</text>
+<polyline points="600,1215 1230,1215" fill="none" stroke="#2457a7" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1203" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2457a7">gain_request_id[15:0]</text>
+<polyline points="1230,1280 600,1280" fill="none" stroke="#925118" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1268" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#925118">active_kp[15:0]</text>
+<polyline points="1230,1325 600,1325" fill="none" stroke="#925118" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1313" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#925118">active_ki[15:0]</text>
+<polyline points="1230,1370 600,1370" fill="none" stroke="#925118" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1358" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#925118">active_kd[15:0]</text>
+<polyline points="1230,1415 600,1415" fill="none" stroke="#925118" stroke-width="2" marker-end="url(#arr)"  />
+<text x="915" y="1403" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#925118">applied_gain_id[15:0]</text>
+<text x="165" y="1506" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111">Gains: signed 16-bit, allowed 0-32767. IDs: unsigned 16-bit. MCU confirms the applied ID and all three active gains.</text>
+<polyline points="40,1520 1800,1520" fill="none" stroke="#303841" stroke-width="2"   />
+<text x="40" y="1554" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111">MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155</text>
+<text x="1800" y="1554" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" text-anchor="end" fill="#111">Current source: fpga/pwm_sweeper2 + final_test1</text>
 </svg>

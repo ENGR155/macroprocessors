@@ -376,7 +376,7 @@ Figure&nbsp;4: Electromagnet power stage. The IRLZ44N gate uses 1 kΩ series and
 <img src="assets/engineering/fpga-datapath.svg" class="img-fluid figure-img" style="width:100.0%" alt="HSOSC, ADC acquisition, pipelined conversion, PID, and PWM module diagram with signal names and widths.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-report-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: FPGA acquisition and feedback datapath, with clock distribution, named buses, conversion-complete control, and target input.
+Figure&nbsp;5: FPGA acquisition and feedback datapath, including requested and active PID constants, request/applied IDs, clock distribution, and target input.
 </figcaption>
 </figure>
 </div>
@@ -432,6 +432,49 @@ Figure&nbsp;6: Complete target, coefficient, and readback buses between mcu_inte
 </figcaption>
 </figure>
 </div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>Width / type</th>
+<th>Direction</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>requested_kp</code>, <code>requested_ki</code>, <code>requested_kd</code></td>
+<td>16-bit signed each</td>
+<td><code>mcu_interface</code> → PID</td>
+<td>Validated requested PID constants, each 0-32767</td>
+</tr>
+<tr class="even">
+<td><code>active_kp</code>, <code>active_ki</code>, <code>active_kd</code></td>
+<td>16-bit signed each</td>
+<td>PID → <code>mcu_interface</code></td>
+<td>Coefficients currently used by the controller and returned in SPI readback</td>
+</tr>
+<tr class="odd">
+<td><code>gain_request_id</code></td>
+<td>16-bit unsigned</td>
+<td><code>mcu_interface</code> → PID</td>
+<td>Identifier attached to the staged gain update</td>
+</tr>
+<tr class="even">
+<td><code>applied_gain_id</code></td>
+<td>16-bit unsigned</td>
+<td>PID → <code>mcu_interface</code></td>
+<td>Identifier copied when the complete gain set is applied</td>
+</tr>
+</tbody>
+</table>
+<p>The interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when <code>gain_request_id != applied_gain_id</code> and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.</p>
 <p>The MCU probes gains every <strong>250 ms</strong>, between normal 25 ms position polls. Extended <strong>19-byte / 152-clock</strong> SPI transactions retain the ordinary target prefix and add an opcode, request ID, gain values, complement, checksum, and trailer. The FPGA validates a complete packet before staging gains; malformed, partial, oversized, or out-of-range writes are rejected.</p>
 <p>The FPGA applies the full gain set at an idle boundary and reports its applied ID and active gains in a later query. The MCU waits up to <strong>200 ms</strong> for matching ID and values. Only a match produces <code>pid_applied</code>; otherwise the result is <code>pid_unconfirmed</code>. Status includes <code>pid_supported</code>, <code>pid_confirmed</code>, <code>pid_id</code>, and a <code>pid</code> object from register readback. Gain samples expire after 1000 ms. This is PID acknowledgment; ordinary position targets remain software estimates.</p>
 </section>

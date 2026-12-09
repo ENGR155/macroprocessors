@@ -49,7 +49,7 @@ class Drawing {
  d.text(45,903,'Browser polling target: 30 Hz. Position and PID commands share one request queue.',23);d.save();
 }
 {
- const d=new Drawing('fpga-datapath',1840,1010,'FPGA block diagram — acquisition and feedback datapath','top.sv | Arrow labels are RTL signals; each external SPI signal is one bit.');
+ const d=new Drawing('fpga-datapath',1840,1580,'FPGA block diagram — acquisition and feedback datapath','top.sv | Arrow labels are RTL signals; each external SPI signal is one bit.');
  d.rect(140,115,1640,770);d.text(160,151,'UPduino iCE40UP5K / top',22,true);
  d.box(190,180,210,85,['HSOSC','int_osc: 48 MHz']);
  d.box(210,360,260,220,['adc_spi','CH0 / CH1','12-bit subtraction']);
@@ -70,8 +70,16 @@ class Drawing {
  d.line([[365,749],[475,749],[475,737],[540,737]]);d.text(365,779,'n_reset',19,true);
  d.line([[740,722],[785,722],[785,580]]);d.text(800,653,'n_reset &',19);d.text(800,680,'n_readings_updated',19);
  d.line([[1210,790],[1210,580]]);d.text(1210,823,'desired_state[15:0]',20,true,'middle');d.text(1210,852,'from mcu_interface',19,false,'middle');
- d.text(1430,642,'n_reset → PID reset',20);d.text(1430,681,'Gain request/readback ports:',20);d.text(1430,712,'see interface block diagram.',20);
- d.text(175,919,'ADC and PWM reset inputs are tied high in top.sv. The converter restarts on each ADC update.',21);d.save();
+ d.text(1430,642,'n_reset → PID reset',20);d.text(1430,681,'Gain request/readback ports:',20);d.text(1430,712,'see signal panel below.',20);
+ d.text(175,919,'ADC and PWM reset inputs are tied high in top.sv. The converter restarts on each ADC update.',21);
+ d.rect(140,965,1640,510);d.text(165,1000,'Runtime PID constants and validation IDs - same mcu_interface and PID instance',23,true);
+ d.box(250,1040,350,400,['mcu_interface','Validate SPI packet','Stage requested gains','Serialize active readback']);
+ d.box(1230,1040,350,400,['pipelined_pid_controller','Apply all gains while idle','Store active gains','Copy applied request ID']);
+ const requests=[['requested_kp[15:0]',1080],['requested_ki[15:0]',1125],['requested_kd[15:0]',1170],['gain_request_id[15:0]',1215]];
+ const readbacks=[['active_kp[15:0]',1280],['active_ki[15:0]',1325],['active_kd[15:0]',1370],['applied_gain_id[15:0]',1415]];
+ for(const [name,y]of requests){d.line([[600,y],[1230,y]],{color:'#2457a7'});d.text(915,y-12,name,22,true,'middle','#2457a7');}
+ for(const [name,y]of readbacks){d.line([[1230,y],[600,y]],{color:'#925118'});d.text(915,y-12,name,22,true,'middle','#925118');}
+ d.text(165,1506,'Gains: signed 16-bit, allowed 0-32767. IDs: unsigned 16-bit. MCU confirms the applied ID and all three active gains.',21);d.save();
 }
 {
  const d=new Drawing('fpga-interface',1630,1080,'FPGA block diagram — SPI, target, and runtime gain interface','top.sv | Vector widths are explicit; unvectorized SPI, clock, and reset signals are one bit.');
@@ -85,7 +93,7 @@ class Drawing {
  d.line([[420,193],[1200,193]],{color:'#16802c',arrow:false});d.line([[420,193],[420,250]],{color:'#16802c'});d.line([[1200,193],[1200,250]],{color:'#16802c'});d.text(680,181,'clk = int_osc (48 MHz)',21,true,'start','#16802c');
  d.line([[550,222],[1330,222]],{arrow:false,dash:true});d.line([[550,222],[550,250]],{dash:true});d.line([[1330,222],[1330,250]],{dash:true});d.text(685,244,'n_reset (active low)',18);
  d.text(270,920,'SPI: mode 0, MSB first. Position: 24 bits; PID query/write: 152 bits.',21);
- d.text(40,993,'PID gain writes are acknowledged by applied ID + actual register values. Position targets are not echoed.',21);d.save();
+ d.text(40,993,'MCU confirmation: applied_gain_id matches the sent ID, and active_kp/ki/kd match the requested values.',21);d.save();
 }
 
 // Minimal S-expression reader for extracting stock KiCad symbol definitions.
