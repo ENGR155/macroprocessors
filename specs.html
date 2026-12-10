@@ -285,8 +285,8 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="spec-p3" class="level2">
 <h2 class="anchored" data-anchor-id="spec-p3">P3: Web updates to controller gains</h2>
-<p><strong>Specification:</strong> Allow updates to the position PI constants from the webpage.</p>
-<p><strong>Outcome: Verified.</strong> The team verified runtime gain adjustment on the completed system. The dashboard accepts Kp, Ki, and Kd values, including the proposed proportional and integral constants within the implemented PID controller. The web server and STM32 transfer validated requests, and the FPGA applies all three constants together between PID calculations. Readback confirms the matching request identifier and all three active gains.</p>
+<p><strong>Specification:</strong> Allow updates to the position PID constants from the webpage.</p>
+<p><strong>Outcome: Verified.</strong> The team verified runtime gain adjustment on the completed system. The dashboard accepts Kp, Ki, and Kd values, including the proportional, integral, and derivative constants within the implemented PID controller. The web server and STM32 transfer validated requests, and the FPGA applies all three constants together between PID calculations. Readback confirms the matching request identifier and all three active gains.</p>
 <p>Supporting material: <a href="./final-report.html#runtime-pid-write-and-readback">Gain-update implementation</a>, <a href="fpga/pwm_sweeper2/README.md">FPGA guide</a>, and <a href="./web.html#operation">web gain controls</a>.</p>
 </section>
 <section id="spec-e2" class="level2">

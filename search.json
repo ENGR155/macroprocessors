@@ -879,7 +879,7 @@
     "href": "specs.html#spec-p3",
     "title": "Spec Tracking Document",
     "section": "P3: Web updates to controller gains",
-    "text": "P3: Web updates to controller gains\nSpecification: Allow updates to the position PI constants from the webpage.\nOutcome: Verified. The team verified runtime gain adjustment on the completed system. The dashboard accepts Kp, Ki, and Kd values, including the proposed proportional and integral constants within the implemented PID controller. The web server and STM32 transfer validated requests, and the FPGA applies all three constants together between PID calculations. Readback confirms the matching request identifier and all three active gains.\nSupporting material: Gain-update implementation, FPGA guide, and web gain controls."
+    "text": "P3: Web updates to controller gains\nSpecification: Allow updates to the position PID constants from the webpage.\nOutcome: Verified. The team verified runtime gain adjustment on the completed system. The dashboard accepts Kp, Ki, and Kd values, including the proportional, integral, and derivative constants within the implemented PID controller. The web server and STM32 transfer validated requests, and the FPGA applies all three constants together between PID calculations. Readback confirms the matching request identifier and all three active gains.\nSupporting material: Gain-update implementation, FPGA guide, and web gain controls."
   },
   {
     "objectID": "specs.html#spec-e2",
