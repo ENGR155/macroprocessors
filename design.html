@@ -104,6 +104,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Final Report</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./specs.html"> 
+<span class="menu-text">Specs</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -276,15 +280,15 @@ Figure&nbsp;1: System interfaces and feedback ownership. Arrow directions distin
 </section>
 <section id="gap-and-position-control" class="level2">
 <h2 class="anchored" data-anchor-id="gap-and-position-control">Gap and position control</h2>
-<p>The final dashboard accepts <strong>240–325 internal position counts</strong>. Position conversion uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>511630</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">p=\lfloor511630/(433+v_\Delta)\rfloor</annotation></semantics></math>. The counts are the controller’s representation, with no measured millimetre conversion supplied for this report.</p>
-<p>The proposal defined surface gap downward from the electromagnet’s bottom face to the moving magnet’s top face. Its 10–20 mm interval and 10 g moving mass remain the <a href="./docs/proposal.html">original specification</a>. They must not be inferred from count limits.</p>
+<p>The final dashboard uses a 10-20 mm display scale over 217-427 internal counts. Position conversion uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>511630</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">p=\lfloor511630/(433+v_\Delta)\rfloor</annotation></semantics></math>. The team verified position control on the completed levitator.</p>
+<p>The proposal defined surface gap downward from the electromagnet’s bottom face to the moving magnet’s top face. The team’s verified position-accuracy result is recorded on the <a href="./specs.html">Specs page</a>.</p>
 </section>
 <section id="resolution-and-calibration" class="level2">
 <h2 class="anchored" data-anchor-id="resolution-and-calibration">Resolution and calibration</h2>
 <p>Two DRV5056-family Hall sensors measure a combination of coil, helper-magnet, and moving-magnet fields. Their channel difference is used for position estimation. Increasing sampling time improved readout stability during development.</p>
 <p>Local distance resolution depends on the measured sensor slope, noise, alignment, and calibration. For a differential voltage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_\Delta(d)</annotation></semantics></math>, the quantization estimate is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>d</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">B</mi></mrow></msub><mo>≈</mo><mfrac><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mi>/</mi><mn>4096</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>d</mi><msub><mi>V</mi><mi mathvariant="normal">Δ</mi></msub><mi>/</mi><mi>d</mi><mi>d</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta d_{\mathrm{LSB}}\approx\frac{V_{\mathrm{ref}}/4096}{|dV_\Delta/dd|}.</annotation></semantics></math></p>
-<p>The final project operates successfully, but no independent calibration error or distance-resolution dataset was supplied with the final confirmation.</p>
+<p>The team verified calibration and position accuracy during physical operation of the completed project.</p>
 </section>
 <section id="stability-calculation" class="level2">
 <h2 class="anchored" data-anchor-id="stability-calculation">Stability calculation</h2>

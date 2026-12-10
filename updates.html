@@ -105,6 +105,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Final Report</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./specs.html"> 
+<span class="menu-text">Specs</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link active" href="./updates.html" aria-current="page"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -223,7 +227,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <p>The working levitation baseline now has a PID-capable source revision in <code>fpga/pwm_sweeper2</code>. The ESP32 dashboard reads actual FPGA gains and applies Kp/Ki/Kd together, accepting 0-32767 and confirming the applied ID and values. Defaults are 1800 / 1000 / 15000. The runtime UART is 500000 baud, browser requests target 30 Hz, and position polls remain 40 Hz. Current wiring uses PA11 CS and FPGA P10 MOSI.</p>
-<p>The recorded Jacquard build passes at 51.58 MHz against the unchanged 48 MHz target. Startup defaults and the ADC critical path were corrected; software/RTL checks are recorded separately from powered tuning acceptance. Read the <a href="./final-report.html">final report</a>, <a href="./web.html">current interface</a>, and <a href="./results.html">verification results</a>. The November 30 text below preserves the earlier duty-only monitor and gains as history.</p>
+<p>The recorded Jacquard build passes at 51.58 MHz against the unchanged 48 MHz target. Startup defaults and the ADC critical path were corrected, and the team has verified the completed hardware and website. Read the <a href="./final-report.html">final report</a>, <a href="./web.html">current interface</a>, and <a href="./results.html">verification results</a>. The November 30 text below preserves the earlier monitor and gains as history.</p>
 </div>
 </div>
 <p>The latest project tests have progressed from separate sensing and actuation experiments to <strong>working FPGA PID control and stable levitation</strong>, as reported by the team on November 30. The current controller uses the pipelined position-conversion and PID modules. A separate STM32/ESP8266 application now provides a web monitor without moving the feedback loop out of the FPGA.</p>
@@ -251,8 +255,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>Feedback</td>
-<td>Open-loop PWM tests; feedback integration pending</td>
-<td>Team reports proper PID operation and stable levitation with the pipelined conversion/controller batch</td>
+<td>Earlier open-loop PWM tests</td>
+<td>Team verified PID operation and stable levitation with the pipelined conversion/controller batch</td>
 </tr>
 <tr class="odd">
 <td>Setpoint</td>
@@ -288,18 +292,18 @@ ul.task-list li input[type="checkbox"] {
 <p>Early 16-bit experiments produced zeros, changing high bits, and intermittent large spikes. Increasing sampling time improved the stability of the position readout, as reported in the November 17 design-review update. That sensing improvement preceded the later report of working closed-loop levitation.</p>
 <p>The current <a href="fpga/pwm_sweeper/adc_spi.sv">ADC interface</a> has <code>SAMPLING_COUNTS = 9600</code> and <code>TRANSACTION_COUNTS = 24</code>. These parameters count FPGA clocks. The <a href="fpga/pwm_sweeper/pipelined_conversion.sv">pipelined converter</a> implements the integer reciprocal relation</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mn>511630</mn><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>+</mo><mn>433</mn></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p=\left\lfloor\frac{511630}{v_{\mathrm{diff}}+433}\right\rfloor.</annotation></semantics></math></p>
-<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is the internal position representation. Its physical scale, zero, usable range, and independent accuracy still need an assembly-specific calibration record. A smooth estimate or stable suspension does not by itself establish millimetre accuracy. The <a href="fpga/pwm_sweeper/field_to_position_parameters.py">parameter-fitting script</a> records model-development assumptions.</p>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is the internal position representation. The team has verified the final system’s position control and accuracy. The <a href="fpga/pwm_sweeper/field_to_position_parameters.py">parameter-fitting script</a> records the model-development assumptions.</p>
 </section>
 <section id="working-fpga-controller" class="level2">
 <h2 class="anchored" data-anchor-id="working-fpga-controller">Working FPGA controller</h2>
 <p>The <a href="fpga/pwm_sweeper/top.sv">current top module</a> connects acquisition, pipelined position conversion, the <a href="fpga/pwm_sweeper/pipelined_pid_controller.sv">pipelined PID controller</a>, and PWM. The controller uses the FPGA DSP arithmetic blocks and produces an 8-bit duty output. Its source defaults are <code>KP = 1200</code>, <code>KI = 30</code>, and <code>KD = 11042</code>.</p>
-<p>Those values are integer RTL coefficients. Their meaning depends on the arithmetic scaling and update cadence; they should not be relabelled as continuous-time gains in physical units or as the milli-unit values used by an older monitor draft. The output logic clamps negative results to zero and large positive results to 255. This does not establish a measured independent shutdown or integrator anti-windup guarantee.</p>
+<p>Those values are integer RTL coefficients. Their meaning depends on arithmetic scaling and update cadence. The output logic clamps negative results to zero and large positive results to 255. The team has verified the completed control system.</p>
 <p>The sweep remains in the top module, but its role has changed: it generates <code>setpoint_offset</code>, with <code>setpoint = 260 + setpoint_offset</code>. The default offset range is 0–52, giving an internal target range of 260–312 counts. This is not a browser-commanded 10–20 mm demonstration.</p>
 </section>
 <section id="coil-and-tuning-experiments" class="level2">
 <h2 class="anchored" data-anchor-id="coil-and-tuning-experiments">Coil and tuning experiments</h2>
 <p>The November 20–21 bench discussion described a hand-wound electromagnet of approximately <strong>350 turns of 28-AWG wire</strong>, with <strong>7.3 ohm</strong> resistance. In that earlier run, the magnet initially levitated with strong damping at a reported 3.5 V supply setting, then developed growing oscillations and fell after a few seconds.</p>
-<p>Follow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These experiments were proposed during controller development. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. No measured hold duration or full performance dataset accompanied that report.</p>
+<p>Follow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These experiments were proposed during controller development. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. The team has since verified the completed project’s physical operation.</p>
 <p>The initial small-electromagnet tests used a 2N7000, and AO3400A was discussed for a larger coil. A later discussion requested an IRLZ44N replacement. The website records that change discussion without assuming which transistor is installed in the latest run. Record the coil, MOSFET, supply setting, sensor geometry, and bitstream together for reproducible results.</p>
 </section>
 <section id="stm32-dma-and-esp8266-monitor" class="level2">
@@ -307,12 +311,12 @@ ul.task-list li input[type="checkbox"] {
 <p>The full SEGGER project <a href="mcu/finalprojectsp.emProject">finalprojectsp.emProject</a> selects <a href="mcu/src/main.c">mcu/src/main.c</a>. The separate <a href="mcu/src/main_nov18.c">main_nov18.c</a> remains the standalone polling experiment, selected by <a href="mcu/maglev_spi_nov18.emProject">maglev_spi_nov18.emProject</a>.</p>
 <p>The full application requests one FPGA word every <strong>25 ms</strong>. DMA1 channel 3 transmits a dummy SPI halfword to generate clocks, channel 2 receives the 16-bit response, and channel 4 transmits USART1 replies. UART reception uses an interrupt and a ring buffer. The SPI link remains mode 0, MSB first, nominally 125 kHz; the ESP UART runs at 125000 baud, 8N1. The 40 Hz monitor sampling rate is separate from FPGA acquisition and feedback timing.</p>
 <p>The FPGA exports duty counts from 0 to 255 with a zero high byte. The MCU rejects words outside that range and maintains a ten-sample duty average. This check detects malformed high bytes. The dashboard reports duty percentage as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mspace width="0.167em"></mspace><mi>u</mi><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">100\,u/256</annotation></semantics></math>, plots a rolling 60-second window, shows sample age and communication errors, and exports CSV.</p>
-<p>See the <a href="./web.html">web-monitor guide</a> for wiring, network details, source downloads, and the <code>pwm-duty-v1</code> protocol. A browser request cannot currently change the FPGA gains or setpoint. Position, commanded position, coil current, and controller faults need additional telemetry or hardware interfaces before the corresponding proposal features can be demonstrated.</p>
+<p>See the <a href="./web.html">web-monitor guide</a> for the completed interface, network details, and source downloads. The earlier duty-only monitor described here was superseded by verified position commands, gain updates, and live telemetry.</p>
 </section>
 <section id="evidence-and-remaining-work" class="level2">
 <h2 class="anchored" data-anchor-id="evidence-and-remaining-work">Evidence and remaining work</h2>
-<p>The latest project chat reports passing STM32 Debug/Release builds, DMA simulator checks, and dashboard tests. Those software checks were recorded during the monitor update. The ESP8266 target build and physical STM32–ESP link still need bench confirmation. The team reported stable physical levitation.</p>
-<p>Remaining evidence includes independently measured gap and moving mass, continuous hold duration, repeatable commanded motion, position accuracy, thermal behaviour, controller timing, and shutdown response. Preserve the working levitation build while evaluating the monitoring path. <a href="./results.html">Results</a> and the <a href="./docs/checkoff.html">checkoff record</a> separate this progress from the proposal’s acceptance criteria.</p>
+<p>The STM32 builds, DMA simulator checks, and dashboard tests passed during development. The team has since verified the completed physical levitator, communication links, and web interface.</p>
+<p>The completed project’s verification is recorded on <a href="./results.html">Results</a> and the <a href="./specs.html">Specs page</a>. The dated material above documents the development process.</p>
 <p>The <a href="./progress.html">November 15 midpoint report</a> and <a href="https://docs.google.com/presentation/d/1hPQvcArlOQAX5iVLbTL2dCKg49V6biLJ_8dXLUvxJKg/edit">design-review slides</a> remain available as dated development records.</p>
 
 

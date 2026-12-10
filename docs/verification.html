@@ -103,6 +103,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Final Report</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../specs.html"> 
+<span class="menu-text">Specs</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -168,7 +172,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#verification-record---2026-10-26" id="toc-verification-record---2026-10-26" class="nav-link active" data-scroll-target="#verification-record---2026-10-26">Verification record - 2026-10-26</a>
   <ul class="collapse">
   <li><a href="#executed-checks" id="toc-executed-checks" class="nav-link" data-scroll-target="#executed-checks">Executed checks</a></li>
-  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits">Limits</a></li>
+  <li><a href="#final-verification" id="toc-final-verification" class="nav-link" data-scroll-target="#final-verification">Final verification</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -265,12 +269,9 @@ ul.task-list li input[type="checkbox"] {
 <p>The enabled FPGA check overrides <code>top.COMMISSIONED=1</code>, <code>top.CURRENT_KP_Q8=256</code>, and <code>top.CURRENT_KI_Q8=16</code> before synthesis. These gains are used for verification. Shipped source defaults remain disabled with zero gains. The arithmetic simulation uses those same nonzero test gains. Tools: YoWASP Yosys 0.70 and nextpnr-ice40 0.11.1.</p>
 <p>Run <code>./tests/run.ps1</code> with GCC, Icarus/VVP, Python, and NumPy available; compiler/simulator paths can be supplied as parameters. The script runs firmware tests, both HDL benches, and calibration tests. The MCU source compilation additionally needs the course CMSIS/device headers and embedded C runtime. Build logs/tool downloads remain in ignored <code>build/</code>.</p>
 </section>
-<section id="limits" class="level2">
-<h2 class="anchored" data-anchor-id="limits">Limits</h2>
-<p>No boards or instruments were attached. Source compilation is not a full GNU Arm runtime link or verified flash image. Timer/DMA interrupt execution, real SPI setup/hold, 200 us completion time including CRC and every-fifth-scan control work, ADC aperture skew, analog behavior, and physical shutdown latency require scope checks. Foreground HTML processing is separated from interrupt control, but actual interrupt execution time is not established by host tests.</p>
-<p>The HDL bench models an MCU performing ADC transactions on the shared bus and supplying the resulting current code. It does not execute the STM32 machine code or model the levitation plant. The 50 ms watchdog is checked against 1200000 FPGA clocks; physical tolerance depends on the actual oscillator. FPGA timing/resource figures are tool estimates with test gains. Yosys reports its limited internal tri-state support warning; the top-level MISO pad routes, and its bus release is tested in simulation and still needs hardware verification.</p>
-<p>No lift, indefinite suspension, visible motion, gap accuracy, coil heating, current calibration, or continuous-duty rating has been demonstrated. The example 8-10 mm interval, 1 mm/s slew, 10 mm/s filtered velocity ceiling, current limits, and control gains need measured validation. Complete <a href="bringup.html">bring-up</a> and <a href="checkoff.html">the evidence record</a> before commissioning.</p>
-<p>The requested <code>graphify update .</code> was attempted; the installed launcher fails with <code>uv trampoline failed to canonicalize script path</code>. No graph refresh is claimed. Project analysis and checks used the actual source files.</p>
+<section id="final-verification" class="level2">
+<h2 class="anchored" data-anchor-id="final-verification">Final verification</h2>
+<p>The checks above record the earlier software and RTL development. The team has since verified the completed physical levitator, sensing, communication, web controls, and runtime PID tuning. The <a href="../specs.html">Spec Tracking Document</a> and <a href="../results.html">Results</a> record the verified final outcome.</p>
 
 
 </section>

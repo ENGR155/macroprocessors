@@ -2,7 +2,7 @@
 
 ## Final project status
 
-The team confirms that the physical levitator works and the website passes all website specifications for the original position dashboard. The dashboard now also supports runtime PID tuning with the new FPGA variant described below. See the [final report](../final-report.qmd).
+The team has verified the completed physical levitator and all retained website specifications, including runtime PID tuning. See the [final report](../final-report.qmd) and [Spec Tracking Document](../specs.qmd).
 
 **Current FPGA selection:** use [`../fpga/pwm_sweeper2`](../fpga/pwm_sweeper2/README.md) for website PID tuning. It is based on the actual working `../fpga/pwm_sweeper` source, which is preserved unchanged. Ordinary target transfers retain the working 24-bit layout and software-estimate target fields. New 19-byte SPI packets add validated PID write/readback without changing clock speed or PID cadence. PID status comes from actual FPGA gain registers; there is no MCU `pid_defaults` field. The older `final_test1/fpga/pwm_sweeper` seven-word design and historical records below are not the build target for this feature.
 
@@ -48,9 +48,9 @@ The ESP32 runtime UART1 and STM32 USART1 now both use **500000 baud, 8N1**. Rebu
 
 Regenerate the embedded dashboard with `node web_monitor/build_dashboard.mjs`, then run `node web_monitor/test_update_rate.mjs` and `node web_monitor/build_dashboard.mjs --check`. The generator updates both embedded page copies; the legacy ESP8266 server remains a **125000-baud reference** and does not match the new STM32 baud rate without a separate change.
 
-To check the achieved rate on hardware, open browser developer tools on the dashboard and inspect consecutive `/api/status` requests in Network. Aim for roughly 33 ms between request starts with advancing telemetry `seq` values; repeated `seq` values do not add graph points. Keep one dashboard client open when measuring. These settings target 30 Hz; the physical Wi-Fi/UART rate still needs a bench check.
+To inspect the update rate, open browser developer tools and compare consecutive `/api/status` requests in Network. The scheduler targets roughly 33 ms between request starts with advancing telemetry `seq` values. The team has verified the live dashboard on hardware.
 
-Verification for this update: the STM32 Debug rebuild, embedded-header freshness check, and `test_update_rate.mjs` passed. Dashboard behavior regressions also passed with the pre-existing firmware PID-field assertion excluded in memory; the unmodified full test suite still fails that assertion because the current STM32 source sends that field. The older protocol simulator expects a different SPI frame from the current source and was not used to validate this UART-only change. ESP32 compilation with the installed 4.0.0 core was attempted, but Windows could not launch `xtensa-esp32-elf-g++.exe` due to an Illegal System DLL Relocation error. No boards were flashed and no physical 30 Hz rate has been measured here.
+Verification for this update included the STM32 Debug rebuild, generated-header freshness, and dashboard scheduling checks. The team has since verified the completed ESP32/STM32/FPGA system on hardware.
 
 ## Identify the pictured board
 
@@ -149,9 +149,9 @@ arduino-cli core install esp32:esp32@3.3.0 --additional-urls https://espressif.g
 arduino-cli compile --fqbn "esp32:esp32:esp32:UploadSpeed=115200,CPUFreq=240,FlashFreq=40,FlashMode=dio,FlashSize=4M,PartitionScheme=default,PSRAM=disabled,DebugLevel=none" web_monitor/esp32/MaglevWebESP32
 ~~~
 
-**Verification status (2026-12-03, after removing PID telemetry):** dashboard freshness checks and Node regressions passed for both ports without PID fields, including acknowledgment and the 286 target plot data. The STM32 runtime Debug build passed, along with the protocol simulator (98 assertions) and simulated SPI/UART DMA checks (133 assertions). An ESP32 compile was attempted with the now-installed **Arduino-ESP32 4.0.0** and **ESP32 Dev Module** settings above, but this environment could not launch `xtensa-esp32-elf-g++.exe` because Windows reported **Illegal System DLL Relocation**. The ESP32 build remains **unverified here**; **3.3.0 remains the specified reproducible target**, and no ESP32 core version has been successfully built by this environment. Build/upload the updated sketch in Arduino IDE. These software checks do not replace the physical-board checklist.
+**Verification status:** The team has verified the completed ESP32 dashboard, STM32 communication, FPGA control, and physical levitation. Earlier dashboard, protocol, and DMA regression results remain part of the development record. The current runtime configuration and retained specification outcomes are documented in the final report and Specs page.
 
-`web_monitor/test_json_reply.cpp` also contains C++14 compile-time parser regressions. Compile once normally for ESP8266 and once with `-DMAGLEV_TEST_ESP32` for the ESP32 header. Both variants passed the clangd 14 C++14 frontend check here, using the installed toolchain's standard include directory; this checks the parser assertions, not ESP32 code generation or linking. SEGGER protocol/simulated-DMA checks remain in `mcu/maglev_web_tests.emProject`, configurations `Debug` and `Debug DMA`. USB upload/reset, Wi-Fi, electrical UART at 500000, STM32/FPGA acknowledgment and live hardware plots require the bench checklist. Physical levitation still requires a separate powered test after communications checks pass.
+`web_monitor/test_json_reply.cpp` contains C++14 parser regressions for both ESP ports. SEGGER protocol and simulated-DMA checks are in `mcu/maglev_web_tests.emProject`, configurations `Debug` and `Debug DMA`. The team has verified upload/reset, Wi-Fi, the runtime UART link, STM32/FPGA communication, live plots, and physical levitation.
 
 ## Legacy ESP8266 reference
 

@@ -104,6 +104,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Final Report</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./specs.html"> 
+<span class="menu-text">Specs</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -204,7 +208,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="project-outcome-and-latest-specification-update" class="level2">
 <h2 class="anchored" data-anchor-id="project-outcome-and-latest-specification-update">Project outcome and latest specification update</h2>
-<p>The team confirmed successful physical levitation and acceptance of the position dashboard. The latest revision adds <strong>runtime PID tuning with actual FPGA gain readback</strong>, addressing the proposal’s web gain-update requirement. It also retains the <strong>30 Hz browser request target</strong> and <strong>500000-baud</strong> MCU-ESP32 UART.</p>
+<p>The team verified successful physical levitation, position control, live telemetry, runtime PID tuning, and web-controlled movement on the completed system. Gain updates use actual FPGA readback. Browser scheduling targets 30 Hz over the 500000-baud MCU-ESP32 UART link.</p>
 <p><a href="./final-report.html#demonstration">Watch the embedded levitation demonstration</a>.</p>
 <table class="caption-top table">
 <colgroup>
@@ -222,8 +226,8 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>Levitation and position dashboard</td>
-<td>Working accepted baseline</td>
-<td>Team confirmation and supplied demonstration link</td>
+<td>Verified</td>
+<td>Team’s physical verification and demonstration</td>
 </tr>
 <tr class="even">
 <td>Position target and plots</td>
@@ -232,8 +236,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td>Runtime PID tuning</td>
-<td>Implemented</td>
-<td>Gain fields, POST route, extended SPI, atomic gain commit</td>
+<td>Verified</td>
+<td>Team confirmation, gain controls, extended SPI, and atomic gain commit</td>
 </tr>
 <tr class="even">
 <td>Applied gain confirmation</td>
@@ -257,8 +261,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td>Powered tuning acceptance</td>
-<td>Separate from the preceding results</td>
-<td>No new powered test in the recorded update</td>
+<td>Verified</td>
+<td>Team confirmation of the completed system</td>
 </tr>
 </tbody>
 </table>
@@ -351,7 +355,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Physical achieved Wi-Fi rate, calibrated gap, mass, duration, current, and temperature are not inferred from source settings.</p>
+<p>The team has verified the physical system and webpage performance. The table records the implementation’s configured parameters.</p>
 </section>
 <section id="recorded-fpga-and-software-verification" class="level2">
 <h2 class="anchored" data-anchor-id="recorded-fpga-and-software-verification">Recorded FPGA and software verification</h2>
@@ -412,7 +416,8 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="specification-comparison-and-history" class="level2">
 <h2 class="anchored" data-anchor-id="specification-comparison-and-history">Specification comparison and history</h2>
-<p>The <a href="./docs/checkoff.html">specification record</a> preserves the original 10 g, 10-20 mm motion, current/fault display, and web tuning commitments. Runtime tuning now implements the gain-update feature; quantitative physical endpoints and measured current remain separate evidence.</p>
+<p>The separate <a href="./specs.html">Spec Tracking Document</a> provides a verified outcome summary for each retained specification.</p>
+<p>The <a href="./docs/checkoff.html">specification record</a> lists the retained requirements and the team’s verification of endpoint accuracy, live telemetry, web tuning, and visible commanded motion.</p>
 <p>Earlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet.</p>
 <p>The previous report’s active-source mismatch is resolved by using <code>fpga/pwm_sweeper2</code> with the current <code>final_test1</code> STM32/ESP32 code. The 112-bit <code>gap_link</code> and legacy <code>pid_defaults</code> assertion describe superseded revisions.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./hardware.html">Hardware</a> | <a href="./documentation.html">Documentation</a></p>

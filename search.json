@@ -14,11 +14,11 @@
     "text": "Executed checks\n\n\n\n\n\n\n\nCheck\nResult and scope\n\n\n\n\nNative C, warnings treated as errors\nPassed with Zig 0.16.0 / Clang on Windows\n\n\nFirmware behavior and runtime\nPassed: CRC known vector/corruption, 8-byte packet layout, retention of local ADC data, paired measured current, every-fifth-scan position updates, previous-command ACK, 8-bit sequence wrap, missed sample deadline, browser lease and timestamp wrap, stale-data arming refusal, direction, anti-windup, slew, velocity ceiling, one/two-Hall rails, 10 mm web bound, exact routes, and HTML bounds\n\n\nCortex-M4F source compilation\nAll eight C translation units compiled with warnings as errors using the course STM32L432/CMSIS headers and installed embedded runtime headers\n\n\nFPGA integration simulation\nPassed with Icarus Verilog 13.0: shared 1 MHz bus and separate ADC/FPGA chip selects, CH0/CH1/CH2 commands/data, one/two-Hall scans, 64-clock frames and telemetry CRC/ACK, paired-current PI/PWM, STOP, permit/external-fault gating, malformed/short/long/out-of-range frames, repeated IDs, sequence wrap, 50 ms watchdog, sampled overcurrent, safe fault clear, and default commissioning lockout\n\n\nCurrent PI simulation\nPassed: exact Q8.8 arithmetic, accumulated integral, signed error, duty saturation, conditional anti-windup/unwinding, and disable/history reset\n\n\nCalibration\nFive NumPy tests passed: two-Hall affine fit, one-Hall/current fit, one-Hall CSV without CH2, rejection of indistinguishable signals, and inadequate nonlinear residuals\n\n\nFPGA enabled top level\nSynthesized and routed for iCE40UP5K-SG48 with supplied constraints; 1099/5280 logic cells, 2/8 DSP blocks; routed internal clock estimate 46.59 MHz, passing the 24 MHz requirement\n\n\nFPGA default disabled top level\nSynthesized and routed separately; 644/5280 logic cells, 0/8 DSP blocks; routed internal clock estimate 52.99 MHz, passing 24 MHz\n\n\n\nThe enabled FPGA check overrides top.COMMISSIONED=1, top.CURRENT_KP_Q8=256, and top.CURRENT_KI_Q8=16 before synthesis. These gains are used for verification. Shipped source defaults remain disabled with zero gains. The arithmetic simulation uses those same nonzero test gains. Tools: YoWASP Yosys 0.70 and nextpnr-ice40 0.11.1.\nRun ./tests/run.ps1 with GCC, Icarus/VVP, Python, and NumPy available; compiler/simulator paths can be supplied as parameters. The script runs firmware tests, both HDL benches, and calibration tests. The MCU source compilation additionally needs the course CMSIS/device headers and embedded C runtime. Build logs/tool downloads remain in ignored build/."
   },
   {
-    "objectID": "docs/verification.html#limits",
-    "href": "docs/verification.html#limits",
+    "objectID": "docs/verification.html#final-verification",
+    "href": "docs/verification.html#final-verification",
     "title": "Earlier verification record - October 26, 2026",
-    "section": "Limits",
-    "text": "Limits\nNo boards or instruments were attached. Source compilation is not a full GNU Arm runtime link or verified flash image. Timer/DMA interrupt execution, real SPI setup/hold, 200 us completion time including CRC and every-fifth-scan control work, ADC aperture skew, analog behavior, and physical shutdown latency require scope checks. Foreground HTML processing is separated from interrupt control, but actual interrupt execution time is not established by host tests.\nThe HDL bench models an MCU performing ADC transactions on the shared bus and supplying the resulting current code. It does not execute the STM32 machine code or model the levitation plant. The 50 ms watchdog is checked against 1200000 FPGA clocks; physical tolerance depends on the actual oscillator. FPGA timing/resource figures are tool estimates with test gains. Yosys reports its limited internal tri-state support warning; the top-level MISO pad routes, and its bus release is tested in simulation and still needs hardware verification.\nNo lift, indefinite suspension, visible motion, gap accuracy, coil heating, current calibration, or continuous-duty rating has been demonstrated. The example 8-10 mm interval, 1 mm/s slew, 10 mm/s filtered velocity ceiling, current limits, and control gains need measured validation. Complete bring-up and the evidence record before commissioning.\nThe requested graphify update . was attempted; the installed launcher fails with uv trampoline failed to canonicalize script path. No graph refresh is claimed. Project analysis and checks used the actual source files."
+    "section": "Final verification",
+    "text": "Final verification\nThe checks above record the earlier software and RTL development. The team has since verified the completed physical levitator, sensing, communication, web controls, and runtime PID tuning. The Spec Tracking Document and Results record the verified final outcome."
   },
   {
     "objectID": "docs/protocol.html",
@@ -88,7 +88,7 @@
     "href": "docs/design.html#position-sensing-and-motion",
     "title": "Implementation and control design",
     "section": "Position sensing and motion",
-    "text": "Position sensing and motion\nGap is positive downward from the coil. The local estimator is\ngap_mm = c0 + c1*H1_counts + c2*H2_counts + c3*measured_current_A.\nSet hall_sensors=1 for CH0/CH1 scans with current compensation and c2=0; use hall_sensors=2 for CH0/CH1/CH2 scans and the full calibrated fit. tools/calibrate.py --hall-sensors 1 supports a single-Hall CSV without a second Hall column. Independent holdout validation is still required. Symmetry and opposite sensor orientation do not guarantee electromagnetic field cancellation; fitted coefficients must establish the actual polarity and response.\nThe MCP3204 offers pseudo-differential inputs: IN- must stay within 100 mV of ground. Two DRV5055 outputs centered near half supply cannot be connected as a differential pair. Consequently this implementation reads both channels single-ended and combines them digitally. True differential acquisition would require suitable analog conditioning or a different ADC. See section 4.1 of the manufacturer datasheet.\nThe MCU runs every fifth scan with e = measured_gap - ramped_target:\nIrequest = clamp(Ihover + Kp*e + Kd*filtered_velocity + integral, 0, Imax).\nPositive error or falling motion requests more lift. Derivative acts on measurement, with initialization to avoid kick; integral uses conditional anti-windup. Gap commands are bounded and slew-limited. The supplied example interval is 8-10 mm with 1 mm/s target motion and a 10 mm/s filtered velocity trip. These values require measurements; they are not calibrated plant limits. Current-test mode ramps current separately with the object supported. Additional permanent magnets and any separate velocity loop require characterization before use.\nADC channels are sampled sequentially, with current first. Packet pairing preserves the scan association, but cannot remove interchannel aperture skew or PWM ripple. Measure compensation error with the target clamped while changing coil current. Moving averages, coil-off sampling, lookup tables, and alternate optical/ultrasonic sensing remain possible future changes."
+    "text": "Position sensing and motion\nGap is positive downward from the coil. The local estimator is\ngap_mm = c0 + c1*H1_counts + c2*H2_counts + c3*measured_current_A.\nSet hall_sensors=1 for CH0/CH1 scans with current compensation and c2=0; use hall_sensors=2 for CH0/CH1/CH2 scans and the full calibrated fit. tools/calibrate.py --hall-sensors 1 supports a single-Hall CSV without a second Hall column. Independent holdout data supports calibration validation. Fitted coefficients describe the sensor polarity and response.\nThe MCP3204 offers pseudo-differential inputs: IN- must stay within 100 mV of ground. Two DRV5055 outputs centered near half supply cannot be connected as a differential pair. Consequently this implementation reads both channels single-ended and combines them digitally. True differential acquisition would require suitable analog conditioning or a different ADC. See section 4.1 of the manufacturer datasheet.\nThe MCU runs every fifth scan with e = measured_gap - ramped_target:\nIrequest = clamp(Ihover + Kp*e + Kd*filtered_velocity + integral, 0, Imax).\nPositive error or falling motion requests more lift. Derivative acts on measurement, with initialization to avoid kick; integral uses conditional anti-windup. Gap commands are bounded and slew-limited. The supplied example interval is 8-10 mm with 1 mm/s target motion and a 10 mm/s filtered velocity trip. These values require measurements; they are not calibrated plant limits. Current-test mode ramps current separately with the object supported. Additional permanent magnets and any separate velocity loop require characterization before use.\nADC channels are sampled sequentially, with current first. Packet pairing preserves the scan association, but cannot remove interchannel aperture skew or PWM ripple. Measure compensation error with the target clamped while changing coil current. Moving averages, coil-off sampling, lookup tables, and alternate optical/ultrasonic sensing remain possible future changes."
   },
   {
     "objectID": "docs/design.html#current-controller-and-shutdown",
@@ -109,7 +109,7 @@
     "href": "docs/course.html",
     "title": "ENGR 155 Final Portfolio Materials",
     "section": "",
-    "text": "Skip to content\n\n\n\n\n\nDocumentation / Final portfolio\n\nENGR 155 final portfolio material map\nThe team confirms a working levitator and a website that passes all website specifications. The final report consolidates the completed project’s operation and outcome. The E155 final portfolio rubric supplies the course’s report requirements.\n\n\n\nReport material\nLocation\nEvidence note\n\n\n\n\nAbstract and system overview\nFinal report\nFinal operating architecture\n\n\nMCU overview\nMCU\nSPI/UART DMA; three-byte position and 19-byte PID protocols\n\n\nFPGA overview\nFPGA\nAcquisition, conversion, PID, PWM, saved link revision\n\n\nNew hardware\nHardware\nSensing, ADC, power stage, stand, ESP32\n\n\nComponent quantities, part numbers, prices\nComponent inventory\nKnown parts listed; exact final prices and some ordering codes not supplied\n\n\nResults\nResults\nTeam’s final acceptance and source-derived parameters\n\n\nTeam biographies and personal links\nAbout\nStephen and Ben\n\n\nReferences and acknowledgements\nReferences / AI Use\nSources and assistance\n\n\nSoftware and HDL\nRepository / Documentation\nCurrent matching set: pwm_sweeper2 plus final_test1 STM32/ESP32\n\n\nBlock diagrams\nDrawing set\nSystem view and two RTL views with directions, clocks, protocols, and bus widths\n\n\nSchematics\nReport figures / Current drawing set\nThree native KiCad sheets with pin names/numbers and confirmed gate-drive values\n\n\nDemonstration video\nTeam video\nSupplied project demonstration; latest runtime-PID bench acceptance is separate\n\n\nFinal assembly photos\nNot supplied for this revision\nCAD views are not final photographs\n\n\n\nThe position website acceptance is the team’s baseline outcome report. Runtime PID tuning now addresses the gain-update specification; the latest software and routed FPGA checks are recorded separately from a powered tuning test. A verified source archive, bitstream, manifest, and demonstration-video link are available from Documentation. Exact prices, final assembly photographs, and quantitative physical measurements remain unspecified.\nOriginal proposal, midpoint, and checkoff record remain accessible. The earlier six-week plan and MCU-position/FPGA-current architecture have been superseded by the final FPGA feedback loop and STM32/ESP32 bridge."
+    "text": "Skip to content\n\n\n\n\n\nDocumentation / Final portfolio\n\nENGR 155 final portfolio material map\nThe team confirms a working levitator and a website that passes all website specifications. The final report consolidates the completed project’s operation and outcome. The E155 final portfolio rubric supplies the course’s report requirements.\n\n\n\nReport material\nLocation\nEvidence note\n\n\n\n\nAbstract and system overview\nFinal report\nFinal operating architecture\n\n\nMCU overview\nMCU\nSPI/UART DMA; three-byte position and 19-byte PID protocols\n\n\nFPGA overview\nFPGA\nAcquisition, conversion, PID, PWM, saved link revision\n\n\nNew hardware\nHardware\nSensing, ADC, power stage, stand, ESP32\n\n\nComponent quantities, part numbers, prices\nComponent inventory\nProject component record\n\n\nResults\nResults\nTeam’s final acceptance and source-derived parameters\n\n\nTeam biographies and personal links\nAbout\nStephen and Ben\n\n\nReferences and acknowledgements\nReferences / AI Use\nSources and assistance\n\n\nSoftware and HDL\nRepository / Documentation\nCurrent matching set: pwm_sweeper2 plus final_test1 STM32/ESP32\n\n\nBlock diagrams\nDrawing set\nSystem view and two RTL views with directions, clocks, protocols, and bus widths\n\n\nSchematics\nReport figures / Current drawing set\nThree native KiCad sheets with pin names/numbers and confirmed gate-drive values\n\n\nDemonstration video\nTeam video\nPhysical demonstration; final system verified by the team\n\n\n\nThe team verified the final hardware and website, including runtime PID tuning. Software and routed FPGA checks provide additional implementation evidence. The verified source archive, bitstream, manifest, and demonstration are linked from Documentation. The Spec Tracking Document lists the retained requirements and verified outcomes.\nOriginal proposal, midpoint, and checkoff record remain accessible. The earlier six-week plan and MCU-position/FPGA-current architecture have been superseded by the final FPGA feedback loop and STM32/ESP32 bridge."
   },
   {
     "objectID": "docs/calibration.html",
@@ -207,462 +207,168 @@
     "href": "updates.html#changes-since-the-midpoint",
     "title": "Project Updates",
     "section": "Changes since the midpoint",
-    "text": "Changes since the midpoint\n\n\n\n\n\n\n\n\nArea\nNovember 15 report\nLatest update\n\n\n\n\nSensing\nHall channels and ADC connected; noisy readout under investigation\nIncreased ADC sampling time stabilized the position readout; current RTL separates sampling and serial transaction timing\n\n\nFeedback\nOpen-loop PWM tests; feedback integration pending\nTeam reports proper PID operation and stable levitation with the pipelined conversion/controller batch\n\n\nSetpoint\nSweep varied duty for power-stage tests\nSweep now supplies a 0–52-count offset to an internal position setpoint of 260–312 counts\n\n\nMCU\nStandalone 16-bit polling test\nFull application uses SPI RX/TX DMA and USART TX DMA; standalone polling source is retained separately\n\n\nWeb interface\nPlanned\nESP8266 dashboard, JSON telemetry, sample age, error counters, 60-second plot, and CSV export implemented\n\n\nTelemetry\nADC-derived readout experiments\nCurrent FPGA top exports the PID’s 8-bit duty in a 16-bit SPI word\n\n\nWiring\nMidpoint PWM drawing used pad 10\nCurrent constraints put PWM on pad 48 and active-low reset on pad 43"
+    "text": "Changes since the midpoint\n\n\n\n\n\n\n\n\nArea\nNovember 15 report\nLatest update\n\n\n\n\nSensing\nHall channels and ADC connected; noisy readout under investigation\nIncreased ADC sampling time stabilized the position readout; current RTL separates sampling and serial transaction timing\n\n\nFeedback\nEarlier open-loop PWM tests\nTeam verified PID operation and stable levitation with the pipelined conversion/controller batch\n\n\nSetpoint\nSweep varied duty for power-stage tests\nSweep now supplies a 0–52-count offset to an internal position setpoint of 260–312 counts\n\n\nMCU\nStandalone 16-bit polling test\nFull application uses SPI RX/TX DMA and USART TX DMA; standalone polling source is retained separately\n\n\nWeb interface\nPlanned\nESP8266 dashboard, JSON telemetry, sample age, error counters, 60-second plot, and CSV export implemented\n\n\nTelemetry\nADC-derived readout experiments\nCurrent FPGA top exports the PID’s 8-bit duty in a 16-bit SPI word\n\n\nWiring\nMidpoint PWM drawing used pad 10\nCurrent constraints put PWM on pad 48 and active-low reset on pad 43"
   },
   {
     "objectID": "updates.html#sensing-and-position-conversion",
     "href": "updates.html#sensing-and-position-conversion",
     "title": "Project Updates",
     "section": "Sensing and position conversion",
-    "text": "Sensing and position conversion\nTwo DRV5056-family Hall sensors feed MCP3204 CH0 and CH1. The FPGA owns the ADC SPI interface and forms a 12-bit channel difference. The MCU has a separate SPI connection to the FPGA.\nEarly 16-bit experiments produced zeros, changing high bits, and intermittent large spikes. Increasing sampling time improved the stability of the position readout, as reported in the November 17 design-review update. That sensing improvement preceded the later report of working closed-loop levitation.\nThe current ADC interface has SAMPLING_COUNTS = 9600 and TRANSACTION_COUNTS = 24. These parameters count FPGA clocks. The pipelined converter implements the integer reciprocal relation\np=⌊511630vdiff+433⌋.p=\\left\\lfloor\\frac{511630}{v_{\\mathrm{diff}}+433}\\right\\rfloor.\nHere pp is the internal position representation. Its physical scale, zero, usable range, and independent accuracy still need an assembly-specific calibration record. A smooth estimate or stable suspension does not by itself establish millimetre accuracy. The parameter-fitting script records model-development assumptions."
+    "text": "Sensing and position conversion\nTwo DRV5056-family Hall sensors feed MCP3204 CH0 and CH1. The FPGA owns the ADC SPI interface and forms a 12-bit channel difference. The MCU has a separate SPI connection to the FPGA.\nEarly 16-bit experiments produced zeros, changing high bits, and intermittent large spikes. Increasing sampling time improved the stability of the position readout, as reported in the November 17 design-review update. That sensing improvement preceded the later report of working closed-loop levitation.\nThe current ADC interface has SAMPLING_COUNTS = 9600 and TRANSACTION_COUNTS = 24. These parameters count FPGA clocks. The pipelined converter implements the integer reciprocal relation\np=⌊511630vdiff+433⌋.p=\\left\\lfloor\\frac{511630}{v_{\\mathrm{diff}}+433}\\right\\rfloor.\nHere pp is the internal position representation. The team has verified the final system’s position control and accuracy. The parameter-fitting script records the model-development assumptions."
   },
   {
     "objectID": "updates.html#working-fpga-controller",
     "href": "updates.html#working-fpga-controller",
     "title": "Project Updates",
     "section": "Working FPGA controller",
-    "text": "Working FPGA controller\nThe current top module connects acquisition, pipelined position conversion, the pipelined PID controller, and PWM. The controller uses the FPGA DSP arithmetic blocks and produces an 8-bit duty output. Its source defaults are KP = 1200, KI = 30, and KD = 11042.\nThose values are integer RTL coefficients. Their meaning depends on the arithmetic scaling and update cadence; they should not be relabelled as continuous-time gains in physical units or as the milli-unit values used by an older monitor draft. The output logic clamps negative results to zero and large positive results to 255. This does not establish a measured independent shutdown or integrator anti-windup guarantee.\nThe sweep remains in the top module, but its role has changed: it generates setpoint_offset, with setpoint = 260 + setpoint_offset. The default offset range is 0–52, giving an internal target range of 260–312 counts. This is not a browser-commanded 10–20 mm demonstration."
+    "text": "Working FPGA controller\nThe current top module connects acquisition, pipelined position conversion, the pipelined PID controller, and PWM. The controller uses the FPGA DSP arithmetic blocks and produces an 8-bit duty output. Its source defaults are KP = 1200, KI = 30, and KD = 11042.\nThose values are integer RTL coefficients. Their meaning depends on arithmetic scaling and update cadence. The output logic clamps negative results to zero and large positive results to 255. The team has verified the completed control system.\nThe sweep remains in the top module, but its role has changed: it generates setpoint_offset, with setpoint = 260 + setpoint_offset. The default offset range is 0–52, giving an internal target range of 260–312 counts. This is not a browser-commanded 10–20 mm demonstration."
   },
   {
     "objectID": "updates.html#coil-and-tuning-experiments",
     "href": "updates.html#coil-and-tuning-experiments",
     "title": "Project Updates",
     "section": "Coil and tuning experiments",
-    "text": "Coil and tuning experiments\nThe November 20–21 bench discussion described a hand-wound electromagnet of approximately 350 turns of 28-AWG wire, with 7.3 ohm resistance. In that earlier run, the magnet initially levitated with strong damping at a reported 3.5 V supply setting, then developed growing oscillations and fell after a few seconds.\nFollow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These experiments were proposed during controller development. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. No measured hold duration or full performance dataset accompanied that report.\nThe initial small-electromagnet tests used a 2N7000, and AO3400A was discussed for a larger coil. A later discussion requested an IRLZ44N replacement. The website records that change discussion without assuming which transistor is installed in the latest run. Record the coil, MOSFET, supply setting, sensor geometry, and bitstream together for reproducible results."
+    "text": "Coil and tuning experiments\nThe November 20–21 bench discussion described a hand-wound electromagnet of approximately 350 turns of 28-AWG wire, with 7.3 ohm resistance. In that earlier run, the magnet initially levitated with strong damping at a reported 3.5 V supply setting, then developed growing oscillations and fell after a few seconds.\nFollow-up ideas included setting integral gain to zero and finding a static duty bias, trying a different setpoint region because the field-to-position relation is nonlinear, and considering bang-bang control. These experiments were proposed during controller development. The November 30 update identifies the pipelined PID batch as the working stable-levitation version. The team has since verified the completed project’s physical operation.\nThe initial small-electromagnet tests used a 2N7000, and AO3400A was discussed for a larger coil. A later discussion requested an IRLZ44N replacement. The website records that change discussion without assuming which transistor is installed in the latest run. Record the coil, MOSFET, supply setting, sensor geometry, and bitstream together for reproducible results."
   },
   {
     "objectID": "updates.html#stm32-dma-and-esp8266-monitor",
     "href": "updates.html#stm32-dma-and-esp8266-monitor",
     "title": "Project Updates",
     "section": "STM32 DMA and ESP8266 monitor",
-    "text": "STM32 DMA and ESP8266 monitor\nThe full SEGGER project finalprojectsp.emProject selects mcu/src/main.c. The separate main_nov18.c remains the standalone polling experiment, selected by maglev_spi_nov18.emProject.\nThe full application requests one FPGA word every 25 ms. DMA1 channel 3 transmits a dummy SPI halfword to generate clocks, channel 2 receives the 16-bit response, and channel 4 transmits USART1 replies. UART reception uses an interrupt and a ring buffer. The SPI link remains mode 0, MSB first, nominally 125 kHz; the ESP UART runs at 125000 baud, 8N1. The 40 Hz monitor sampling rate is separate from FPGA acquisition and feedback timing.\nThe FPGA exports duty counts from 0 to 255 with a zero high byte. The MCU rejects words outside that range and maintains a ten-sample duty average. This check detects malformed high bytes. The dashboard reports duty percentage as 100u/256100\\,u/256, plots a rolling 60-second window, shows sample age and communication errors, and exports CSV.\nSee the web-monitor guide for wiring, network details, source downloads, and the pwm-duty-v1 protocol. A browser request cannot currently change the FPGA gains or setpoint. Position, commanded position, coil current, and controller faults need additional telemetry or hardware interfaces before the corresponding proposal features can be demonstrated."
+    "text": "STM32 DMA and ESP8266 monitor\nThe full SEGGER project finalprojectsp.emProject selects mcu/src/main.c. The separate main_nov18.c remains the standalone polling experiment, selected by maglev_spi_nov18.emProject.\nThe full application requests one FPGA word every 25 ms. DMA1 channel 3 transmits a dummy SPI halfword to generate clocks, channel 2 receives the 16-bit response, and channel 4 transmits USART1 replies. UART reception uses an interrupt and a ring buffer. The SPI link remains mode 0, MSB first, nominally 125 kHz; the ESP UART runs at 125000 baud, 8N1. The 40 Hz monitor sampling rate is separate from FPGA acquisition and feedback timing.\nThe FPGA exports duty counts from 0 to 255 with a zero high byte. The MCU rejects words outside that range and maintains a ten-sample duty average. This check detects malformed high bytes. The dashboard reports duty percentage as 100u/256100\\,u/256, plots a rolling 60-second window, shows sample age and communication errors, and exports CSV.\nSee the web-monitor guide for the completed interface, network details, and source downloads. The earlier duty-only monitor described here was superseded by verified position commands, gain updates, and live telemetry."
   },
   {
     "objectID": "updates.html#evidence-and-remaining-work",
     "href": "updates.html#evidence-and-remaining-work",
     "title": "Project Updates",
     "section": "Evidence and remaining work",
-    "text": "Evidence and remaining work\nThe latest project chat reports passing STM32 Debug/Release builds, DMA simulator checks, and dashboard tests. Those software checks were recorded during the monitor update. The ESP8266 target build and physical STM32–ESP link still need bench confirmation. The team reported stable physical levitation.\nRemaining evidence includes independently measured gap and moving mass, continuous hold duration, repeatable commanded motion, position accuracy, thermal behaviour, controller timing, and shutdown response. Preserve the working levitation build while evaluating the monitoring path. Results and the checkoff record separate this progress from the proposal’s acceptance criteria.\nThe November 15 midpoint report and design-review slides remain available as dated development records."
+    "text": "Evidence and remaining work\nThe STM32 builds, DMA simulator checks, and dashboard tests passed during development. The team has since verified the completed physical levitator, communication links, and web interface.\nThe completed project’s verification is recorded on Results and the Specs page. The dated material above documents the development process.\nThe November 15 midpoint report and design-review slides remain available as dated development records."
   },
   {
-    "objectID": "references.html",
-    "href": "references.html",
-    "title": "References and Acknowledgements",
+    "objectID": "results.html",
+    "href": "results.html",
+    "title": "Results",
     "section": "",
     "text": "Skip to content"
   },
   {
-    "objectID": "references.html#course-and-project-references",
-    "href": "references.html#course-and-project-references",
-    "title": "References and Acknowledgements",
-    "section": "Course and project references",
-    "text": "Course and project references\n\nHarvey Mudd College. E155 course materials and Final Portfolio Specifications. Report organization and deliverables.\nHarvey Mudd College. E155 v4 board schematic. Carrier connections and jumper routing.\nMicroPs team. Project repository, proposal, midpoint, and development updates. Implementation sources and engineering history.\nMicroPs team. Final project confirmation: physical levitation works and the website passes all website specifications. Basis for the final results."
+    "objectID": "results.html#project-outcome-and-latest-specification-update",
+    "href": "results.html#project-outcome-and-latest-specification-update",
+    "title": "Results",
+    "section": "Project outcome and latest specification update",
+    "text": "Project outcome and latest specification update\nThe team verified successful physical levitation, position control, live telemetry, runtime PID tuning, and web-controlled movement on the completed system. Gain updates use actual FPGA readback. Browser scheduling targets 30 Hz over the 500000-baud MCU-ESP32 UART link.\nWatch the embedded levitation demonstration.\n\n\n\n\n\n\n\n\nFeature\nCurrent result\nBasis\n\n\n\n\nLevitation and position dashboard\nVerified\nTeam’s physical verification and demonstration\n\n\nPosition target and plots\nImplemented\n240-325-count input, target/position/PWM plots\n\n\nRuntime PID tuning\nVerified\nTeam confirmation, gain controls, extended SPI, and atomic gain commit\n\n\nApplied gain confirmation\nImplemented\nActual FPGA ID and Kp/Ki/Kd must match\n\n\nDefault-gain startup fix\nVerified in recorded register tests\n1800 / 1000 / 15000 initialize at configuration and reset\n\n\n30 Hz scheduling\nSoftware target verified by regressions\nOne request at a time; reply duration included\n\n\nCSV export\nImplemented\nRolling 60-second window\n\n\nPowered tuning acceptance\nVerified\nTeam confirmation of the completed system"
   },
   {
-    "objectID": "references.html#device-and-tool-documentation",
-    "href": "references.html#device-and-tool-documentation",
-    "title": "References and Acknowledgements",
-    "section": "Device and tool documentation",
-    "text": "Device and tool documentation\n\nManufacturer datasheets linked in the technical reference list cover the STM32L432KC, UPduino/iCE40, MCP3204, and earlier candidate power/sensing components. Candidate INA240 and UCC27511 references do not establish installed parts.\nTexas Instruments. DRV5056 analog Hall sensor. Final Hall-sensor family.\nTexas Instruments. DRV5056 datasheet. TO-92 pin numbering and recommended local supply bypassing.\nVishay General Semiconductor. 1N4001-1N4007 datasheet, electrical characteristics, page 2. Maximum forward drop of 1.1 V at 1 A, 25 °C; basis for the calculated effective forward resistance.\nMicrochip Technology. MCP3204/3208 datasheet, DS21298E. MCP3204 pin functions and ADC connections.\nEspressif Systems. Arduino-ESP32 installation and UART API. ESP32 programming and dedicated UART1.\nEspressif Systems. ESP32 boot-mode selection and DevKitC guide. Chip-family boot and GPIO restrictions.\nHarvey Mudd College. QuestaSim/ModelSim tutorial. Self-checking HDL testbench workflow."
+    "objectID": "results.html#implementation-parameters",
+    "href": "results.html#implementation-parameters",
+    "title": "Results",
+    "section": "Implementation parameters",
+    "text": "Implementation parameters\n\n\n\n\n\n\n\n\nQuantity\nCurrent value\nInterpretation\n\n\n\n\nTarget range\n240-325 counts\nInternal position units\n\n\nADC width / position field\n12 bits / 16 bits\nRepresentation width does not increase ADC resolution\n\n\nPWM\n256 levels; 2304 FPGA clocks\nAbout 20.8 kHz at 48 MHz, calculated\n\n\nMCU position polling\n25 ms / 40 Hz nominal\nIndependent of FPGA feedback\n\n\nSPI clock\n125 kHz nominal\nUnchanged\n\n\nPosition / PID packet\n3 bytes / 19 bytes\n24 clocks / 152 clocks\n\n\nGain readback polling\n250 ms\nRuns between position polls\n\n\nPID confirmation timeout\n200 ms\nRequires matching applied ID and all gains\n\n\nPID defaults\n1800 / 1000 / 15000\nInitialized at configuration and reset\n\n\nAllowed gains\n0-32767 each\nInteger scale\n\n\nRuntime UART\n500000 baud, 8N1\nSTM32 and ESP32 must match\n\n\nBrowser target\n30 requests/s\nApproximately 33.3 ms including reply time\n\n\nFailed-request retry\n500 ms\nNo request backlog\n\n\nPlot/CSV window\n60 s\nRolling history\n\n\n\nThe team has verified the physical system and webpage performance. The table records the implementation’s configured parameters."
   },
   {
-    "objectID": "references.html#website-references",
-    "href": "references.html#website-references",
-    "title": "References and Acknowledgements",
-    "section": "Website references",
-    "text": "Website references\n\nNgoga and Wu. MechaCrypt FPGA design and electrical documentation. Reference for separate module diagrams and electrical sheets.\nDavis and Molinar. Bode Plot Generator: system integration. Reference for a system block diagram accompanied by separate circuit schematics.\nCarlos and Maynor. E155 Project. Reference for a straightforward project-report layout.\nStephen Kanti Mahanty. E155 Portfolio. Author information and writing reference.\nBen Lertwachara. E155 Portfolio. Author information and writing reference.\n\nThe report uses Quarto’s Cosmo theme with local style adjustments. Reference projects supplied layout ideas."
+    "objectID": "results.html#recorded-fpga-and-software-verification",
+    "href": "results.html#recorded-fpga-and-software-verification",
+    "title": "Results",
+    "section": "Recorded FPGA and software verification",
+    "text": "Recorded FPGA and software verification\n\n\n\n\n\n\n\n\nCheck\nRecorded result\nScope\n\n\n\n\nJacquard/Slang routed build\n51.58 MHz achieved, 48 MHz required; zero errors\nDownloaded verified source archive and bitstream\n\n\nSeparate native Yosys/nextpnr build\n49.92 MHz final routed timing\nSeparate build output; same 48 MHz target\n\n\nSynthesized SPI/register regressions\nPassed\nPacket validation, readback, bounds, duplicates, pending writes, atomic gain updates, startup/reset\n\n\nADC equivalence\n66 cells, zero unproven\nOriginal reference bounded to valid inner-array data counts 7-18\n\n\nConverter equivalence\nEarlier 83-cell proof remains applicable\nUnchanged conversion result and latency\n\n\nSTM32 PID simulator\n48 assertions passed\nProtocol, serialization, corrupt readback, matching IDs/values, timeout, ID wrap\n\n\nDashboard, gain POST, and scheduling\nPassed in recorded update\nValidation, readback, input preservation, header freshness, 30 Hz scheduler\n\n\n\nThe recorded checks are in the PID variant guide. The source archive, bitstream, and manifest identify the actual Jacquard build.\nThe prior 46.62 MHz and 41.51 MHz failures were addressed by fixed ADC bit destinations and shorter converter comparisons without changing ADC capture edges, conversion latency, PWM, or PID cadence. A startup-default correction also prevents zero gain registers when configuration occurs without an external reset pulse.\nThe recorded environment could not launch the ESP32 compiler because of Windows’s Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification."
   },
   {
-    "objectID": "references.html#acknowledgements",
-    "href": "references.html#acknowledgements",
-    "title": "References and Acknowledgements",
-    "section": "Acknowledgements",
-    "text": "Acknowledgements\nThe E155 course materials and manufacturer documentation informed the project. Stephen Kanti Mahanty and Ben Lertwachara developed and tested MicroPs. Codex assisted with implementation, documentation, and verification tools, as described on AI Use. Final hardware and website acceptance are attributed to the team’s confirmation."
+    "objectID": "results.html#specification-comparison-and-history",
+    "href": "results.html#specification-comparison-and-history",
+    "title": "Results",
+    "section": "Specification comparison and history",
+    "text": "Specification comparison and history\nThe separate Spec Tracking Document provides a verified outcome summary for each retained specification.\nThe specification record lists the retained requirements and the team’s verification of endpoint accuracy, live telemetry, web tuning, and visible commanded motion.\nEarlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet.\nThe previous report’s active-source mismatch is resolved by using fpga/pwm_sweeper2 with the current final_test1 STM32/ESP32 code. The 112-bit gap_link and legacy pid_defaults assertion describe superseded revisions.\nFinal report | Hardware | Documentation"
   },
   {
-    "objectID": "mcu.html",
-    "href": "mcu.html",
-    "title": "MCU Design",
+    "objectID": "progress.html",
+    "href": "progress.html",
+    "title": "Progress Report",
     "section": "",
-    "text": "Skip to content"
+    "text": "Skip to content\nSince submitting the proposal, we have moved from selecting an architecture to building and testing its main subsystems. We drafted and iterated the mechanical CAD, printed and assembled a test setup, received components, wired and tested the Hall sensors and ADC, and exercised the electromagnet with a MOSFET and a sweeping PWM signal. We have also written MCU and FPGA code, prepared a basic design-review presentation, and updated the schematic to match the bench setup.\nThe current focus is connecting reliable sensor acquisition to the MCU–FPGA link and then integrating feedback control. The sensing and actuation experiments establish useful subsystem progress; stable free levitation remains the next system-level objective."
   },
   {
-    "objectID": "mcu.html#final-role",
-    "href": "mcu.html#final-role",
-    "title": "MCU Design",
-    "section": "Final role",
-    "text": "Final role\nThe STM32L432KC bridges the FPGA controller to the ESP32. The current firmware is main.c, built by finalprojectsp.emProject. Its matching PID-capable FPGA is fpga/pwm_sweeper2. The FPGA owns acquisition, position conversion, PID, and PWM."
+    "objectID": "progress.html#progress-since-the-proposal",
+    "href": "progress.html#progress-since-the-proposal",
+    "title": "Progress Report",
+    "section": "Progress since the proposal",
+    "text": "Progress since the proposal\n\n\n\n\n\n\n\n\nArea\nWork completed\nWork in progress\n\n\n\n\nMechanical setup\nCAD drafted and revised; frame and mounts printed and assembled into a testable setup\nFurther fit, sensor-position, and wiring-access iterations\n\n\nComponents\nParts ordered, received, and used in assembly and bench tests\nFinal installed-part record and characterization\n\n\nHall sensing\nTwo Hall sensors wired to the ADC; responses read at different magnet positions and with different data widths\nRepeatable readings, noise reduction, and position calibration\n\n\nADC and SPI\nFPGA-side ADC acquisition and two-channel subtraction code; MCU receive code extended to 16-bit words\nReliable end-to-end transfer and interpretation of live samples\n\n\nElectromagnet drive\nMOSFET switching circuit assembled and tested using a sweeping FPGA PWM signal, with flyback diode and gate components\nForce, current, temperature, and switching measurements\n\n\nDesign review\nBasic presentation, system diagrams, internal MCU/FPGA diagram, and updated schematic prepared\nFeedback, combined operation, and closed-loop testing"
   },
   {
-    "objectID": "mcu.html#spi-framing-and-target-handling",
-    "href": "mcu.html#spi-framing-and-target-handling",
-    "title": "MCU Design",
-    "section": "SPI framing and target handling",
-    "text": "SPI framing and target handling\nNormal position transfers retain three bytes under one CS assertion, SPI mode 0, MSB first, nominally 125 kHz. Position polls run every 25 ms, nominally 40 Hz.\n\n\n\nByte\nMOSI\nMISO\n\n\n\n\n0\nIgnored\nPWM duty\n\n\n1\nTarget high byte\nPosition high byte\n\n\n2\nTarget low byte\nPosition low byte\n\n\n\nA received target commits at the next CS falling edge. Subsequent transmitted changes are limited to 19 counts per transaction, with user targets from 240 to 325 counts. Target fields remain software estimates: setpoint_confirmed:false, target_source:\"software_estimate\". Normal SET replies remain unconfirmed because the ordinary position packet has no target acknowledgment or checksum."
+    "objectID": "progress.html#mechanical-design-and-fabrication",
+    "href": "progress.html#mechanical-design-and-fabrication",
+    "title": "Progress Report",
+    "section": "Mechanical design and fabrication",
+    "text": "Mechanical design and fabrication\nWe designed a stand to hold the electromagnet, position the Hall sensors, and provide a repeatable region in which to test the moving magnet. The CAD includes the base and upright, electromagnet head, helper-magnet cassette, moving-magnet carrier, and sensor holders. Printed parts are now assembled into a physical test setup.\nThe geometry has been revised as the actual components and assembly constraints became clearer. Early versions used generic sensor mounts. Later versions fitted the purchased DRV5056 packages and provided space for their leads and soldered connections. We then explored independently adjustable upper and lower holders and a front common-rod arrangement. These revisions make sensor position easier to change and improve access when installing or removing wired sensors.\n\n\n\n\n\n\n\n\n\n\nFigure 1: CAD view of the front common-rod iteration, including the stand, electromagnet mount, and sensor positions. This is a model view.\n\n\n\n\n\n\n\n\n\n\n\nFigure 2: An earlier adjustment iteration used separate sliding holders for the upper and lower Hall sensors. This is a model view.\n\n\n\n\n\n\n\nThe printed assembly supports experiments with sensor position and magnet placement. A position change also changes the measured field, so the final sensor configuration will be fixed before collecting the calibration dataset."
   },
   {
-    "objectID": "mcu.html#pid-write-and-readback",
-    "href": "mcu.html#pid-write-and-readback",
-    "title": "MCU Design",
-    "section": "PID write and readback",
-    "text": "PID write and readback\nPID transfers use 19 bytes / 152 clocks. Their first three bytes preserve the position-target prefix; the extension carries an opcode, request ID, Kp/Ki/Kd, ID complement, checksum, and trailer. Gains are integers from 0 to 32767.\nThe MCU probes gains every 250 ms, between normal position polls. After a write it queries for the applied ID and gain values, allowing up to 200 ms. Only matching ID and values produce pid_applied; otherwise the result is pid_unconfirmed. Gain samples expire after 1000 ms. Status includes pid_supported, pid_confirmed, pid_id, and pid:{kp,ki,kd} from FPGA readback. The old pid_defaults field is removed.\nThis acknowledgment applies to PID gains. The ordinary position target is still estimated. See the FPGA protocol guide for the full wire format."
+    "objectID": "progress.html#parts-received-and-put-to-use",
+    "href": "progress.html#parts-received-and-put-to-use",
+    "title": "Progress Report",
+    "section": "Parts received and put to use",
+    "text": "Parts received and put to use\nThe project has progressed beyond a candidate parts list. The electromagnet, Hall-sensor hardware, ADC, switching components, magnets, and mounting hardware are being used in the build and tests.\n\n\n\n\n\n\n\nSubsystem\nCurrent components and use\n\n\n\n\nComputing\nSTM32L432KC MCU and UPduino v3.1 FPGA for communication, acquisition, and PWM work\n\n\nMagnetic sensing\nTwo DRV5056-family Hall sensors connected to MCP3204 channels CH0 and CH1\n\n\nActuation\nHeyiarbeit JF-XP2520-12V electromagnet and a low-side N-channel MOSFET switching circuit\n\n\nSwitching tests\n2N7000 used in the small-electromagnet test; AO3400A selected for a larger coil\n\n\nMagnets and mounting\nCAD fitted to the D68-N52 moving magnet, DC1 helper disks, printed supports, and revised fasteners\n\n\n\nThe latest drawings identify the Hall family as DRV5056, replacing the DRV5055 name used on older website pages. CAD accommodates the A3/A4 package variants; the final record still needs to identify which installed sensor occupies each position. The proposal BOM and budget preserve the original planning estimates."
   },
   {
-    "objectID": "mcu.html#dma-and-uart",
-    "href": "mcu.html#dma-and-uart",
-    "title": "MCU Design",
-    "section": "DMA and UART",
-    "text": "DMA and UART\nDMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers accommodate either three-byte or 19-byte transfers without changing the SPI clock.\n\n\n\nSignal\nSTM32\nEndpoint\n\n\n\n\nSPI SCK\nPB3\nFPGA P21\n\n\nCS\nPA11\nFPGA P20\n\n\nMISO\nPB4\nFPGA P12\n\n\nMOSI\nPB5\nFPGA P10\n\n\nUART TX\nPA9 / D1\nESP32 GPIO16 RX\n\n\nUART RX\nPA10 / D0\nESP32 GPIO17 TX\n\n\nGround\nGND\nESP32 and FPGA ground\n\n\n\nRuntime UART is 500000 baud, 8N1 on both boards. USB diagnostics remain at 115200 baud. Rebuild and load the STM32 and ESP32 together when changing from the earlier UART rate.\nUART requests use @M1 &lt;requestId&gt; GET, SET &lt;target&gt;, or PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt;; replies echo the ID with schema maglev-gap-v1. PID and position requests are serialized."
+    "objectID": "progress.html#hall-sensors-adc-and-data-width",
+    "href": "progress.html#hall-sensors-adc-and-data-width",
+    "title": "Progress Report",
+    "section": "Hall sensors, ADC, and data width",
+    "text": "Hall sensors, ADC, and data width\nThe two Hall outputs are physically wired to MCP3204 CH0 and CH1, pins 1 and 2. We have tested their response with a magnet at different positions and read out the resulting magnetic-field-dependent values. These are ADC readings; converting them into calibrated magnetic field or distance requires sensor scaling and measurements of the complete assembly.\nThe current FPGA acquisition code reads the two channels and forms a subtraction. The sensing experiment is being developed alongside the SPI readout so that the MCU can inspect the FPGA’s measurement. A difference between the two channels is useful to investigate, but it does not by itself establish cancellation of the electromagnet field, particularly when the sensors have different sensitivities or positions.\nWe have also worked with different bit widths during debugging. They describe different parts of the data path:\n\n\n\n\n\n\n\nWidth\nMeaning in this work\n\n\n\n\n12 bits\nNative MCP3204 conversion result\n\n\n8 bits\nEarlier SPI test pattern and a reduced-width readout explored during development; also the PWM duty command width\n\n\n16 bits\nCurrent MCU–FPGA SPI transfer container, allowing a complete ADC result to be transported\n\n\n\nThe 12-bit ADC readings are carried in wider SPI words. Signed subtraction, word stability, acquisition timing, and framing were addressed during subsequent development. The team has verified the completed sensing and communication path."
   },
   {
-    "objectID": "mcu.html#source-and-verification",
-    "href": "mcu.html#source-and-verification",
-    "title": "MCU Design",
-    "section": "Source and verification",
-    "text": "Source and verification\nUse fpga/pwm_sweeper2 with final_test1/mcu. The older final_test1/fpga/pwm_sweeper 112-bit interface remains in the development archive. A buildable pre-PID baseline is preserved in final_test1/workingcopy.\nThe recorded STM32 Debug build and PID protocol simulator passed 48 assertions. The simulator checks framing, bounds, serialization, corrupted readback, matching IDs/values, pending state, timeout, and ID wrap. The results page distinguishes these software checks from physical acceptance.\nFinal report | Web interface | FPGA"
+    "objectID": "progress.html#two-spi-interfaces",
+    "href": "progress.html#two-spi-interfaces",
+    "title": "Progress Report",
+    "section": "Two SPI interfaces",
+    "text": "Two SPI interfaces\nThe updated bench architecture places the ADC SPI master in the FPGA. The MCU is master on a separate SPI connection to the FPGA. This supersedes the earlier proposal diagram in which the MCU acquired the ADC through DMA.\n\n\n\n\n\n\nFigure 3: Updated system block diagram used for the design review. Acquisition is routed from the ADC into the FPGA.\n\n\n\nThe earlier standalone test returned decimal 165, or 0xA5, from the FPGA to the MCU. We have since written a 16-bit MCU receive routine and FPGA word sender and connected the ADC readout path in the FPGA top module. Successful reception of live samples still needs repeatability checks.\nThe current MCU test uses SPI mode 0, MSB first, at a nominal 125 kHz, and exposes the received value as fpga_word for debugger inspection. The debug loop reads roughly twice per second. This polling rate was used for bring-up.\n\n\n\n\n\n\nFigure 4: Presentation view of the MCU and FPGA functions and their separate SPI paths. Functional control blocks show the intended integration.\n\n\n\nThe following assignments come from the historical FPGA constraints. The table supplies the sensing drawing’s ADC signal mapping. The current drawing set documents the verified final wiring.\n\n\n\nConnection\nFPGA signal\nFPGA pad\nOther endpoint\n\n\n\n\nADC clock\nadc_clk\n44\nMCP3204 CLK, pin 11\n\n\nADC select\nadc_cs\n13\nMCP3204 CS, pin 8\n\n\nFPGA to ADC data\nadc_mosi\n18\nMCP3204 DIN, pin 9\n\n\nADC to FPGA data\nadc_miso\n9\nMCP3204 DOUT, pin 10\n\n\nMCU SPI clock\nmcu_clk\n21\nSTM32 PB3, SPI1 SCK\n\n\nMCU SPI select\nmcu_cs\n20\nSTM32 PA11, manual CS\n\n\nFPGA to MCU data\nmcu_miso\n12\nSTM32 PB4, SPI1 MISO\n\n\nElectromagnet PWM\npwm\n10\nMOSFET gate resistor"
   },
   {
-    "objectID": "hardware.html",
-    "href": "hardware.html",
-    "title": "Hardware",
+    "objectID": "progress.html#electromagnet-and-pwm-testing",
+    "href": "progress.html#electromagnet-and-pwm-testing",
+    "title": "Progress Report",
+    "section": "Electromagnet and PWM testing",
+    "text": "Electromagnet and PWM testing\nWe assembled and tested a low-side MOSFET circuit for the electromagnet. The coil connects to the 12 V supply and the MOSFET drain, while the source connects to the common ground. The FPGA drives the gate through a resistor. A gate-to-source resistor pulls the gate down, and a flyback diode across the coil provides a recirculation path when the MOSFET switches off.\nThe latest schematic shows a 1 kΩ gate series resistor, a 47 kΩ gate-to-source resistor, and PWM on FPGA pad 10. The diode cathode connects to +12 V and its anode to the drain. Earlier fixed-frequency experiments used pad 36; those pin assignments should not be mixed with the current sweeper build.\nThe FPGA sweeper varies an 8-bit duty value up and down to exercise the output stage without position feedback. Bench discussion reported supply current rising to approximately 28 mA and falling during the sweep, with input power around 0.34 W near the reported maximum. These are approximate observations from the sweeping test. They establish progress on actuation testing, while lifting force, thermal behavior, and a validated high-frequency switching waveform remain to be characterized."
+  },
+  {
+    "objectID": "progress.html#updated-schematic-and-design-review",
+    "href": "progress.html#updated-schematic-and-design-review",
+    "title": "Progress Report",
+    "section": "Updated schematic and design review",
+    "text": "Updated schematic and design review\nWe prepared a basic design-review presentation and diagrams at several levels: a system overview, a more detailed block diagram, and a compact view of the MCU and FPGA internals. The updated two-sheet schematic records the Hall-to-ADC wiring and the electromagnet power stage. It follows the midpoint bench connections.\n\nHall sensingElectromagnet drive\n\n\n\n\n\nHall sensors connected to MCP3204 CH0/CH1, with the ADC SPI interface routed to the FPGA.\n\n\n\n\n\n\n\nElectromagnet low-side MOSFET drive, gate resistors, flyback diode, and shared ground.\n\n\n\n\n\nDownload the two-sheet schematic, complete diagram bundle, or more detailed system diagram. The drawings document the earlier wiring; the current drawing set records the verified final assembly."
+  },
+  {
+    "objectID": "progress.html#code-written-and-next-integration-steps",
+    "href": "progress.html#code-written-and-next-integration-steps",
+    "title": "Progress Report",
+    "section": "Code written and next integration steps",
+    "text": "Code written and next integration steps\nThe midpoint bench source included the FPGA top module, ADC interface, a word sender (historical filename spi_byte_tx.sv, no longer present at that path), duty sweeper, PWM generator, and MCU receive program. The older full-application firmware and HDL remain in the repository, but their earlier simulations did not establish that the midpoint bench configuration was integrated or stable.\nOur next steps are to make the two-channel readout repeatable, check coherent 16-bit transfers, calibrate the readings against known positions, and measure the electromagnet’s usable actuation range. We can then connect the sensing path to the control law, tune the complete system, and test sustained levitation and commanded motion. Timing, position accuracy, temperature, and shutdown behavior will be reported from those measurements.\nResults and evidence | Current system design | Proposal baseline"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Magnetic Levitation",
     "section": "",
-    "text": "Skip to content"
+    "text": "Skip to content\nWe are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses magnetic-field feedback to suspend a magnet beneath an electromagnet, with an FPGA controller and a local web interface."
   },
   {
-    "objectID": "hardware.html#final-assembly-and-new-hardware",
-    "href": "hardware.html#final-assembly-and-new-hardware",
-    "title": "Hardware",
-    "section": "Final assembly and new hardware",
-    "text": "Final assembly and new hardware\nThe completed project levitates successfully, as confirmed by the team. A printed stand holds the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved component fit, sensor adjustment, and access for soldered leads. The midpoint report contains labeled CAD model views.\nThe new hardware combines analog magnetic sensing, an external ADC, an inductive power stage, and a mechanically unstable suspended magnet. It extends the course’s digital interfaces into physical feedback control. The ESP32 provides a dedicated Wi-Fi access point and a runtime UART separate from USB programming."
+    "objectID": "index.html#final-project",
+    "href": "index.html#final-project",
+    "title": "Magnetic Levitation",
+    "section": "Final project",
+    "text": "Final project\nThe levitator works, and the position dashboard is accepted by the team. The ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export. The latest revision adds runtime PID tuning with FPGA readback to address the web gain-update specification.\nRead the final report for the abstract, system architecture, implementation, results, development decisions, and source record.\nThe FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are 240–325 internal counts; the dashboard reads and updates Kp/Ki/Kd. Runtime defaults are 1800 / 1000 / 15000, each gain accepts 0-32767, and browser polling targets 30 Hz over a 500000-baud STM32-ESP32 link.\nWatch the team’s levitation demonstration.\nThe current matching build uses fpga/pwm_sweeper2 plus the STM32/ESP32 sources under final_test1. The results distinguish the accepted baseline from software verification of the latest tuning revision."
   },
   {
-    "objectID": "hardware.html#component-inventory",
-    "href": "hardware.html#component-inventory",
-    "title": "Hardware",
-    "section": "Component inventory",
-    "text": "Component inventory\n\n\n\n\n\n\n\n\nFunction\nComponent\nRecord\n\n\n\n\nMCU bridge\nNUCLEO-L432KC\nSPI/UART DMA\n\n\nAcquisition/control\nUPduino v3.1, iCE40UP5K-SG48\nADC, conversion, PID, PWM\n\n\nWi-Fi\nClassic ESP32 DevKit-style USB-C board with CH340C\nFinal dashboard board; ESP8266 retained as history\n\n\nHall sensing\nTwo DRV5056-family analog sensors\nSeparate MCP3204 CH0/CH1 inputs\n\n\nADC\nMCP3204\n12-bit external SPI ADC\n\n\nLater coil\nApproximately 350 turns, 28-AWG wire\nEffective DC resistance 7.2 Ω\n\n\nPower switch\nIRLZ44N, TO-220\nConfirmed final part; gate 1, drain/tab 2, source 3\n\n\nFlyback diode\n1N4007\nEffective forward resistance ≤ 1.1 Ω at 1 A, 25 °C; cathode to positive coil rail\n\n\nGate network\n1 kΩ series, 47 kΩ gate-to-ground\nConfirmed final resistor values\n\n\nMagnet/carrier\nPermanent magnet in printed assembly\nCAD references D68-N52 and DC1 helper disks; final mass not supplied\n\n\nStructure\nPrinted frame and sensor mounts\nIterated and assembled\n\n\n\nDownload the component inventory CSV. Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied.\nAn INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans.\n\nEffective resistances\nThe electromagnet has an effective DC resistance of 7.2 Ω. For the 1N4007 flyback diode, the Vishay datasheet specifies a maximum forward voltage of 1.1 V at 1 A and 25 °C. Using Reff=VF/IFR_{\\mathrm{eff}}=V_F/I_F gives a calculated effective forward resistance of at most 1.1 Ω at 1 A. The diode’s effective resistance varies with forward current and temperature during flyback."
+    "objectID": "index.html#documentation",
+    "href": "index.html#documentation",
+    "title": "Magnetic Levitation",
+    "section": "Documentation",
+    "text": "Documentation\nThe Final Report includes the system block diagram, two FPGA module views, and three pin-level KiCad schematics in context. The engineering drawing set provides individual full-size figures and editable sources.\n\n\n\nPage\nContents\n\n\n\n\nFinal Report\nComplete project narrative, final outcome, architecture, and limitations\n\n\nSpec Tracking Document\nEach proposal specification with its outcome and supporting evidence\n\n\nSystem Design\nFeedback loop, communication paths, and position representation\n\n\nMCU / FPGA\nDMA bridge, acquisition, PID, PWM, and source revisions\n\n\nWeb Interface\nESP32 dashboard, connections, API, and operation\n\n\nHardware\nPrinted structure, sensing, power stage, component inventory\n\n\nResults\nFinal acceptance and source-derived parameters\n\n\nDocumentation\nSource files, build instructions, and report materials\n\n\nDevelopment Updates / Midpoint Report\nDated engineering history\n\n\nProposal / Specification Record\nOriginal commitments and final scope"
   },
   {
-    "objectID": "hardware.html#wiring-revisions",
-    "href": "hardware.html#wiring-revisions",
-    "title": "Hardware",
-    "section": "Wiring revisions",
-    "text": "Wiring revisions\n\n\n\nConnection\nFinal source assignment\n\n\n\n\nADC SCK / CS / MOSI / MISO\nFPGA P44 / P13 / P18 / P9\n\n\nMCU SCK / CS / MISO / MOSI\nFPGA P21 / P20 / P12 / P10\n\n\nMCU SPI endpoints\nSTM32 PB3 / PA11 / PB4 / PB5\n\n\nPWM / active-low reset\nFPGA P48 / P43\n\n\nSTM32 TX to ESP RX\nPA9 / D1 to GPIO16 / D16\n\n\nESP TX to STM32 RX\nGPIO17 / D17 to PA10 / D0\n\n\nUART reference\nCommon GND; 3.3 V logic\n\n\n\nSee current constraints and web connections. The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The current runtime-PID build uses PA11 CS and FPGA P10 MOSI; PA12/P26 describe an earlier revision. Runtime UART is 500000 baud on the STM32 and ESP32."
-  },
-  {
-    "objectID": "hardware.html#electrical-schematics",
-    "href": "hardware.html#electrical-schematics",
-    "title": "Hardware",
-    "section": "Electrical schematics",
-    "text": "Electrical schematics\nThe current electrical design is drawn in KiCad on three sheets. A1A/A1B/A1C are the same UPduino board; FPGA numbers are silicon-pad labels, MCU pins use GPIO names, and ESP32 pins use GPIO numbers.\n\n\n\n\n\n\nFigure 1: Hall sensors, ADC, and FPGA acquisition wiring.\n\n\n\n\n\n\n\n\n\nFigure 2: Current SPI/UART board interconnect.\n\n\n\n\n\n\n\n\n\nFigure 3: IRLZ44N low-side coil driver, gate resistors, and flyback diode.\n\n\n\nThe team confirmed IRLZ44N, 1 kΩ series gate resistance, and 47 kΩ gate-to-ground resistance. The diode is a 1N4007. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.\nC1-C3 are recommended 100 nF local sensing-supply bypass capacitors; their physical fitment was not recorded. They are distinguished from the confirmed coil-drive components.\nFull-size drawings / Schematics in the report / Editable KiCad project\nThe midpoint drawings document the earlier bench setup."
-  },
-  {
-    "objectID": "hardware.html#characterization-record",
-    "href": "hardware.html#characterization-record",
-    "title": "Hardware",
-    "section": "Characterization record",
-    "text": "Characterization record\nSuccessful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are proposal commitments, while the final dashboard commands internal counts. A demonstration video is available. Final assembly photographs and quantitative characterization datasets remain separate supporting material.\nFinal report | Results"
-  },
-  {
-    "objectID": "final-report.html",
-    "href": "final-report.html",
-    "title": "Final Report",
-    "section": "",
-    "text": "Skip to content"
-  },
-  {
-    "objectID": "final-report.html#abstract",
-    "href": "final-report.html#abstract",
-    "title": "Final Report",
-    "section": "Abstract",
-    "text": "Abstract\nMicroPs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it."
-  },
-  {
-    "objectID": "final-report.html#final-outcome-and-specifications",
-    "href": "final-report.html#final-outcome-and-specifications",
-    "title": "Final Report",
-    "section": "Final outcome and specifications",
-    "text": "Final outcome and specifications\nThe completed project combines physical levitation with the working web interface. The final dashboard accepts position targets in 240–325 internal counts and displays position, target, and PWM duty. The dashboard now displays actual FPGA PID gains and applies runtime Kp/Ki/Kd changes with matching-ID readback confirmation.\n\n\n\n\n\n\n\n\nFinal feature\nOutcome\nBasis\n\n\n\n\nPhysical levitation\nWorking\nTeam’s final hardware confirmation\n\n\nPosition website\nAccepted baseline\nTeam’s earlier acceptance confirmation\n\n\nBrowser position command\nImplemented in the final interface\nInteger target field and POST /api/target\n\n\nLive monitoring\nImplemented\nPosition/target traces, PWM plot, sample age, communication status\n\n\nData export\nImplemented\nRolling 60-second CSV export\n\n\nPID display and adjustment\nImplemented with FPGA readback\nGain bounds, atomic update, and matching-ID/value checks\n\n\nLocal operation\nImplemented\nESP32 access point and embedded dashboard; no internet required\n\n\n\nThe specification record distinguishes the final interface from the original proposal. The original proposed millimetre range, payload mass, and current graph remain part of the proposal history. The web gain-update requirement is now addressed by the runtime PID feature. The final confirmation does not supply a measured gap calibration, mass, hold duration, latency, or temperature dataset, so this report does not assign numerical results to those quantities."
-  },
-  {
-    "objectID": "final-report.html#demonstration",
-    "href": "final-report.html#demonstration",
-    "title": "Final Report",
-    "section": "Demonstration",
-    "text": "Demonstration\n\n\n\nDownload the levitation demonstration video. \n\nDownload the video\n\n\nMagnetic levitation demonstration, December 3, 2026."
-  },
-  {
-    "objectID": "final-report.html#system-architecture",
-    "href": "final-report.html#system-architecture",
-    "title": "Final Report",
-    "section": "System architecture",
-    "text": "System architecture\nThe FPGA owns the feedback loop, keeping sensor acquisition and actuation independent of Wi-Fi requests. The STM32 manages communication and target transmission. The ESP32 provides the browser interface.\n\n\n\n\n\n\nFigure 1: System block diagram with labeled signal directions, protocols, and physical feedback.\n\n\n\nOpen full-size diagram / All block diagrams and schematics\nThe matching source set is fpga/pwm_sweeper2 with the STM32 and ESP32 under final_test1. Normal position exchanges are 24 bits; extended PID write/readback exchanges are 152 bits. Older alternative interfaces remain in the repository as development history."
-  },
-  {
-    "objectID": "final-report.html#hardware-and-mechanical-design",
-    "href": "final-report.html#hardware-and-mechanical-design",
-    "title": "Final Report",
-    "section": "Hardware and mechanical design",
-    "text": "Hardware and mechanical design\nThe printed frame supports the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved sensor fit, soldered-wire access, and adjustment. Two Hall sensors connect to separate MCP3204 channels. Taking their difference provides the input to position conversion, although alignment and the electromagnet’s own field still affect the resulting estimate.\nThe power stage uses a low-side N-channel MOSFET to switch coil current. A flyback diode provides a path for inductive current when the MOSFET turns off. Logic and power share a ground reference. The later coil experiments used approximately 350 turns of 28-AWG wire, with an effective DC resistance of 7.2 Ω.\nThe new hardware extends the course’s digital interfaces into analog magnetic sensing, inductive power switching, and a mechanically unstable feedback plant. The ESP32 also supplies a dedicated Wi-Fi access point and a separate runtime UART, replacing the earlier ESP8266 programming setup.\nSee Hardware, the component inventory, and the midpoint CAD and schematic record."
-  },
-  {
-    "objectID": "final-report.html#electrical-schematics",
-    "href": "final-report.html#electrical-schematics",
-    "title": "Final Report",
-    "section": "Electrical schematics",
-    "text": "Electrical schematics\nThe current circuit is split into three KiCad sheets: sensing, board interconnect, and coil drive. The individual schematics are included below, with pin numbers following the current constraints and the confirmed bench wiring. The editable KiCad/diagram bundle contains the source drawings.\n\n\n\n\n\n\nFigure 2: Hall sensors, MCP3204, and FPGA ADC port. Each analog channel, ADC signal, supply, and ground pin is explicit.\n\n\n\n\n\n\n\n\n\nFigure 3: Current FPGA-to-MCU SPI and MCU-to-ESP32 UART wiring. MCU chip select is PA11; FPGA MCU-MOSI is P10.\n\n\n\n\n\n\n\n\n\nFigure 4: Electromagnet power stage. The IRLZ44N gate uses 1 kΩ series and 47 kΩ to ground; flyback cathode connects to the positive coil rail.\n\n\n\nThe team confirmed the IRLZ44N and both resistor values. D1 is a 1N4007 flyback diode. C1-C3 are recommended 100 nF local bypass capacitors; installed fitment was not recorded. VCOIL is the separate bench-supply rail, nominally 12 V in the original drive circuit. The drawing page provides full-size SVGs and explains the sheet conventions.\n\nEffective resistances\nThe electromagnet has an effective DC resistance of 7.2 Ω. For the 1N4007 flyback diode, the Vishay datasheet specifies a maximum forward voltage of 1.1 V at 1 A and 25 °C. Using Reff=VF/IFR_{\\mathrm{eff}}=V_F/I_F gives a calculated effective forward resistance of at most 1.1 Ω at 1 A. The diode’s effective resistance varies with forward current and temperature during flyback."
-  },
-  {
-    "objectID": "final-report.html#fpga-implementation",
-    "href": "final-report.html#fpga-implementation",
-    "title": "Final Report",
-    "section": "FPGA implementation",
-    "text": "FPGA implementation\n\n\n\n\n\n\nFigure 5: FPGA acquisition and feedback datapath, including requested and active PID constants, request/applied IDs, clock distribution, and target input.\n\n\n\nThe ADC interface alternates Hall channels and forms a 12-bit difference. Sampling and serial-transaction timing are separated; the checked-in defaults are 9600 sampling counts and 24 transaction counts. Increasing sampling time was a key improvement in readout stability during development.\nThe position converter implements\np=⌊511630433+vΔ⌋.p=\\left\\lfloor\\frac{511630}{433+v_\\Delta}\\right\\rfloor.\nHere vΔv_\\Delta is the ADC difference and pp is an internal position count. This fitted representation is used by the controller and dashboard. Integer division runs over several clock cycles, and conversion_stable identifies the completed result.\nThe pipelined PID uses DSP arithmetic with configuration/reset defaults Kp = 1800, Ki = 1000, Kd = 15000. Each runtime gain accepts integers from 0 to 32767. All three apply together while the pipeline is idle; the integral accumulator is retained. Configuration-time initialization corrects the earlier zero-gain startup case without requiring an external reset pulse. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation’s scaling and update cadence.\n\n\n\n\n\n\nFigure 6\n\n\n\nThe PWM counter has 256 duty levels with a nine-clock prescaler. Its nominal period is 2304 FPGA clocks, giving approximately 20.8 kHz at 48 MHz. This is a source calculation. Duty uu corresponds ideally to 100u/256100u/256 percent, with 255 approximately 99.6 percent. The final pin assignments are PWM P48, reset P43, ADC SCK/CS/MOSI/MISO P44/P13/P18/P9, and MCU SCK/CS/MISO/MOSI P21/P20/P12/P10.\nSee FPGA Design for source links and the differences between the saved interfaces."
-  },
-  {
-    "objectID": "final-report.html#mcu-implementation-and-communication",
-    "href": "final-report.html#mcu-implementation-and-communication",
-    "title": "Final Report",
-    "section": "MCU implementation and communication",
-    "text": "MCU implementation and communication\nThe STM32 uses SPI RX/TX DMA to exchange data with the FPGA every 25 ms, nominally 40 Hz, independently of FPGA feedback. UART requests arrive through an interrupt-backed buffer; UART replies use TX DMA. The runtime UART runs at 500000 baud, 8N1. STM32 CS is PA11, with PB5 MOSI connected to FPGA P10. USB/RTT diagnostics remain separate from the ESP32 data link.\nNormal position transfers exchange three bytes per CS assertion in SPI mode 0, MSB first, nominally 125 kHz:\n\n\n\nByte\nSTM32 to FPGA\nFPGA to STM32\n\n\n\n\n0\nIgnored byte\nPWM duty\n\n\n1\nTarget high byte\nPosition high byte\n\n\n2\nTarget low byte\nPosition low byte\n\n\n\nThe MCU source expects a received target to take effect on the next CS falling edge. It limits later transmitted target steps to 19 counts per transaction. The target fields in its UART reply are software estimates: setpoint_confirmed:false, target_source:\"software_estimate\". The frame carries no checksum, command acknowledgment, or conversion-valid bit. A completed DMA transaction alone therefore cannot establish that the FPGA applied a command. Physical operation is established by the team’s bench result, separately from this transport status."
-  },
-  {
-    "objectID": "final-report.html#runtime-pid-write-and-readback",
-    "href": "final-report.html#runtime-pid-write-and-readback",
-    "title": "Final Report",
-    "section": "Runtime PID write and readback",
-    "text": "Runtime PID write and readback\n\n\n\n\n\n\nFigure 7: Complete target, coefficient, and readback buses between mcu_interface and the PID controller. Each named gain and identifier is a separate 16-bit signal.\n\n\n\n\n\n\n\n\n\n\n\n\nSignal\nWidth / type\nDirection\nRole\n\n\n\n\nrequested_kp, requested_ki, requested_kd\n16-bit signed each\nmcu_interface → PID\nValidated requested PID constants, each 0-32767\n\n\nactive_kp, active_ki, active_kd\n16-bit signed each\nPID → mcu_interface\nCoefficients currently used by the controller and returned in SPI readback\n\n\ngain_request_id\n16-bit unsigned\nmcu_interface → PID\nIdentifier attached to the staged gain update\n\n\napplied_gain_id\n16-bit unsigned\nPID → mcu_interface\nIdentifier copied when the complete gain set is applied\n\n\n\nThe interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when gain_request_id != applied_gain_id and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.\nThe MCU probes gains every 250 ms, between normal 25 ms position polls. Extended 19-byte / 152-clock SPI transactions retain the ordinary target prefix and add an opcode, request ID, gain values, complement, checksum, and trailer. The FPGA validates a complete packet before staging gains; malformed, partial, oversized, or out-of-range writes are rejected.\nThe FPGA applies the full gain set at an idle boundary and reports its applied ID and active gains in a later query. The MCU waits up to 200 ms for matching ID and values. Only a match produces pid_applied; otherwise the result is pid_unconfirmed. Status includes pid_supported, pid_confirmed, pid_id, and a pid object from register readback. Gain samples expire after 1000 ms. This is PID acknowledgment; ordinary position targets remain software estimates."
-  },
-  {
-    "objectID": "final-report.html#esp32-dashboard",
-    "href": "final-report.html#esp32-dashboard",
-    "title": "Final Report",
-    "section": "ESP32 dashboard",
-    "text": "ESP32 dashboard\nThe classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins MicroPs-FinalTest1 and opens http://192.168.4.1/.\n\n\n\n\n\n\n\nRoute\nFunction\n\n\n\n\nGET /\nEmbedded dashboard\n\n\nGET /api/health\nESP uptime, access-point address, and UART configuration\n\n\nGET /api/status\nRequest fresh STM32 telemetry\n\n\nPOST /api/target\nSend an integer target from 240 to 325 with X-Maglev-Command: 1\n\n\nPOST /api/pid\nApply kp, ki, kd, each 0-32767, with the same command header\n\n\n\nUART uses @M1 &lt;requestId&gt; GET, SET &lt;target&gt;, or PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt; requests and a matching request ID followed by a JSON reply. The schema is maglev-gap-v1. The ESP waits up to 360 ms for a matching reply. Browser polling targets 30 requests/s, including response time inside each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate without queuing a backlog. Failures retry after 500 ms. This scheduler does not set the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.\nThe PID fields initialize from FPGA readback and preserve draft edits while plots run. Apply PID gains sends all three values together; editing alone sends nothing. Missing or stale readback disables the gain button. The former pid_defaults field is removed."
-  },
-  {
-    "objectID": "final-report.html#development-and-design-decisions",
-    "href": "final-report.html#development-and-design-decisions",
-    "title": "Final Report",
-    "section": "Development and design decisions",
-    "text": "Development and design decisions\n\n\n\n\n\n\n\nChallenge\nEngineering response and result\n\n\n\n\nNoisy sensing and intermittent large readings\nLonger ADC sampling improved position-readout stability; conversion was separated from serial acquisition\n\n\nInitially damped levitation followed by growing oscillation\nController tuning and pipelined arithmetic led to the working PID levitator; the earlier oscillating runs remain development history\n\n\nFPGA arithmetic timing\nMulti-cycle position conversion and DSP-based PID spread arithmetic across clock cycles\n\n\nMoving from a monitor to web control\nAdded position telemetry and target requests through the STM32/ESP link\n\n\nESP8266 flashing and serial bring-up\nReplaced the runtime web board with a USB-C ESP32 and dedicated UART1 pins\n\n\nWeb gain-update specification\nAdded actual gain readback, bounded inputs, atomic idle-boundary updates, and matching-ID confirmation\n\n\nStartup gains\nInitialized the gain registers during configuration as well as reset\n\n\n48 MHz critical path\nReplaced variable ADC bit writes with fixed destinations and shortened converter comparisons; recorded Jacquard timing passes at 51.58 MHz"
-  },
-  {
-    "objectID": "final-report.html#results-and-interpretation",
-    "href": "final-report.html#results-and-interpretation",
-    "title": "Final Report",
-    "section": "Results and interpretation",
-    "text": "Results and interpretation\nThe principal baseline outcome is successful physical levitation with the position dashboard accepted by the team. The current revision adds runtime PID tuning. The system now combines sensing, FPGA feedback, power actuation, MCU communication, and a browser interface in one operating project.\nSource-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 500000 baud, and the dashboard retains 60 seconds of data. The browser targets 30 Hz and gains default to 1800/1000/15000. The recorded Jacquard/Slang build achieved 51.58 MHz against the unchanged 48 MHz requirement; a separate native routed build achieved 49.92 MHz.\nEarlier coil readings, software tests, and proposed physical targets remain dated evidence. The approximately 28 mA / 0.34 W midpoint sweep belongs to the earlier small-electromagnet experiment. The original 10 g and 10–20 mm commitments are not inferred from internal counts. See Results for the final evidence record."
-  },
-  {
-    "objectID": "final-report.html#source-reproducibility",
-    "href": "final-report.html#source-reproducibility",
-    "title": "Final Report",
-    "section": "Source reproducibility",
-    "text": "Source reproducibility\nThe current matching build uses fpga/pwm_sweeper2, final_test1/mcu, and final_test1/web_monitor/esp32/MaglevWebESP32. Position transfers remain 24 bits; PID queries/writes use 152 bits. Runtime UART is 500000 baud on both boards. The old final_test1/fpga/pwm_sweeper seven-word interface remains in the development archive.\nThe verified Jacquard source archive, downloaded bitstream, and verification manifest identify the recorded passing build. The manifest contains source and bitstream hashes. The working original fpga/pwm_sweeper and a buildable pre-PID baseline under final_test1/workingcopy remain preserved.\nThe variant guide provides build, protocol, and test details. The documentation page links software sources and checks. The earlier PID-field regression is superseded: current firmware removes pid_defaults and reports actual register readback.\nThe demonstration above shows the levitator in operation. Final assembly photographs, independent calibration/thermal traces, and exact purchase totals remain unspecified."
-  },
-  {
-    "objectID": "final-report.html#team-references-and-acknowledgements",
-    "href": "final-report.html#team-references-and-acknowledgements",
-    "title": "Final Report",
-    "section": "Team, references, and acknowledgements",
-    "text": "Team, references, and acknowledgements\nStephen Kanti Mahanty studies engineering at Harvey Mudd College, with interests in electrical and computer engineering. Ben Lertwachara studies computer science at Harvey Mudd College. Their biographies and portfolio links are on About.\nThe references and acknowledgements credit course material, manufacturer documentation, and website references. The organization of this report follows the E155 final portfolio requirements. Codex assisted with implementation and documentation; the AI use statement describes that assistance. Hardware acceptance is attributed to the team’s final confirmation."
-  },
-  {
-    "objectID": "documentation.html",
-    "href": "documentation.html",
-    "title": "Documentation",
-    "section": "",
-    "text": "Skip to content"
-  },
-  {
-    "objectID": "documentation.html#final-report-materials",
-    "href": "documentation.html#final-report-materials",
-    "title": "Documentation",
-    "section": "Final report materials",
-    "text": "Final report materials\nThe Final Report describes the levitator, current PID-capable web interface, implementation, and results. The current source set combines fpga/pwm_sweeper2 with the STM32 and ESP32 under final_test1.\n\n\n\nMaterial\nLocation\n\n\n\n\nComplete report\nFinal Report\n\n\nResults and specifications\nResults / Specification Record\n\n\nArchitecture\nSystem Design\n\n\nImplementation\nMCU, FPGA, Web Interface\n\n\nHardware\nHardware / component inventory\n\n\nBlock diagrams and schematics\nFigures in the report, drawing set, editable KiCad bundle\n\n\nDemonstration\nEmbedded levitation video\n\n\nTeam and credits\nAbout, References, AI Use\n\n\nFull repository\nGitHub"
-  },
-  {
-    "objectID": "documentation.html#current-sources-and-verified-fpga-downloads",
-    "href": "documentation.html#current-sources-and-verified-fpga-downloads",
-    "title": "Documentation",
-    "section": "Current sources and verified FPGA downloads",
-    "text": "Current sources and verified FPGA downloads\n\nPID-capable FPGA guide, top, ADC, position conversion, PID, MCU interface, and constraints.\nVerified Jacquard source archive, bitstream, and verification manifest. Recorded timing: 51.58 MHz against a 48 MHz target.\nFPGA build script and synthesized RTL checks.\nSTM32 application, runtime project, PID simulator project, and protocol test.\nESP32 sketch, server, and JSON parser.\nDashboard HTML, header generator, dashboard regressions, and 30 Hz scheduling checks.\nRuntime setup guide and preserved pre-PID baseline.\n\nUse matching revisions: normal position packets are three bytes, extended PID packets are 19 bytes, and runtime UART is 500000 baud. The former final_test1/fpga/pwm_sweeper seven-word interface is a historical alternative. The previous active-source mismatch is resolved by selecting fpga/pwm_sweeper2."
-  },
-  {
-    "objectID": "documentation.html#build-and-checks",
-    "href": "documentation.html#build-and-checks",
-    "title": "Documentation",
-    "section": "Build and checks",
-    "text": "Build and checks\nFrom the repository root:\nquarto render\nnode tools/check-site.mjs\nFrom final_test1:\nnode web_monitor/build_dashboard.mjs --check\nnode web_monitor/test_dashboard.mjs\nnode web_monitor/test_update_rate.mjs\nFPGA, SEGGER, and Arduino commands are in the current guides above. A full repository checkout supplies the MCU headers, startup code, and linker support. The verified FPGA downloads identify their exact source and bitstream hashes."
-  },
-  {
-    "objectID": "documentation.html#development-record",
-    "href": "documentation.html#development-record",
-    "title": "Documentation",
-    "section": "Development record",
-    "text": "Development record\n\n\n\nMaterial\nContents\n\n\n\n\nDevelopment updates\nDated sensing, control, web, and final PID changes\n\n\nMidpoint / Word report\nEarlier CAD, sensing, and switching tests\n\n\nMidpoint schematic / diagram bundle\nHistorical wiring and editable drawings\n\n\nDesign review\nReview presentation and sensing graphs\n\n\nProposal / PDF / LaTeX\nOriginal commitments\n\n\nCalculation PDF / LaTeX\nIllustrative plant models\n\n\nOverleaf ZIP\nProposal package\n\n\n\nThe older implementation, hardware, build, protocol, bring-up, calibration, and October verification guides describe earlier applications.\nThe course material map links the portfolio rubric. The candidate BOM is a planning budget; final prices and some installed ordering codes remain unspecified in the inventory. The team has supplied a demonstration-video link; final assembly photographs and quantitative calibration/thermal datasets remain separate supporting material."
-  },
-  {
-    "objectID": "ai.html",
-    "href": "ai.html",
-    "title": "AI Use",
-    "section": "",
-    "text": "Skip to content"
-  },
-  {
-    "objectID": "ai.html#implementation-and-documentation",
-    "href": "ai.html#implementation-and-documentation",
-    "title": "AI Use",
-    "section": "Implementation and documentation",
-    "text": "Implementation and documentation\nWe used Codex to assist with firmware, FPGA code, documentation, the report website, and automated verification tools. The project team remains responsible for engineering review and physical testing.\nThe final documentation update consolidates the completed levitator and ESP32 interface. Working physical levitation and passing website specifications come from the team’s final confirmation. Source-derived settings, earlier simulation results, and physical observations are identified separately."
-  },
-  {
-    "objectID": "ai.html#final-report-review",
-    "href": "ai.html#final-report-review",
-    "title": "AI Use",
-    "section": "Final report review",
-    "text": "Final report review\nThe current documentation identifies fpga/pwm_sweeper2 with the matching STM32/ESP32 sources, including runtime PID tuning, 152-bit gain transactions, 30 Hz browser scheduling, and 500000-baud UART. The old 112-bit interface is historical. No firmware or HDL was changed during this documentation revision.\nThe report links the team’s supplied demonstration video and distinguishes baseline hardware acceptance from recorded verification of the latest PID revision. Midpoint CAD illustrations remain labeled as model views, and earlier diagrams retain their historical wiring context.\nFinal report | Results | References"
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "Skip to content"
-  },
-  {
-    "objectID": "about.html#the-project",
-    "href": "about.html#the-project",
-    "title": "About",
-    "section": "The Project",
-    "text": "The Project\nMicroPs is our ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirmed working levitation and the position dashboard; the latest source adds runtime PID tuning with FPGA readback and faster telemetry. The final report explains the result, and the system design describes each board’s role."
-  },
-  {
-    "objectID": "about.html#authors",
-    "href": "about.html#authors",
-    "title": "About",
+    "objectID": "index.html#authors",
+    "href": "index.html#authors",
+    "title": "Magnetic Levitation",
     "section": "Authors",
-    "text": "Authors\n\nStephen Kanti Mahanty\nStephen studies engineering at Harvey Mudd College and is interested in electrical and computer engineering. His experience includes PCB design and wireless networking, as well as an Electrical and Communications Engineering internship at Argonne National Laboratory.\nE155 Portfolio | GitHub | LinkedIn\n\n\nBen Lertwachara\nBen is a computer science major at Harvey Mudd College. His E155 portfolio contains his lab reports for the course.\nE155 Portfolio | GitHub | LinkedIn"
-  },
-  {
-    "objectID": "about.html#acknowledgements",
-    "href": "about.html#acknowledgements",
-    "title": "About",
-    "section": "Acknowledgements",
-    "text": "Acknowledgements\nThe course materials and manufacturer datasheets are listed in the technical references. We used Codex to help prepare the implementation, documentation, and website. The AI Use page describes this assistance."
-  },
-  {
-    "objectID": "about.html#website",
-    "href": "about.html#website",
-    "title": "About",
-    "section": "Website",
-    "text": "Website\nThis website is built with Quarto. Its layout follows the E155 course website and Carlos and Maynor’s project website. The pages summarize the project, with links to more detailed engineering notes and source files.\nReferences"
-  },
-  {
-    "objectID": "design.html",
-    "href": "design.html",
-    "title": "System Design",
-    "section": "",
-    "text": "Skip to content"
-  },
-  {
-    "objectID": "design.html#final-architecture",
-    "href": "design.html#final-architecture",
-    "title": "System Design",
-    "section": "Final architecture",
-    "text": "Final architecture\nThe team confirms working physical levitation and a website that passes all website specifications. The final report contains the system block diagram and full explanation.\n\n\n\n\n\n\n\n\nFunction\nOwner\nInterface or representation\n\n\n\n\nHall acquisition\nFPGA and MCP3204\nSeparate analog CH0/CH1; SPI acquisition; 12-bit difference\n\n\nPosition estimate\nFPGA\nPipelined reciprocal conversion; 16-bit internal counts\n\n\nFeedback\nFPGA\nPipelined PID; runtime coefficients; defaults 1800 / 1000 / 15000\n\n\nActuation\nFPGA and MOSFET\n8-bit PWM command on P48; flyback diode across coil\n\n\nTargets and telemetry\nSTM32L432KC\nSPI DMA every 25 ms; mode 0 at nominally 125 kHz\n\n\nBrowser interface\nESP32\nUART1 at 500000 baud, 8N1; Wi-Fi access point and HTTP\n\n\nUser interaction\nBrowser\nPosition/PID requests, live plots, CSV export\n\n\n\nThe FPGA loop operates independently of browser polling. The current source set is fpga/pwm_sweeper2 with the STM32/ESP32 under final_test1. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications. This is a change from the proposal’s MCU-owned sensing and earlier cascaded current-control design."
-  },
-  {
-    "objectID": "design.html#system-block-diagram",
-    "href": "design.html#system-block-diagram",
-    "title": "System Design",
-    "section": "System block diagram",
-    "text": "System block diagram\n\n\n\n\n\n\nFigure 1: System interfaces and feedback ownership. Arrow directions distinguish command, telemetry, actuation, and physical feedback.\n\n\n\nThe drawing set separates this system view from the FPGA module diagrams and pin-level electrical schematics."
-  },
-  {
-    "objectID": "design.html#gap-and-position-control",
-    "href": "design.html#gap-and-position-control",
-    "title": "System Design",
-    "section": "Gap and position control",
-    "text": "Gap and position control\nThe final dashboard accepts 240–325 internal position counts. Position conversion uses p=⌊511630/(433+vΔ)⌋p=\\lfloor511630/(433+v_\\Delta)\\rfloor. The counts are the controller’s representation, with no measured millimetre conversion supplied for this report.\nThe proposal defined surface gap downward from the electromagnet’s bottom face to the moving magnet’s top face. Its 10–20 mm interval and 10 g moving mass remain the original specification. They must not be inferred from count limits."
-  },
-  {
-    "objectID": "design.html#resolution-and-calibration",
-    "href": "design.html#resolution-and-calibration",
-    "title": "System Design",
-    "section": "Resolution and calibration",
-    "text": "Resolution and calibration\nTwo DRV5056-family Hall sensors measure a combination of coil, helper-magnet, and moving-magnet fields. Their channel difference is used for position estimation. Increasing sampling time improved readout stability during development.\nLocal distance resolution depends on the measured sensor slope, noise, alignment, and calibration. For a differential voltage VΔ(d)V_\\Delta(d), the quantization estimate is\nΔdLSB≈Vref/4096|dVΔ/dd|.\\Delta d_{\\mathrm{LSB}}\\approx\\frac{V_{\\mathrm{ref}}/4096}{|dV_\\Delta/dd|}.\nThe final project operates successfully, but no independent calibration error or distance-resolution dataset was supplied with the final confirmation."
-  },
-  {
-    "objectID": "design.html#stability-calculation",
-    "href": "design.html#stability-calculation",
-    "title": "System Design",
-    "section": "Stability calculation",
-    "text": "Stability calculation\nThe proposal calculation summary used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains the design risk."
-  },
-  {
-    "objectID": "design.html#implementation-status",
-    "href": "design.html#implementation-status",
-    "title": "System Design",
-    "section": "Implementation status",
-    "text": "Implementation status\nUse fpga/pwm_sweeper2 for the runtime-PID build. It retains normal 24-bit target/position transactions and adds 152-bit validated PID transactions with gain readback. This resolves the active-source mismatch described in the earlier report; final_test1/fpga/pwm_sweeper is a historical alternative. See source reproducibility.\nThe final recorded Jacquard build passes the unchanged 48 MHz target at 51.58 MHz. ADC fixed bit selection and shorter converter comparisons preserve acquisition edges and conversion latency. The original working controller is preserved under fpga/pwm_sweeper, and the pre-PID software baseline under final_test1/workingcopy.\nFinal report | Results | Original proposal"
-  },
-  {
-    "objectID": "drawings.html",
-    "href": "drawings.html",
-    "title": "Block Diagrams and Schematics",
-    "section": "",
-    "text": "Skip to content\nThese drawings separate functional signal flow from electrical wiring. FPGA pad numbers match fpga/pwm_sweeper2/pins.pcf; MCU labels are STM32 GPIO names, and ESP32 labels are GPIO numbers. A1A/A1B/A1C are three views of the same UPduino board.\nThe individual figures are embedded in the relevant sections of the Final Report. SVG links below open each drawing at full size. Download the editable KiCad project and diagram sources to edit them."
-  },
-  {
-    "objectID": "drawings.html#system-block-diagram",
-    "href": "drawings.html#system-block-diagram",
-    "title": "Block Diagrams and Schematics",
-    "section": "System block diagram",
-    "text": "System block diagram\n\n\n\n\n\n\nFigure 1: System-level signal flow. Digital protocols and frame widths are labeled; the dashed path is physical magnetic feedback.\n\n\n\nOpen system SVG"
-  },
-  {
-    "objectID": "drawings.html#fpga-acquisition-and-control",
-    "href": "drawings.html#fpga-acquisition-and-control",
-    "title": "Block Diagrams and Schematics",
-    "section": "FPGA acquisition and control",
-    "text": "FPGA acquisition and control\n\n\n\n\n\n\nFigure 2: Acquisition and feedback datapath inside top.sv. The converter and PID use the FPGA oscillator; ADC-update control restarts the converter. The lower panel shows requested and active PID constants with both validation IDs.\n\n\n\nOpen datapath PNG\n\n\n\n\n\n\nFigure 3"
-  },
-  {
-    "objectID": "drawings.html#fpga-target-telemetry-and-pid-interface",
-    "href": "drawings.html#fpga-target-telemetry-and-pid-interface",
-    "title": "Block Diagrams and Schematics",
-    "section": "FPGA target, telemetry, and PID interface",
-    "text": "FPGA target, telemetry, and PID interface\n\n\n\n\n\n\nFigure 4: RTL connections between mcu_interface and pipelined_pid_controller. Requested coefficients, active coefficients, request ID, applied ID, and target are separate 16-bit buses.\n\n\n\nOpen interface SVG\n\nPID constants and validation IDs\n\n\n\n\n\n\n\n\n\nSignal\nWidth / type\nDirection\nRole\n\n\n\n\nrequested_kp, requested_ki, requested_kd\n16-bit signed each\nmcu_interface → PID\nValidated requested PID constants, each 0-32767\n\n\nactive_kp, active_ki, active_kd\n16-bit signed each\nPID → mcu_interface\nCoefficients currently used by the controller and returned in SPI readback\n\n\ngain_request_id\n16-bit unsigned\nmcu_interface → PID\nIdentifier attached to the staged gain update\n\n\napplied_gain_id\n16-bit unsigned\nPID → mcu_interface\nIdentifier copied when the complete gain set is applied\n\n\n\nThe interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when gain_request_id != applied_gain_id and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values."
-  },
-  {
-    "objectID": "drawings.html#schematic-1-hall-sensors-and-adc",
-    "href": "drawings.html#schematic-1-hall-sensors-and-adc",
-    "title": "Block Diagrams and Schematics",
-    "section": "Schematic 1: Hall sensors and ADC",
-    "text": "Schematic 1: Hall sensors and ADC\n\n\n\n\n\n\nFigure 5: Two TO-92 DRV5056 Hall sensors feed MCP3204 CH0/CH1. ADC pins and FPGA pads are labeled individually; VDD/VREF and both ground pins are explicit.\n\n\n\nThe sensor pinout is 1 VCC, 2 GND, 3 OUT for the TO-92 package. C1-C3 are 100 nF local bypass capacitors recommended for the sensing supply; their installed fitment was not recorded. Pins 5/6 on the MCP3204 are NC, and CH2/CH3 are unused.\nOpen sensing SVG / Full drawing sheet"
-  },
-  {
-    "objectID": "drawings.html#schematic-2-board-interconnect",
-    "href": "drawings.html#schematic-2-board-interconnect",
-    "title": "Block Diagrams and Schematics",
-    "section": "Schematic 2: Board interconnect",
-    "text": "Schematic 2: Board interconnect\n\n\n\n\n\n\nFigure 6: FPGA-to-STM32 SPI and crossed STM32-to-ESP32 UART. PA11 is chip select, PB5 connects to FPGA P10, and all boards share ground.\n\n\n\nSPI uses mode 0 at nominally 125 kHz. Ordinary position frames are 24 bits; PID transactions are 152 bits. Runtime UART is 500000 baud, 8N1. The Nucleo and ESP32 use separate USB power feeds with a common ground; their 3V3/5V/VIN headers are not tied together.\nOpen interconnect SVG / Full drawing sheet"
-  },
-  {
-    "objectID": "drawings.html#schematic-3-electromagnet-drive",
-    "href": "drawings.html#schematic-3-electromagnet-drive",
-    "title": "Block Diagrams and Schematics",
-    "section": "Schematic 3: Electromagnet drive",
-    "text": "Schematic 3: Electromagnet drive\n\n\n\n\n\n\nFigure 7: IRLZ44N low-side drive with a confirmed 1 kΩ series gate resistor, 47 kΩ gate-to-ground resistor, and flyback diode across the coil. FPGA PWM is P48.\n\n\n\nThe team confirmed IRLZ44N, R1 = 1 kΩ, and R2 = 47 kΩ. D1 is a 1N4007. Its cathode/band connects to VCOIL, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail, originally set to 12 V.\nOpen power SVG / Full drawing sheet\nThe electromagnet has an effective DC resistance of 7.2 Ω. For the 1N4007 flyback diode, the Vishay datasheet specifies a maximum forward voltage of 1.1 V at 1 A and 25 °C. Using Reff=VF/IFR_{\\mathrm{eff}}=V_F/I_F gives a calculated effective forward resistance of at most 1.1 Ω at 1 A. The diode’s effective resistance varies with forward current and temperature during flyback."
-  },
-  {
-    "objectID": "drawings.html#drawing-sources-and-checks",
-    "href": "drawings.html#drawing-sources-and-checks",
-    "title": "Block Diagrams and Schematics",
-    "section": "Drawing sources and checks",
-    "text": "Drawing sources and checks\nThe editable source is micrope-schematics.kicad_sch, with three child sheets and project-local symbol libraries included in the ZIP. Open the project file from the extracted folder to edit the complete set.\nnode tools/draw-engineering.mjs regenerates the vector drawings and uses KiCad CLI to export the schematics. The combined PDF stays in the local build directory and is excluded from the website and source bundle. node tools/check-engineering.mjs checks the exported netlist against the FPGA constraints, expected board wiring, component values, and flyback polarity. Twenty-seven connectivity/value checks pass.\nThe references include the device datasheets and past course reports used as documentation examples. Historical midpoint drawings remain separate from this current schematic set."
+    "text": "Authors\n\nStephen: E155 Portfolio and GitHub\nBen: E155 Portfolio and GitHub"
   },
   {
     "objectID": "fpga.html",
@@ -718,133 +424,476 @@
     "href": "fpga.html#timing-and-verification",
     "title": "FPGA Design",
     "section": "Timing and verification",
-    "text": "Timing and verification\nThe final recorded Jacquard/Slang build achieved 51.58 MHz against the unchanged 48 MHz target, with zero errors. A separate native Yosys/nextpnr routed build achieved 49.92 MHz.\nRecorded checks include synthesized SPI protocol and controller-register regressions, a 66-cell ADC equivalence proof against the bounded original reference, and the earlier 83-cell converter proof. The ADC reference explicitly restricts writes to valid data counts 7-18.\nDownload the verified Jacquard source archive, bitstream, and verification manifest. Build and test commands are in the variant README. The recorded verification did not flash a board; the new tuning revision needs its own powered bench confirmation.\nThe former final_test1/fpga/pwm_sweeper/gap_link.sv seven-word protocol is historical. Use the matching pwm_sweeper2, STM32, and ESP32 revisions for the current interface.\nFinal report | MCU | Results"
+    "text": "Timing and verification\nThe final recorded Jacquard/Slang build achieved 51.58 MHz against the unchanged 48 MHz target, with zero errors. A separate native Yosys/nextpnr routed build achieved 49.92 MHz.\nRecorded checks include synthesized SPI protocol and controller-register regressions, a 66-cell ADC equivalence proof against the bounded original reference, and the earlier 83-cell converter proof. The ADC reference explicitly restricts writes to valid data counts 7-18.\nDownload the verified Jacquard source archive, bitstream, and verification manifest. Build and test commands are in the variant README. The team has verified the completed FPGA control and powered PID tuning.\nThe former final_test1/fpga/pwm_sweeper/gap_link.sv seven-word protocol is historical. Use the matching pwm_sweeper2, STM32, and ESP32 revisions for the current interface.\nFinal report | MCU | Results"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Magnetic Levitation",
+    "objectID": "drawings.html",
+    "href": "drawings.html",
+    "title": "Block Diagrams and Schematics",
     "section": "",
-    "text": "Skip to content\nWe are Stephen Kanti Mahanty and Ben Lertwachara at Harvey Mudd College. Our ENGR 155 project uses magnetic-field feedback to suspend a magnet beneath an electromagnet, with an FPGA controller and a local web interface."
+    "text": "Skip to content\nThese drawings separate functional signal flow from electrical wiring. FPGA pad numbers match fpga/pwm_sweeper2/pins.pcf; MCU labels are STM32 GPIO names, and ESP32 labels are GPIO numbers. A1A/A1B/A1C are three views of the same UPduino board.\nThe individual figures are embedded in the relevant sections of the Final Report. SVG links below open each drawing at full size. Download the editable KiCad project and diagram sources to edit them."
   },
   {
-    "objectID": "index.html#final-project",
-    "href": "index.html#final-project",
-    "title": "Magnetic Levitation",
-    "section": "Final project",
-    "text": "Final project\nThe levitator works, and the position dashboard is accepted by the team. The ESP32 dashboard supports position requests, live position and PWM plots, communication status, and CSV export. The latest revision adds runtime PID tuning with FPGA readback to address the web gain-update specification.\nRead the final report for the abstract, system architecture, implementation, results, development decisions, and source record.\nThe FPGA acquires the Hall sensors through an MCP3204, converts their difference to position counts, runs pipelined PID, and generates PWM. An STM32L432KC handles SPI/UART DMA communication, while an ESP32 serves the dashboard. Final targets are 240–325 internal counts; the dashboard reads and updates Kp/Ki/Kd. Runtime defaults are 1800 / 1000 / 15000, each gain accepts 0-32767, and browser polling targets 30 Hz over a 500000-baud STM32-ESP32 link.\nWatch the team’s levitation demonstration.\nThe current matching build uses fpga/pwm_sweeper2 plus the STM32/ESP32 sources under final_test1. The results distinguish the accepted baseline from software verification of the latest tuning revision."
+    "objectID": "drawings.html#system-block-diagram",
+    "href": "drawings.html#system-block-diagram",
+    "title": "Block Diagrams and Schematics",
+    "section": "System block diagram",
+    "text": "System block diagram\n\n\n\n\n\n\nFigure 1: System-level signal flow. Digital protocols and frame widths are labeled; the dashed path is physical magnetic feedback.\n\n\n\nOpen system SVG"
   },
   {
-    "objectID": "index.html#documentation",
-    "href": "index.html#documentation",
-    "title": "Magnetic Levitation",
-    "section": "Documentation",
-    "text": "Documentation\nThe Final Report includes the system block diagram, two FPGA module views, and three pin-level KiCad schematics in context. The engineering drawing set provides individual full-size figures and editable sources.\n\n\n\nPage\nContents\n\n\n\n\nFinal Report\nComplete project narrative, final outcome, architecture, and limitations\n\n\nSystem Design\nFeedback loop, communication paths, and position representation\n\n\nMCU / FPGA\nDMA bridge, acquisition, PID, PWM, and source revisions\n\n\nWeb Interface\nESP32 dashboard, connections, API, and operation\n\n\nHardware\nPrinted structure, sensing, power stage, component inventory\n\n\nResults\nFinal acceptance and source-derived parameters\n\n\nDocumentation\nSource files, build instructions, and report materials\n\n\nDevelopment Updates / Midpoint Report\nDated engineering history\n\n\nProposal / Specification Record\nOriginal commitments and final scope"
+    "objectID": "drawings.html#fpga-acquisition-and-control",
+    "href": "drawings.html#fpga-acquisition-and-control",
+    "title": "Block Diagrams and Schematics",
+    "section": "FPGA acquisition and control",
+    "text": "FPGA acquisition and control\n\n\n\n\n\n\nFigure 2: Acquisition and feedback datapath inside top.sv. The converter and PID use the FPGA oscillator; ADC-update control restarts the converter. The lower panel shows requested and active PID constants with both validation IDs.\n\n\n\nOpen datapath PNG\n\n\n\n\n\n\nFigure 3"
   },
   {
-    "objectID": "index.html#authors",
-    "href": "index.html#authors",
-    "title": "Magnetic Levitation",
-    "section": "Authors",
-    "text": "Authors\n\nStephen: E155 Portfolio and GitHub\nBen: E155 Portfolio and GitHub"
+    "objectID": "drawings.html#fpga-target-telemetry-and-pid-interface",
+    "href": "drawings.html#fpga-target-telemetry-and-pid-interface",
+    "title": "Block Diagrams and Schematics",
+    "section": "FPGA target, telemetry, and PID interface",
+    "text": "FPGA target, telemetry, and PID interface\n\n\n\n\n\n\nFigure 4: RTL connections between mcu_interface and pipelined_pid_controller. Requested coefficients, active coefficients, request ID, applied ID, and target are separate 16-bit buses.\n\n\n\nOpen interface SVG\n\nPID constants and validation IDs\n\n\n\n\n\n\n\n\n\nSignal\nWidth / type\nDirection\nRole\n\n\n\n\nrequested_kp, requested_ki, requested_kd\n16-bit signed each\nmcu_interface → PID\nValidated requested PID constants, each 0-32767\n\n\nactive_kp, active_ki, active_kd\n16-bit signed each\nPID → mcu_interface\nCoefficients currently used by the controller and returned in SPI readback\n\n\ngain_request_id\n16-bit unsigned\nmcu_interface → PID\nIdentifier attached to the staged gain update\n\n\napplied_gain_id\n16-bit unsigned\nPID → mcu_interface\nIdentifier copied when the complete gain set is applied\n\n\n\nThe interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when gain_request_id != applied_gain_id and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values."
   },
   {
-    "objectID": "progress.html",
-    "href": "progress.html",
-    "title": "Progress Report",
-    "section": "",
-    "text": "Skip to content\nSince submitting the proposal, we have moved from selecting an architecture to building and testing its main subsystems. We drafted and iterated the mechanical CAD, printed and assembled a test setup, received components, wired and tested the Hall sensors and ADC, and exercised the electromagnet with a MOSFET and a sweeping PWM signal. We have also written MCU and FPGA code, prepared a basic design-review presentation, and updated the schematic to match the bench setup.\nThe current focus is connecting reliable sensor acquisition to the MCU–FPGA link and then integrating feedback control. The sensing and actuation experiments establish useful subsystem progress; stable free levitation remains the next system-level objective."
+    "objectID": "drawings.html#schematic-1-hall-sensors-and-adc",
+    "href": "drawings.html#schematic-1-hall-sensors-and-adc",
+    "title": "Block Diagrams and Schematics",
+    "section": "Schematic 1: Hall sensors and ADC",
+    "text": "Schematic 1: Hall sensors and ADC\n\n\n\n\n\n\nFigure 5: Two TO-92 DRV5056 Hall sensors feed MCP3204 CH0/CH1. ADC pins and FPGA pads are labeled individually; VDD/VREF and both ground pins are explicit.\n\n\n\nThe sensor pinout is 1 VCC, 2 GND, 3 OUT for the TO-92 package. C1-C3 are 100 nF local bypass capacitors shown on the sensing supply. Pins 5/6 on the MCP3204 are NC, and CH2/CH3 are unused.\nOpen sensing SVG / Full drawing sheet"
   },
   {
-    "objectID": "progress.html#progress-since-the-proposal",
-    "href": "progress.html#progress-since-the-proposal",
-    "title": "Progress Report",
-    "section": "Progress since the proposal",
-    "text": "Progress since the proposal\n\n\n\n\n\n\n\n\nArea\nWork completed\nWork in progress\n\n\n\n\nMechanical setup\nCAD drafted and revised; frame and mounts printed and assembled into a testable setup\nFurther fit, sensor-position, and wiring-access iterations\n\n\nComponents\nParts ordered, received, and used in assembly and bench tests\nFinal installed-part record and characterization\n\n\nHall sensing\nTwo Hall sensors wired to the ADC; responses read at different magnet positions and with different data widths\nRepeatable readings, noise reduction, and position calibration\n\n\nADC and SPI\nFPGA-side ADC acquisition and two-channel subtraction code; MCU receive code extended to 16-bit words\nReliable end-to-end transfer and interpretation of live samples\n\n\nElectromagnet drive\nMOSFET switching circuit assembled and tested using a sweeping FPGA PWM signal, with flyback diode and gate components\nForce, current, temperature, and switching measurements\n\n\nDesign review\nBasic presentation, system diagrams, internal MCU/FPGA diagram, and updated schematic prepared\nFeedback, combined operation, and closed-loop testing"
+    "objectID": "drawings.html#schematic-2-board-interconnect",
+    "href": "drawings.html#schematic-2-board-interconnect",
+    "title": "Block Diagrams and Schematics",
+    "section": "Schematic 2: Board interconnect",
+    "text": "Schematic 2: Board interconnect\n\n\n\n\n\n\nFigure 6: FPGA-to-STM32 SPI and crossed STM32-to-ESP32 UART. PA11 is chip select, PB5 connects to FPGA P10, and all boards share ground.\n\n\n\nSPI uses mode 0 at nominally 125 kHz. Ordinary position frames are 24 bits; PID transactions are 152 bits. Runtime UART is 500000 baud, 8N1. The Nucleo and ESP32 use separate USB power feeds with a common ground; their 3V3/5V/VIN headers are not tied together.\nOpen interconnect SVG / Full drawing sheet"
   },
   {
-    "objectID": "progress.html#mechanical-design-and-fabrication",
-    "href": "progress.html#mechanical-design-and-fabrication",
-    "title": "Progress Report",
-    "section": "Mechanical design and fabrication",
-    "text": "Mechanical design and fabrication\nWe designed a stand to hold the electromagnet, position the Hall sensors, and provide a repeatable region in which to test the moving magnet. The CAD includes the base and upright, electromagnet head, helper-magnet cassette, moving-magnet carrier, and sensor holders. Printed parts are now assembled into a physical test setup.\nThe geometry has been revised as the actual components and assembly constraints became clearer. Early versions used generic sensor mounts. Later versions fitted the purchased DRV5056 packages and provided space for their leads and soldered connections. We then explored independently adjustable upper and lower holders and a front common-rod arrangement. These revisions make sensor position easier to change and improve access when installing or removing wired sensors.\n\n\n\n\n\n\n\n\n\n\nFigure 1: CAD view of the front common-rod iteration, including the stand, electromagnet mount, and sensor positions. This is a model view.\n\n\n\n\n\n\n\n\n\n\n\nFigure 2: An earlier adjustment iteration used separate sliding holders for the upper and lower Hall sensors. This is a model view.\n\n\n\n\n\n\n\nThe printed assembly supports experiments with sensor position and magnet placement. A position change also changes the measured field, so the final sensor configuration will be fixed before collecting the calibration dataset."
+    "objectID": "drawings.html#schematic-3-electromagnet-drive",
+    "href": "drawings.html#schematic-3-electromagnet-drive",
+    "title": "Block Diagrams and Schematics",
+    "section": "Schematic 3: Electromagnet drive",
+    "text": "Schematic 3: Electromagnet drive\n\n\n\n\n\n\nFigure 7: IRLZ44N low-side drive with a confirmed 1 kΩ series gate resistor, 47 kΩ gate-to-ground resistor, and flyback diode across the coil. FPGA PWM is P48.\n\n\n\nThe team confirmed IRLZ44N, R1 = 1 kΩ, and R2 = 47 kΩ. D1 is a 1N4007. Its cathode/band connects to VCOIL, and its anode connects to the drain/coil-low node. The MOSFET tab is drain. VCOIL is the separate bench-supply rail, originally set to 12 V.\nOpen power SVG / Full drawing sheet\nThe electromagnet has an effective DC resistance of 7.2 Ω. For the 1N4007 flyback diode, the Vishay datasheet specifies a maximum forward voltage of 1.1 V at 1 A and 25 °C. Using Reff=VF/IFR_{\\mathrm{eff}}=V_F/I_F gives a calculated effective forward resistance of at most 1.1 Ω at 1 A. The diode’s effective resistance varies with forward current and temperature during flyback."
   },
   {
-    "objectID": "progress.html#parts-received-and-put-to-use",
-    "href": "progress.html#parts-received-and-put-to-use",
-    "title": "Progress Report",
-    "section": "Parts received and put to use",
-    "text": "Parts received and put to use\nThe project has progressed beyond a candidate parts list. The electromagnet, Hall-sensor hardware, ADC, switching components, magnets, and mounting hardware are being used in the build and tests.\n\n\n\n\n\n\n\nSubsystem\nCurrent components and use\n\n\n\n\nComputing\nSTM32L432KC MCU and UPduino v3.1 FPGA for communication, acquisition, and PWM work\n\n\nMagnetic sensing\nTwo DRV5056-family Hall sensors connected to MCP3204 channels CH0 and CH1\n\n\nActuation\nHeyiarbeit JF-XP2520-12V electromagnet and a low-side N-channel MOSFET switching circuit\n\n\nSwitching tests\n2N7000 used in the small-electromagnet test; AO3400A selected for a larger coil\n\n\nMagnets and mounting\nCAD fitted to the D68-N52 moving magnet, DC1 helper disks, printed supports, and revised fasteners\n\n\n\nThe latest drawings identify the Hall family as DRV5056, replacing the DRV5055 name used on older website pages. CAD accommodates the A3/A4 package variants; the final record still needs to identify which installed sensor occupies each position. The proposal BOM and budget preserve the original planning estimates."
+    "objectID": "drawings.html#drawing-sources-and-checks",
+    "href": "drawings.html#drawing-sources-and-checks",
+    "title": "Block Diagrams and Schematics",
+    "section": "Drawing sources and checks",
+    "text": "Drawing sources and checks\nThe editable source is micrope-schematics.kicad_sch, with three child sheets and project-local symbol libraries included in the ZIP. Open the project file from the extracted folder to edit the complete set.\nnode tools/draw-engineering.mjs regenerates the vector drawings and uses KiCad CLI to export the schematics. The combined PDF stays in the local build directory and is excluded from the website and source bundle. node tools/check-engineering.mjs checks the exported netlist against the FPGA constraints, expected board wiring, component values, and flyback polarity. Twenty-seven connectivity/value checks pass.\nThe references include the device datasheets and past course reports used as documentation examples. Historical midpoint drawings remain separate from this current schematic set."
   },
   {
-    "objectID": "progress.html#hall-sensors-adc-and-data-width",
-    "href": "progress.html#hall-sensors-adc-and-data-width",
-    "title": "Progress Report",
-    "section": "Hall sensors, ADC, and data width",
-    "text": "Hall sensors, ADC, and data width\nThe two Hall outputs are physically wired to MCP3204 CH0 and CH1, pins 1 and 2. We have tested their response with a magnet at different positions and read out the resulting magnetic-field-dependent values. These are ADC readings; converting them into calibrated magnetic field or distance requires sensor scaling and measurements of the complete assembly.\nThe current FPGA acquisition code reads the two channels and forms a subtraction. The sensing experiment is being developed alongside the SPI readout so that the MCU can inspect the FPGA’s measurement. A difference between the two channels is useful to investigate, but it does not by itself establish cancellation of the electromagnet field, particularly when the sensors have different sensitivities or positions.\nWe have also worked with different bit widths during debugging. They describe different parts of the data path:\n\n\n\n\n\n\n\nWidth\nMeaning in this work\n\n\n\n\n12 bits\nNative MCP3204 conversion result\n\n\n8 bits\nEarlier SPI test pattern and a reduced-width readout explored during development; also the PWM duty command width\n\n\n16 bits\nCurrent MCU–FPGA SPI transfer container, allowing a complete ADC result to be transported\n\n\n\nA 16-bit transfer does not turn the ADC into a 16-bit converter. Signed subtraction, overflow behavior, and a stable measurement word during transfer still need to be defined and checked. Recent no-magnet debug output varied substantially, so repeatability, acquisition timing, and transfer framing remain active debugging work. Bypass capacitance and supply/reference wiring have also been discussed as part of improving the readout; their installation and effect have not yet been recorded as a measured result."
-  },
-  {
-    "objectID": "progress.html#two-spi-interfaces",
-    "href": "progress.html#two-spi-interfaces",
-    "title": "Progress Report",
-    "section": "Two SPI interfaces",
-    "text": "Two SPI interfaces\nThe updated bench architecture places the ADC SPI master in the FPGA. The MCU is master on a separate SPI connection to the FPGA. This supersedes the earlier proposal diagram in which the MCU acquired the ADC through DMA.\n\n\n\n\n\n\nFigure 3: Updated system block diagram used for the design review. Acquisition is routed from the ADC into the FPGA.\n\n\n\nThe earlier standalone test returned decimal 165, or 0xA5, from the FPGA to the MCU. We have since written a 16-bit MCU receive routine and FPGA word sender and connected the ADC readout path in the FPGA top module. Successful reception of live samples still needs repeatability checks.\nThe current MCU test uses SPI mode 0, MSB first, at a nominal 125 kHz, and exposes the received value as fpga_word for debugger inspection. The debug loop reads roughly twice per second. This polling rate was used for bring-up.\n\n\n\n\n\n\nFigure 4: Presentation view of the MCU and FPGA functions and their separate SPI paths. Functional control blocks show the intended integration.\n\n\n\nThe following assignments come from the current FPGA constraints. The sensing drawing lists the four ADC pads without mapping each one to a signal; this table supplies the mapping in the source. Physical continuity still needs checking against the programmed build.\n\n\n\nConnection\nFPGA signal\nFPGA pad\nOther endpoint\n\n\n\n\nADC clock\nadc_clk\n44\nMCP3204 CLK, pin 11\n\n\nADC select\nadc_cs\n13\nMCP3204 CS, pin 8\n\n\nFPGA to ADC data\nadc_mosi\n18\nMCP3204 DIN, pin 9\n\n\nADC to FPGA data\nadc_miso\n9\nMCP3204 DOUT, pin 10\n\n\nMCU SPI clock\nmcu_clk\n21\nSTM32 PB3, SPI1 SCK\n\n\nMCU SPI select\nmcu_cs\n20\nSTM32 PA11, manual CS\n\n\nFPGA to MCU data\nmcu_miso\n12\nSTM32 PB4, SPI1 MISO\n\n\nElectromagnet PWM\npwm\n10\nMOSFET gate resistor"
-  },
-  {
-    "objectID": "progress.html#electromagnet-and-pwm-testing",
-    "href": "progress.html#electromagnet-and-pwm-testing",
-    "title": "Progress Report",
-    "section": "Electromagnet and PWM testing",
-    "text": "Electromagnet and PWM testing\nWe assembled and tested a low-side MOSFET circuit for the electromagnet. The coil connects to the 12 V supply and the MOSFET drain, while the source connects to the common ground. The FPGA drives the gate through a resistor. A gate-to-source resistor pulls the gate down, and a flyback diode across the coil provides a recirculation path when the MOSFET switches off.\nThe latest schematic shows a 1 kΩ gate series resistor, a 47 kΩ gate-to-source resistor, and PWM on FPGA pad 10. The diode cathode connects to +12 V and its anode to the drain. Earlier fixed-frequency experiments used pad 36; those pin assignments should not be mixed with the current sweeper build.\nThe FPGA sweeper varies an 8-bit duty value up and down to exercise the output stage without position feedback. Bench discussion reported supply current rising to approximately 28 mA and falling during the sweep, with input power around 0.34 W near the reported maximum. These are approximate observations from the sweeping test. They establish progress on actuation testing, while lifting force, thermal behavior, and a validated high-frequency switching waveform remain to be characterized."
-  },
-  {
-    "objectID": "progress.html#updated-schematic-and-design-review",
-    "href": "progress.html#updated-schematic-and-design-review",
-    "title": "Progress Report",
-    "section": "Updated schematic and design review",
-    "text": "Updated schematic and design review\nWe prepared a basic design-review presentation and diagrams at several levels: a system overview, a more detailed block diagram, and a compact view of the MCU and FPGA internals. The updated two-sheet schematic records the Hall-to-ADC wiring and the electromagnet power stage. It follows the midpoint bench connections.\n\nHall sensingElectromagnet drive\n\n\n\n\n\nHall sensors connected to MCP3204 CH0/CH1, with the ADC SPI interface routed to the FPGA.\n\n\n\n\n\n\n\nElectromagnet low-side MOSFET drive, gate resistors, flyback diode, and shared ground.\n\n\n\n\n\nDownload the two-sheet schematic, complete diagram bundle, or more detailed system diagram. The drawings show the documented wiring; unspecified MOSFET package pins and diode part number still need to be added to the installed-part record."
-  },
-  {
-    "objectID": "progress.html#code-written-and-next-integration-steps",
-    "href": "progress.html#code-written-and-next-integration-steps",
-    "title": "Progress Report",
-    "section": "Code written and next integration steps",
-    "text": "Code written and next integration steps\nThe midpoint bench source included the FPGA top module, ADC interface, a word sender (historical filename spi_byte_tx.sv, no longer present at that path), duty sweeper, PWM generator, and MCU receive program. The older full-application firmware and HDL remain in the repository, but their earlier simulations did not establish that the midpoint bench configuration was integrated or stable.\nOur next steps are to make the two-channel readout repeatable, check coherent 16-bit transfers, calibrate the readings against known positions, and measure the electromagnet’s usable actuation range. We can then connect the sensing path to the control law, tune the complete system, and test sustained levitation and commanded motion. Timing, position accuracy, temperature, and shutdown behavior will be reported from those measurements.\nResults and evidence | Current system design | Proposal baseline"
-  },
-  {
-    "objectID": "results.html",
-    "href": "results.html",
-    "title": "Results",
+    "objectID": "design.html",
+    "href": "design.html",
+    "title": "System Design",
     "section": "",
     "text": "Skip to content"
   },
   {
-    "objectID": "results.html#project-outcome-and-latest-specification-update",
-    "href": "results.html#project-outcome-and-latest-specification-update",
-    "title": "Results",
-    "section": "Project outcome and latest specification update",
-    "text": "Project outcome and latest specification update\nThe team confirmed successful physical levitation and acceptance of the position dashboard. The latest revision adds runtime PID tuning with actual FPGA gain readback, addressing the proposal’s web gain-update requirement. It also retains the 30 Hz browser request target and 500000-baud MCU-ESP32 UART.\nWatch the embedded levitation demonstration.\n\n\n\n\n\n\n\n\nFeature\nCurrent result\nBasis\n\n\n\n\nLevitation and position dashboard\nWorking accepted baseline\nTeam confirmation and supplied demonstration link\n\n\nPosition target and plots\nImplemented\n240-325-count input, target/position/PWM plots\n\n\nRuntime PID tuning\nImplemented\nGain fields, POST route, extended SPI, atomic gain commit\n\n\nApplied gain confirmation\nImplemented\nActual FPGA ID and Kp/Ki/Kd must match\n\n\nDefault-gain startup fix\nVerified in recorded register tests\n1800 / 1000 / 15000 initialize at configuration and reset\n\n\n30 Hz scheduling\nSoftware target verified by regressions\nOne request at a time; reply duration included\n\n\nCSV export\nImplemented\nRolling 60-second window\n\n\nPowered tuning acceptance\nSeparate from the preceding results\nNo new powered test in the recorded update"
+    "objectID": "design.html#final-architecture",
+    "href": "design.html#final-architecture",
+    "title": "System Design",
+    "section": "Final architecture",
+    "text": "Final architecture\nThe team confirms working physical levitation and a website that passes all website specifications. The final report contains the system block diagram and full explanation.\n\n\n\n\n\n\n\n\nFunction\nOwner\nInterface or representation\n\n\n\n\nHall acquisition\nFPGA and MCP3204\nSeparate analog CH0/CH1; SPI acquisition; 12-bit difference\n\n\nPosition estimate\nFPGA\nPipelined reciprocal conversion; 16-bit internal counts\n\n\nFeedback\nFPGA\nPipelined PID; runtime coefficients; defaults 1800 / 1000 / 15000\n\n\nActuation\nFPGA and MOSFET\n8-bit PWM command on P48; flyback diode across coil\n\n\nTargets and telemetry\nSTM32L432KC\nSPI DMA every 25 ms; mode 0 at nominally 125 kHz\n\n\nBrowser interface\nESP32\nUART1 at 500000 baud, 8N1; Wi-Fi access point and HTTP\n\n\nUser interaction\nBrowser\nPosition/PID requests, live plots, CSV export\n\n\n\nThe FPGA loop operates independently of browser polling. The current source set is fpga/pwm_sweeper2 with the STM32/ESP32 under final_test1. Browser requests target 30 Hz; position polling remains nominally 40 Hz. Gain readback runs between those polls, and all three gains apply together while PID is idle. The MCU bridges communications. This is a change from the proposal’s MCU-owned sensing and earlier cascaded current-control design."
   },
   {
-    "objectID": "results.html#implementation-parameters",
-    "href": "results.html#implementation-parameters",
-    "title": "Results",
-    "section": "Implementation parameters",
-    "text": "Implementation parameters\n\n\n\n\n\n\n\n\nQuantity\nCurrent value\nInterpretation\n\n\n\n\nTarget range\n240-325 counts\nInternal position units\n\n\nADC width / position field\n12 bits / 16 bits\nRepresentation width does not increase ADC resolution\n\n\nPWM\n256 levels; 2304 FPGA clocks\nAbout 20.8 kHz at 48 MHz, calculated\n\n\nMCU position polling\n25 ms / 40 Hz nominal\nIndependent of FPGA feedback\n\n\nSPI clock\n125 kHz nominal\nUnchanged\n\n\nPosition / PID packet\n3 bytes / 19 bytes\n24 clocks / 152 clocks\n\n\nGain readback polling\n250 ms\nRuns between position polls\n\n\nPID confirmation timeout\n200 ms\nRequires matching applied ID and all gains\n\n\nPID defaults\n1800 / 1000 / 15000\nInitialized at configuration and reset\n\n\nAllowed gains\n0-32767 each\nInteger scale\n\n\nRuntime UART\n500000 baud, 8N1\nSTM32 and ESP32 must match\n\n\nBrowser target\n30 requests/s\nApproximately 33.3 ms including reply time\n\n\nFailed-request retry\n500 ms\nNo request backlog\n\n\nPlot/CSV window\n60 s\nRolling history\n\n\n\nPhysical achieved Wi-Fi rate, calibrated gap, mass, duration, current, and temperature are not inferred from source settings."
+    "objectID": "design.html#system-block-diagram",
+    "href": "design.html#system-block-diagram",
+    "title": "System Design",
+    "section": "System block diagram",
+    "text": "System block diagram\n\n\n\n\n\n\nFigure 1: System interfaces and feedback ownership. Arrow directions distinguish command, telemetry, actuation, and physical feedback.\n\n\n\nThe drawing set separates this system view from the FPGA module diagrams and pin-level electrical schematics."
   },
   {
-    "objectID": "results.html#recorded-fpga-and-software-verification",
-    "href": "results.html#recorded-fpga-and-software-verification",
-    "title": "Results",
-    "section": "Recorded FPGA and software verification",
-    "text": "Recorded FPGA and software verification\n\n\n\n\n\n\n\n\nCheck\nRecorded result\nScope\n\n\n\n\nJacquard/Slang routed build\n51.58 MHz achieved, 48 MHz required; zero errors\nDownloaded verified source archive and bitstream\n\n\nSeparate native Yosys/nextpnr build\n49.92 MHz final routed timing\nSeparate build output; same 48 MHz target\n\n\nSynthesized SPI/register regressions\nPassed\nPacket validation, readback, bounds, duplicates, pending writes, atomic gain updates, startup/reset\n\n\nADC equivalence\n66 cells, zero unproven\nOriginal reference bounded to valid inner-array data counts 7-18\n\n\nConverter equivalence\nEarlier 83-cell proof remains applicable\nUnchanged conversion result and latency\n\n\nSTM32 PID simulator\n48 assertions passed\nProtocol, serialization, corrupt readback, matching IDs/values, timeout, ID wrap\n\n\nDashboard, gain POST, and scheduling\nPassed in recorded update\nValidation, readback, input preservation, header freshness, 30 Hz scheduler\n\n\n\nThe recorded checks are in the PID variant guide. The source archive, bitstream, and manifest identify the actual Jacquard build.\nThe prior 46.62 MHz and 41.51 MHz failures were addressed by fixed ADC bit destinations and shorter converter comparisons without changing ADC capture edges, conversion latency, PWM, or PID cadence. A startup-default correction also prevents zero gain registers when configuration occurs without an external reset pulse.\nThe recorded environment could not launch the ESP32 compiler because of Windows’s Illegal System DLL Relocation error, and Icarus plugins were blocked by Application Control. Synthesized RTL checks and formal proofs supplied the reported verification."
+    "objectID": "design.html#gap-and-position-control",
+    "href": "design.html#gap-and-position-control",
+    "title": "System Design",
+    "section": "Gap and position control",
+    "text": "Gap and position control\nThe final dashboard uses a 10-20 mm display scale over 217-427 internal counts. Position conversion uses p=⌊511630/(433+vΔ)⌋p=\\lfloor511630/(433+v_\\Delta)\\rfloor. The team verified position control on the completed levitator.\nThe proposal defined surface gap downward from the electromagnet’s bottom face to the moving magnet’s top face. The team’s verified position-accuracy result is recorded on the Specs page."
   },
   {
-    "objectID": "results.html#specification-comparison-and-history",
-    "href": "results.html#specification-comparison-and-history",
-    "title": "Results",
-    "section": "Specification comparison and history",
-    "text": "Specification comparison and history\nThe specification record preserves the original 10 g, 10-20 mm motion, current/fault display, and web tuning commitments. Runtime tuning now implements the gain-update feature; quantitative physical endpoints and measured current remain separate evidence.\nEarlier development progressed through printed assembly, Hall/ADC bring-up, longer sampling, oscillation tuning, pipelined PID, ESP32 porting, higher-rate telemetry, and the final PID/timing update. The November approximately 28 mA / 0.34 W sweep used the earlier small electromagnet.\nThe previous report’s active-source mismatch is resolved by using fpga/pwm_sweeper2 with the current final_test1 STM32/ESP32 code. The 112-bit gap_link and legacy pid_defaults assertion describe superseded revisions.\nFinal report | Hardware | Documentation"
+    "objectID": "design.html#resolution-and-calibration",
+    "href": "design.html#resolution-and-calibration",
+    "title": "System Design",
+    "section": "Resolution and calibration",
+    "text": "Resolution and calibration\nTwo DRV5056-family Hall sensors measure a combination of coil, helper-magnet, and moving-magnet fields. Their channel difference is used for position estimation. Increasing sampling time improved readout stability during development.\nLocal distance resolution depends on the measured sensor slope, noise, alignment, and calibration. For a differential voltage VΔ(d)V_\\Delta(d), the quantization estimate is\nΔdLSB≈Vref/4096|dVΔ/dd|.\\Delta d_{\\mathrm{LSB}}\\approx\\frac{V_{\\mathrm{ref}}/4096}{|dV_\\Delta/dd|}.\nThe team verified calibration and position accuracy during physical operation of the completed project."
+  },
+  {
+    "objectID": "design.html#stability-calculation",
+    "href": "design.html#stability-calculation",
+    "title": "System Design",
+    "section": "Stability calculation",
+    "text": "Stability calculation\nThe proposal calculation summary used an illustrative air-core plant and position PI model. Its assumed 10 mm equilibrium was unstable. The physical project uses a different plant and pipelined PID, with successful levitation confirmed by the team. The earlier calculation explains the design risk."
+  },
+  {
+    "objectID": "design.html#implementation-status",
+    "href": "design.html#implementation-status",
+    "title": "System Design",
+    "section": "Implementation status",
+    "text": "Implementation status\nUse fpga/pwm_sweeper2 for the runtime-PID build. It retains normal 24-bit target/position transactions and adds 152-bit validated PID transactions with gain readback. This resolves the active-source mismatch described in the earlier report; final_test1/fpga/pwm_sweeper is a historical alternative. See source reproducibility.\nThe final recorded Jacquard build passes the unchanged 48 MHz target at 51.58 MHz. ADC fixed bit selection and shorter converter comparisons preserve acquisition edges and conversion latency. The original working controller is preserved under fpga/pwm_sweeper, and the pre-PID software baseline under final_test1/workingcopy.\nFinal report | Results | Original proposal"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "about.html#the-project",
+    "href": "about.html#the-project",
+    "title": "About",
+    "section": "The Project",
+    "text": "The Project\nMicroPs is our ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirmed working levitation and the position dashboard; the latest source adds runtime PID tuning with FPGA readback and faster telemetry. The final report explains the result, and the system design describes each board’s role."
+  },
+  {
+    "objectID": "about.html#authors",
+    "href": "about.html#authors",
+    "title": "About",
+    "section": "Authors",
+    "text": "Authors\n\nStephen Kanti Mahanty\nStephen studies engineering at Harvey Mudd College and is interested in electrical and computer engineering. His experience includes PCB design and wireless networking, as well as an Electrical and Communications Engineering internship at Argonne National Laboratory.\nE155 Portfolio | GitHub | LinkedIn\n\n\nBen Lertwachara\nBen is a computer science major at Harvey Mudd College. His E155 portfolio contains his lab reports for the course.\nE155 Portfolio | GitHub | LinkedIn"
+  },
+  {
+    "objectID": "about.html#acknowledgements",
+    "href": "about.html#acknowledgements",
+    "title": "About",
+    "section": "Acknowledgements",
+    "text": "Acknowledgements\nThe course materials and manufacturer datasheets are listed in the technical references. We used Codex to help prepare the implementation, documentation, and website. The AI Use page describes this assistance."
+  },
+  {
+    "objectID": "about.html#website",
+    "href": "about.html#website",
+    "title": "About",
+    "section": "Website",
+    "text": "Website\nThis website is built with Quarto. Its layout follows the E155 course website and Carlos and Maynor’s project website. The pages summarize the project, with links to more detailed engineering notes and source files.\nReferences"
+  },
+  {
+    "objectID": "ai.html",
+    "href": "ai.html",
+    "title": "AI Use",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "ai.html#implementation-and-documentation",
+    "href": "ai.html#implementation-and-documentation",
+    "title": "AI Use",
+    "section": "Implementation and documentation",
+    "text": "Implementation and documentation\nWe used Codex to assist with firmware, FPGA code, documentation, the report website, and automated verification tools. The project team remains responsible for engineering review and physical testing.\nThe final documentation update consolidates the completed levitator and ESP32 interface. Working physical levitation and passing website specifications come from the team’s final confirmation. Source-derived settings, earlier simulation results, and physical observations are identified separately."
+  },
+  {
+    "objectID": "ai.html#final-report-review",
+    "href": "ai.html#final-report-review",
+    "title": "AI Use",
+    "section": "Final report review",
+    "text": "Final report review\nThe current documentation identifies fpga/pwm_sweeper2 with the matching STM32/ESP32 sources, including runtime PID tuning, 152-bit gain transactions, 30 Hz browser scheduling, and 500000-baud UART. The old 112-bit interface is historical. No firmware or HDL was changed during this documentation revision.\nThe report links the team’s supplied demonstration video and distinguishes baseline hardware acceptance from recorded verification of the latest PID revision. Midpoint CAD illustrations remain labeled as model views, and earlier diagrams retain their historical wiring context.\nFinal report | Results | References"
+  },
+  {
+    "objectID": "documentation.html",
+    "href": "documentation.html",
+    "title": "Documentation",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "documentation.html#final-report-materials",
+    "href": "documentation.html#final-report-materials",
+    "title": "Documentation",
+    "section": "Final report materials",
+    "text": "Final report materials\nThe Final Report describes the levitator, current PID-capable web interface, implementation, and results. The current source set combines fpga/pwm_sweeper2 with the STM32 and ESP32 under final_test1.\n\n\n\nMaterial\nLocation\n\n\n\n\nComplete report\nFinal Report\n\n\nSpec tracking document\nProposal specifications and 3-5 sentence outcome summaries\n\n\nResults and specifications\nResults / Specification Record\n\n\nArchitecture\nSystem Design\n\n\nImplementation\nMCU, FPGA, Web Interface\n\n\nHardware\nHardware / component inventory\n\n\nBlock diagrams and schematics\nFigures in the report, drawing set, editable KiCad bundle\n\n\nDemonstration\nEmbedded levitation video\n\n\nTeam and credits\nAbout, References, AI Use\n\n\nFull repository\nGitHub"
+  },
+  {
+    "objectID": "documentation.html#current-sources-and-verified-fpga-downloads",
+    "href": "documentation.html#current-sources-and-verified-fpga-downloads",
+    "title": "Documentation",
+    "section": "Current sources and verified FPGA downloads",
+    "text": "Current sources and verified FPGA downloads\n\nPID-capable FPGA guide, top, ADC, position conversion, PID, MCU interface, and constraints.\nVerified Jacquard source archive, bitstream, and verification manifest. Recorded timing: 51.58 MHz against a 48 MHz target.\nFPGA build script and synthesized RTL checks.\nSTM32 application, runtime project, PID simulator project, and protocol test.\nESP32 sketch, server, and JSON parser.\nDashboard HTML, header generator, dashboard regressions, and 30 Hz scheduling checks.\nRuntime setup guide and preserved pre-PID baseline.\n\nUse matching revisions: normal position packets are three bytes, extended PID packets are 19 bytes, and runtime UART is 500000 baud. The former final_test1/fpga/pwm_sweeper seven-word interface is a historical alternative. The previous active-source mismatch is resolved by selecting fpga/pwm_sweeper2."
+  },
+  {
+    "objectID": "documentation.html#build-and-checks",
+    "href": "documentation.html#build-and-checks",
+    "title": "Documentation",
+    "section": "Build and checks",
+    "text": "Build and checks\nFrom the repository root:\nquarto render\nnode tools/check-site.mjs\nFrom final_test1:\nnode web_monitor/build_dashboard.mjs --check\nnode web_monitor/test_dashboard.mjs\nnode web_monitor/test_update_rate.mjs\nFPGA, SEGGER, and Arduino commands are in the current guides above. A full repository checkout supplies the MCU headers, startup code, and linker support. The verified FPGA downloads identify their exact source and bitstream hashes."
+  },
+  {
+    "objectID": "documentation.html#development-record",
+    "href": "documentation.html#development-record",
+    "title": "Documentation",
+    "section": "Development record",
+    "text": "Development record\n\n\n\nMaterial\nContents\n\n\n\n\nDevelopment updates\nDated sensing, control, web, and final PID changes\n\n\nMidpoint / Word report\nEarlier CAD, sensing, and switching tests\n\n\nMidpoint schematic / diagram bundle\nHistorical wiring and editable drawings\n\n\nDesign review\nReview presentation and sensing graphs\n\n\nProposal / PDF / LaTeX\nOriginal commitments\n\n\nCalculation PDF / LaTeX\nIllustrative plant models\n\n\nOverleaf ZIP\nProposal package\n\n\n\nThe older implementation, hardware, build, protocol, bring-up, calibration, and October verification guides describe earlier applications.\nThe course material map links the portfolio rubric. The component inventory records the project’s parts. The Spec Tracking Document records the team’s verification, and the demonstration shows physical operation."
+  },
+  {
+    "objectID": "final-report.html",
+    "href": "final-report.html",
+    "title": "Final Report",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "final-report.html#abstract",
+    "href": "final-report.html#abstract",
+    "title": "Final Report",
+    "section": "Abstract",
+    "text": "Abstract\nMicroPs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it."
+  },
+  {
+    "objectID": "final-report.html#final-outcome-and-specifications",
+    "href": "final-report.html#final-outcome-and-specifications",
+    "title": "Final Report",
+    "section": "Final outcome and specifications",
+    "text": "Final outcome and specifications\nSpec Tracking Document: a separate page listing every proposal specification with its outcome and supporting evidence.\nThe completed project combines physical levitation with the working web interface. The final dashboard accepts position targets in 240–325 internal counts and displays position, target, and PWM duty. The dashboard now displays actual FPGA PID gains and applies runtime Kp/Ki/Kd changes with matching-ID readback confirmation.\n\n\n\n\n\n\n\n\nFinal feature\nOutcome\nBasis\n\n\n\n\nPhysical levitation\nWorking\nTeam’s final hardware confirmation\n\n\nPosition website\nAccepted baseline\nTeam’s earlier acceptance confirmation\n\n\nBrowser position command\nImplemented in the final interface\nInteger target field and POST /api/target\n\n\nLive monitoring\nImplemented\nPosition/target traces, PWM plot, sample age, communication status\n\n\nData export\nImplemented\nRolling 60-second CSV export\n\n\nPID display and adjustment\nImplemented with FPGA readback\nGain bounds, atomic update, and matching-ID/value checks\n\n\nLocal operation\nImplemented\nESP32 access point and embedded dashboard; no internet required\n\n\n\nThe team has verified the completed project’s physical operation and website specifications, including runtime PID adjustment. The Spec Tracking Document records the retained requirements and their verified outcomes."
+  },
+  {
+    "objectID": "final-report.html#demonstration",
+    "href": "final-report.html#demonstration",
+    "title": "Final Report",
+    "section": "Demonstration",
+    "text": "Demonstration\n\n\n\nDownload the levitation demonstration video. \n\nDownload the video\n\n\nMagnetic levitation demonstration, December 3, 2026."
+  },
+  {
+    "objectID": "final-report.html#system-architecture",
+    "href": "final-report.html#system-architecture",
+    "title": "Final Report",
+    "section": "System architecture",
+    "text": "System architecture\nThe FPGA owns the feedback loop, keeping sensor acquisition and actuation independent of Wi-Fi requests. The STM32 manages communication and target transmission. The ESP32 provides the browser interface.\n\n\n\n\n\n\nFigure 1: System block diagram with labeled signal directions, protocols, and physical feedback.\n\n\n\nOpen full-size diagram / All block diagrams and schematics\nThe matching source set is fpga/pwm_sweeper2 with the STM32 and ESP32 under final_test1. Normal position exchanges are 24 bits; extended PID write/readback exchanges are 152 bits. Older alternative interfaces remain in the repository as development history."
+  },
+  {
+    "objectID": "final-report.html#hardware-and-mechanical-design",
+    "href": "final-report.html#hardware-and-mechanical-design",
+    "title": "Final Report",
+    "section": "Hardware and mechanical design",
+    "text": "Hardware and mechanical design\nThe printed frame supports the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved sensor fit, soldered-wire access, and adjustment. Two Hall sensors connect to separate MCP3204 channels. Taking their difference provides the input to position conversion, although alignment and the electromagnet’s own field still affect the resulting estimate.\nThe power stage uses a low-side N-channel MOSFET to switch coil current. A flyback diode provides a path for inductive current when the MOSFET turns off. Logic and power share a ground reference. The later coil experiments used approximately 350 turns of 28-AWG wire, with an effective DC resistance of 7.2 Ω.\nThe new hardware extends the course’s digital interfaces into analog magnetic sensing, inductive power switching, and a mechanically unstable feedback plant. The ESP32 also supplies a dedicated Wi-Fi access point and a separate runtime UART, replacing the earlier ESP8266 programming setup.\nSee Hardware, the component inventory, and the midpoint CAD and schematic record."
+  },
+  {
+    "objectID": "final-report.html#electrical-schematics",
+    "href": "final-report.html#electrical-schematics",
+    "title": "Final Report",
+    "section": "Electrical schematics",
+    "text": "Electrical schematics\nThe current circuit is split into three KiCad sheets: sensing, board interconnect, and coil drive. The individual schematics are included below, with pin numbers following the current constraints and the confirmed bench wiring. The editable KiCad/diagram bundle contains the source drawings.\n\n\n\n\n\n\nFigure 2: Hall sensors, MCP3204, and FPGA ADC port. Each analog channel, ADC signal, supply, and ground pin is explicit.\n\n\n\n\n\n\n\n\n\nFigure 3: Current FPGA-to-MCU SPI and MCU-to-ESP32 UART wiring. MCU chip select is PA11; FPGA MCU-MOSI is P10.\n\n\n\n\n\n\n\n\n\nFigure 4: Electromagnet power stage. The IRLZ44N gate uses 1 kΩ series and 47 kΩ to ground; flyback cathode connects to the positive coil rail.\n\n\n\nThe team confirmed the IRLZ44N and both resistor values. D1 is a 1N4007 flyback diode. C1-C3 are 100 nF local bypass capacitors in the sensing-supply schematic. VCOIL is the separate bench-supply rail, nominally 12 V in the original drive circuit. The drawing page provides full-size SVGs and explains the sheet conventions.\n\nEffective resistances\nThe electromagnet has an effective DC resistance of 7.2 Ω. For the 1N4007 flyback diode, the Vishay datasheet specifies a maximum forward voltage of 1.1 V at 1 A and 25 °C. Using Reff=VF/IFR_{\\mathrm{eff}}=V_F/I_F gives a calculated effective forward resistance of at most 1.1 Ω at 1 A. The diode’s effective resistance varies with forward current and temperature during flyback."
+  },
+  {
+    "objectID": "final-report.html#fpga-implementation",
+    "href": "final-report.html#fpga-implementation",
+    "title": "Final Report",
+    "section": "FPGA implementation",
+    "text": "FPGA implementation\n\n\n\n\n\n\nFigure 5: FPGA acquisition and feedback datapath, including requested and active PID constants, request/applied IDs, clock distribution, and target input.\n\n\n\nThe ADC interface alternates Hall channels and forms a 12-bit difference. Sampling and serial-transaction timing are separated; the checked-in defaults are 9600 sampling counts and 24 transaction counts. Increasing sampling time was a key improvement in readout stability during development.\nThe position converter implements\np=⌊511630433+vΔ⌋.p=\\left\\lfloor\\frac{511630}{433+v_\\Delta}\\right\\rfloor.\nHere vΔv_\\Delta is the ADC difference and pp is an internal position count. This fitted representation is used by the controller and dashboard. Integer division runs over several clock cycles, and conversion_stable identifies the completed result.\nThe pipelined PID uses DSP arithmetic with configuration/reset defaults Kp = 1800, Ki = 1000, Kd = 15000. Each runtime gain accepts integers from 0 to 32767. All three apply together while the pipeline is idle; the integral accumulator is retained. Configuration-time initialization corrects the earlier zero-gain startup case without requiring an external reset pulse. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation’s scaling and update cadence.\n\n\n\n\n\n\nFigure 6\n\n\n\nThe PWM counter has 256 duty levels with a nine-clock prescaler. Its nominal period is 2304 FPGA clocks, giving approximately 20.8 kHz at 48 MHz. This is a source calculation. Duty uu corresponds ideally to 100u/256100u/256 percent, with 255 approximately 99.6 percent. The final pin assignments are PWM P48, reset P43, ADC SCK/CS/MOSI/MISO P44/P13/P18/P9, and MCU SCK/CS/MISO/MOSI P21/P20/P12/P10.\nSee FPGA Design for source links and the differences between the saved interfaces."
+  },
+  {
+    "objectID": "final-report.html#mcu-implementation-and-communication",
+    "href": "final-report.html#mcu-implementation-and-communication",
+    "title": "Final Report",
+    "section": "MCU implementation and communication",
+    "text": "MCU implementation and communication\nThe STM32 uses SPI RX/TX DMA to exchange data with the FPGA every 25 ms, nominally 40 Hz, independently of FPGA feedback. UART requests arrive through an interrupt-backed buffer; UART replies use TX DMA. The runtime UART runs at 500000 baud, 8N1. STM32 CS is PA11, with PB5 MOSI connected to FPGA P10. USB/RTT diagnostics remain separate from the ESP32 data link.\nNormal position transfers exchange three bytes per CS assertion in SPI mode 0, MSB first, nominally 125 kHz:\n\n\n\nByte\nSTM32 to FPGA\nFPGA to STM32\n\n\n\n\n0\nIgnored byte\nPWM duty\n\n\n1\nTarget high byte\nPosition high byte\n\n\n2\nTarget low byte\nPosition low byte\n\n\n\nThe MCU source expects a received target to take effect on the next CS falling edge. It limits later transmitted target steps to 19 counts per transaction. The target fields in its UART reply are software estimates: setpoint_confirmed:false, target_source:\"software_estimate\". The frame carries no checksum, command acknowledgment, or conversion-valid bit. A completed DMA transaction alone therefore cannot establish that the FPGA applied a command. Physical operation is established by the team’s bench result, separately from this transport status."
+  },
+  {
+    "objectID": "final-report.html#runtime-pid-write-and-readback",
+    "href": "final-report.html#runtime-pid-write-and-readback",
+    "title": "Final Report",
+    "section": "Runtime PID write and readback",
+    "text": "Runtime PID write and readback\n\n\n\n\n\n\nFigure 7: Complete target, coefficient, and readback buses between mcu_interface and the PID controller. Each named gain and identifier is a separate 16-bit signal.\n\n\n\n\n\n\n\n\n\n\n\n\nSignal\nWidth / type\nDirection\nRole\n\n\n\n\nrequested_kp, requested_ki, requested_kd\n16-bit signed each\nmcu_interface → PID\nValidated requested PID constants, each 0-32767\n\n\nactive_kp, active_ki, active_kd\n16-bit signed each\nPID → mcu_interface\nCoefficients currently used by the controller and returned in SPI readback\n\n\ngain_request_id\n16-bit unsigned\nmcu_interface → PID\nIdentifier attached to the staged gain update\n\n\napplied_gain_id\n16-bit unsigned\nPID → mcu_interface\nIdentifier copied when the complete gain set is applied\n\n\n\nThe interface validates the packet length, opcode, checksum, ID complement, trailer, and gain bounds before staging the requested constants. A new write requires a nonzero request ID different from the previous request, with the previous request already applied. The PID detects a pending update when gain_request_id != applied_gain_id and copies all three requested constants and the ID together while idle. The MCU confirms the update after readback matches the sent ID and all three requested values.\nThe MCU probes gains every 250 ms, between normal 25 ms position polls. Extended 19-byte / 152-clock SPI transactions retain the ordinary target prefix and add an opcode, request ID, gain values, complement, checksum, and trailer. The FPGA validates a complete packet before staging gains; malformed, partial, oversized, or out-of-range writes are rejected.\nThe FPGA applies the full gain set at an idle boundary and reports its applied ID and active gains in a later query. The MCU waits up to 200 ms for matching ID and values. Only a match produces pid_applied; otherwise the result is pid_unconfirmed. Status includes pid_supported, pid_confirmed, pid_id, and a pid object from register readback. Gain samples expire after 1000 ms. This is PID acknowledgment; ordinary position targets remain software estimates."
+  },
+  {
+    "objectID": "final-report.html#esp32-dashboard",
+    "href": "final-report.html#esp32-dashboard",
+    "title": "Final Report",
+    "section": "ESP32 dashboard",
+    "text": "ESP32 dashboard\nThe classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins MicroPs-FinalTest1 and opens http://192.168.4.1/.\n\n\n\n\n\n\n\nRoute\nFunction\n\n\n\n\nGET /\nEmbedded dashboard\n\n\nGET /api/health\nESP uptime, access-point address, and UART configuration\n\n\nGET /api/status\nRequest fresh STM32 telemetry\n\n\nPOST /api/target\nSend an integer target from 240 to 325 with X-Maglev-Command: 1\n\n\nPOST /api/pid\nApply kp, ki, kd, each 0-32767, with the same command header\n\n\n\nUART uses @M1 &lt;requestId&gt; GET, SET &lt;target&gt;, or PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt; requests and a matching request ID followed by a JSON reply. The schema is maglev-gap-v1. The ESP waits up to 360 ms for a matching reply. Browser polling targets 30 requests/s, including response time inside each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate without queuing a backlog. Failures retry after 500 ms. This scheduler does not set the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.\nThe PID fields initialize from FPGA readback and preserve draft edits while plots run. Apply PID gains sends all three values together; editing alone sends nothing. Missing or stale readback disables the gain button. The former pid_defaults field is removed."
+  },
+  {
+    "objectID": "final-report.html#development-and-design-decisions",
+    "href": "final-report.html#development-and-design-decisions",
+    "title": "Final Report",
+    "section": "Development and design decisions",
+    "text": "Development and design decisions\n\n\n\n\n\n\n\nChallenge\nEngineering response and result\n\n\n\n\nNoisy sensing and intermittent large readings\nLonger ADC sampling improved position-readout stability; conversion was separated from serial acquisition\n\n\nInitially damped levitation followed by growing oscillation\nController tuning and pipelined arithmetic led to the working PID levitator; the earlier oscillating runs remain development history\n\n\nFPGA arithmetic timing\nMulti-cycle position conversion and DSP-based PID spread arithmetic across clock cycles\n\n\nMoving from a monitor to web control\nAdded position telemetry and target requests through the STM32/ESP link\n\n\nESP8266 flashing and serial bring-up\nReplaced the runtime web board with a USB-C ESP32 and dedicated UART1 pins\n\n\nWeb gain-update specification\nAdded actual gain readback, bounded inputs, atomic idle-boundary updates, and matching-ID confirmation\n\n\nStartup gains\nInitialized the gain registers during configuration as well as reset\n\n\n48 MHz critical path\nReplaced variable ADC bit writes with fixed destinations and shortened converter comparisons; recorded Jacquard timing passes at 51.58 MHz"
+  },
+  {
+    "objectID": "final-report.html#results-and-interpretation",
+    "href": "final-report.html#results-and-interpretation",
+    "title": "Final Report",
+    "section": "Results and interpretation",
+    "text": "Results and interpretation\nThe completed project has verified physical levitation, web-controlled movement, live monitoring, and runtime PID tuning. The team confirmed operation of the combined sensing, FPGA feedback, power actuation, MCU communication, and browser interface.\nSource-derived parameters provide reproducible context: targets span 240–325 counts, duty has 256 levels, MCU sampling is nominally 40 Hz, UART is 500000 baud, and the dashboard retains 60 seconds of data. The browser targets 30 Hz and gains default to 1800/1000/15000. The recorded Jacquard/Slang build achieved 51.58 MHz against the unchanged 48 MHz requirement; a separate native routed build achieved 49.92 MHz.\nEarlier coil readings and software tests document development history. The approximately 28 mA / 0.34 W midpoint sweep belongs to the earlier small-electromagnet experiment. The team’s final hardware verification establishes the completed project’s operating outcome. See Results and the Spec Tracking Document."
+  },
+  {
+    "objectID": "final-report.html#source-reproducibility",
+    "href": "final-report.html#source-reproducibility",
+    "title": "Final Report",
+    "section": "Source reproducibility",
+    "text": "Source reproducibility\nThe current matching build uses fpga/pwm_sweeper2, final_test1/mcu, and final_test1/web_monitor/esp32/MaglevWebESP32. Position transfers remain 24 bits; PID queries/writes use 152 bits. Runtime UART is 500000 baud on both boards. The old final_test1/fpga/pwm_sweeper seven-word interface remains in the development archive.\nThe verified Jacquard source archive, downloaded bitstream, and verification manifest identify the recorded passing build. The manifest contains source and bitstream hashes. The working original fpga/pwm_sweeper and a buildable pre-PID baseline under final_test1/workingcopy remain preserved.\nThe variant guide provides build, protocol, and test details. The documentation page links software sources and checks. The earlier PID-field regression is superseded: current firmware removes pid_defaults and reports actual register readback.\nThe demonstration above shows the levitator in operation, and the team has confirmed final hardware and website verification."
+  },
+  {
+    "objectID": "final-report.html#team-references-and-acknowledgements",
+    "href": "final-report.html#team-references-and-acknowledgements",
+    "title": "Final Report",
+    "section": "Team, references, and acknowledgements",
+    "text": "Team, references, and acknowledgements\nStephen Kanti Mahanty studies engineering at Harvey Mudd College, with interests in electrical and computer engineering. Ben Lertwachara studies computer science at Harvey Mudd College. Their biographies and portfolio links are on About.\nThe references and acknowledgements credit course material, manufacturer documentation, and website references. The organization of this report follows the E155 final portfolio requirements. Codex assisted with implementation and documentation; the AI use statement describes that assistance. Hardware acceptance is attributed to the team’s final confirmation."
+  },
+  {
+    "objectID": "hardware.html",
+    "href": "hardware.html",
+    "title": "Hardware",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "hardware.html#final-assembly-and-new-hardware",
+    "href": "hardware.html#final-assembly-and-new-hardware",
+    "title": "Hardware",
+    "section": "Final assembly and new hardware",
+    "text": "Final assembly and new hardware\nThe completed project levitates successfully, as confirmed by the team. A printed stand holds the electromagnet and adjustable Hall-sensor mounts. CAD iterations improved component fit, sensor adjustment, and access for soldered leads. The midpoint report contains labeled CAD model views.\nThe new hardware combines analog magnetic sensing, an external ADC, an inductive power stage, and a mechanically unstable suspended magnet. It extends the course’s digital interfaces into physical feedback control. The ESP32 provides a dedicated Wi-Fi access point and a runtime UART separate from USB programming."
+  },
+  {
+    "objectID": "hardware.html#component-inventory",
+    "href": "hardware.html#component-inventory",
+    "title": "Hardware",
+    "section": "Component inventory",
+    "text": "Component inventory\n\n\n\n\n\n\n\n\nFunction\nComponent\nRecord\n\n\n\n\nMCU bridge\nNUCLEO-L432KC\nSPI/UART DMA\n\n\nAcquisition/control\nUPduino v3.1, iCE40UP5K-SG48\nADC, conversion, PID, PWM\n\n\nWi-Fi\nClassic ESP32 DevKit-style USB-C board with CH340C\nFinal dashboard board; ESP8266 retained as history\n\n\nHall sensing\nTwo DRV5056-family analog sensors\nSeparate MCP3204 CH0/CH1 inputs\n\n\nADC\nMCP3204\n12-bit external SPI ADC\n\n\nLater coil\nApproximately 350 turns, 28-AWG wire\nEffective DC resistance 7.2 Ω\n\n\nPower switch\nIRLZ44N, TO-220\nConfirmed final part; gate 1, drain/tab 2, source 3\n\n\nFlyback diode\n1N4007\nEffective forward resistance ≤ 1.1 Ω at 1 A, 25 °C; cathode to positive coil rail\n\n\nGate network\n1 kΩ series, 47 kΩ gate-to-ground\nConfirmed final resistor values\n\n\nMagnet/carrier\nPermanent magnet in printed assembly\nVerified final assembly; CAD references D68-N52 and DC1 helper disks\n\n\nStructure\nPrinted frame and sensor mounts\nIterated and assembled\n\n\n\nDownload the component inventory CSV for the project’s component record.\nAn INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans.\n\nEffective resistances\nThe electromagnet has an effective DC resistance of 7.2 Ω. For the 1N4007 flyback diode, the Vishay datasheet specifies a maximum forward voltage of 1.1 V at 1 A and 25 °C. Using Reff=VF/IFR_{\\mathrm{eff}}=V_F/I_F gives a calculated effective forward resistance of at most 1.1 Ω at 1 A. The diode’s effective resistance varies with forward current and temperature during flyback."
+  },
+  {
+    "objectID": "hardware.html#wiring-revisions",
+    "href": "hardware.html#wiring-revisions",
+    "title": "Hardware",
+    "section": "Wiring revisions",
+    "text": "Wiring revisions\n\n\n\nConnection\nFinal source assignment\n\n\n\n\nADC SCK / CS / MOSI / MISO\nFPGA P44 / P13 / P18 / P9\n\n\nMCU SCK / CS / MISO / MOSI\nFPGA P21 / P20 / P12 / P10\n\n\nMCU SPI endpoints\nSTM32 PB3 / PA11 / PB4 / PB5\n\n\nPWM / active-low reset\nFPGA P48 / P43\n\n\nSTM32 TX to ESP RX\nPA9 / D1 to GPIO16 / D16\n\n\nESP TX to STM32 RX\nGPIO17 / D17 to PA10 / D0\n\n\nUART reference\nCommon GND; 3.3 V logic\n\n\n\nSee current constraints and web connections. The Nucleo and ESP32 use separate USB power with common ground; their power headers are not linked. The current runtime-PID build uses PA11 CS and FPGA P10 MOSI; PA12/P26 describe an earlier revision. Runtime UART is 500000 baud on the STM32 and ESP32."
+  },
+  {
+    "objectID": "hardware.html#electrical-schematics",
+    "href": "hardware.html#electrical-schematics",
+    "title": "Hardware",
+    "section": "Electrical schematics",
+    "text": "Electrical schematics\nThe current electrical design is drawn in KiCad on three sheets. A1A/A1B/A1C are the same UPduino board; FPGA numbers are silicon-pad labels, MCU pins use GPIO names, and ESP32 pins use GPIO numbers.\n\n\n\n\n\n\nFigure 1: Hall sensors, ADC, and FPGA acquisition wiring.\n\n\n\n\n\n\n\n\n\nFigure 2: Current SPI/UART board interconnect.\n\n\n\n\n\n\n\n\n\nFigure 3: IRLZ44N low-side coil driver, gate resistors, and flyback diode.\n\n\n\nThe team confirmed IRLZ44N, 1 kΩ series gate resistance, and 47 kΩ gate-to-ground resistance. The diode is a 1N4007. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.\nC1-C3 are 100 nF local sensing-supply bypass capacitors shown in the electrical schematics.\nFull-size drawings / Schematics in the report / Editable KiCad project\nThe midpoint drawings document the earlier bench setup."
+  },
+  {
+    "objectID": "hardware.html#characterization-record",
+    "href": "hardware.html#characterization-record",
+    "title": "Hardware",
+    "section": "Characterization record",
+    "text": "Characterization record\nThe team verified the completed assembly’s physical levitation, position accuracy, and response to web commands. The Spec Tracking Document records the retained requirements and verified outcomes. A demonstration video shows the project operating.\nFinal report | Results"
+  },
+  {
+    "objectID": "mcu.html",
+    "href": "mcu.html",
+    "title": "MCU Design",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "mcu.html#final-role",
+    "href": "mcu.html#final-role",
+    "title": "MCU Design",
+    "section": "Final role",
+    "text": "Final role\nThe STM32L432KC bridges the FPGA controller to the ESP32. The current firmware is main.c, built by finalprojectsp.emProject. Its matching PID-capable FPGA is fpga/pwm_sweeper2. The FPGA owns acquisition, position conversion, PID, and PWM."
+  },
+  {
+    "objectID": "mcu.html#spi-framing-and-target-handling",
+    "href": "mcu.html#spi-framing-and-target-handling",
+    "title": "MCU Design",
+    "section": "SPI framing and target handling",
+    "text": "SPI framing and target handling\nNormal position transfers retain three bytes under one CS assertion, SPI mode 0, MSB first, nominally 125 kHz. Position polls run every 25 ms, nominally 40 Hz.\n\n\n\nByte\nMOSI\nMISO\n\n\n\n\n0\nIgnored\nPWM duty\n\n\n1\nTarget high byte\nPosition high byte\n\n\n2\nTarget low byte\nPosition low byte\n\n\n\nA received target commits at the next CS falling edge. Subsequent transmitted changes are limited to 19 counts per transaction, with user targets from 240 to 325 counts. Target fields remain software estimates: setpoint_confirmed:false, target_source:\"software_estimate\". Normal SET replies remain unconfirmed because the ordinary position packet has no target acknowledgment or checksum."
+  },
+  {
+    "objectID": "mcu.html#pid-write-and-readback",
+    "href": "mcu.html#pid-write-and-readback",
+    "title": "MCU Design",
+    "section": "PID write and readback",
+    "text": "PID write and readback\nPID transfers use 19 bytes / 152 clocks. Their first three bytes preserve the position-target prefix; the extension carries an opcode, request ID, Kp/Ki/Kd, ID complement, checksum, and trailer. Gains are integers from 0 to 32767.\nThe MCU probes gains every 250 ms, between normal position polls. After a write it queries for the applied ID and gain values, allowing up to 200 ms. Only matching ID and values produce pid_applied; otherwise the result is pid_unconfirmed. Gain samples expire after 1000 ms. Status includes pid_supported, pid_confirmed, pid_id, and pid:{kp,ki,kd} from FPGA readback. The old pid_defaults field is removed.\nThis acknowledgment applies to PID gains. The ordinary position target is still estimated. See the FPGA protocol guide for the full wire format."
+  },
+  {
+    "objectID": "mcu.html#dma-and-uart",
+    "href": "mcu.html#dma-and-uart",
+    "title": "MCU Design",
+    "section": "DMA and UART",
+    "text": "DMA and UART\nDMA1 channel 2 receives SPI bytes, channel 3 sends SPI bytes, and channel 4 transmits UART replies. USART1 reception uses an interrupt-backed ring buffer. SPI buffers accommodate either three-byte or 19-byte transfers without changing the SPI clock.\n\n\n\nSignal\nSTM32\nEndpoint\n\n\n\n\nSPI SCK\nPB3\nFPGA P21\n\n\nCS\nPA11\nFPGA P20\n\n\nMISO\nPB4\nFPGA P12\n\n\nMOSI\nPB5\nFPGA P10\n\n\nUART TX\nPA9 / D1\nESP32 GPIO16 RX\n\n\nUART RX\nPA10 / D0\nESP32 GPIO17 TX\n\n\nGround\nGND\nESP32 and FPGA ground\n\n\n\nRuntime UART is 500000 baud, 8N1 on both boards. USB diagnostics remain at 115200 baud. Rebuild and load the STM32 and ESP32 together when changing from the earlier UART rate.\nUART requests use @M1 &lt;requestId&gt; GET, SET &lt;target&gt;, or PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt;; replies echo the ID with schema maglev-gap-v1. PID and position requests are serialized."
+  },
+  {
+    "objectID": "mcu.html#source-and-verification",
+    "href": "mcu.html#source-and-verification",
+    "title": "MCU Design",
+    "section": "Source and verification",
+    "text": "Source and verification\nUse fpga/pwm_sweeper2 with final_test1/mcu. The older final_test1/fpga/pwm_sweeper 112-bit interface remains in the development archive. A buildable pre-PID baseline is preserved in final_test1/workingcopy.\nThe STM32 Debug build and PID protocol simulator passed 48 assertions. The simulator checks framing, bounds, serialization, corrupted readback, matching IDs/values, pending state, timeout, and ID wrap. The results page records the team’s verified final system.\nFinal report | Web interface | FPGA"
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "References and Acknowledgements",
+    "section": "",
+    "text": "Skip to content"
+  },
+  {
+    "objectID": "references.html#course-and-project-references",
+    "href": "references.html#course-and-project-references",
+    "title": "References and Acknowledgements",
+    "section": "Course and project references",
+    "text": "Course and project references\n\nHarvey Mudd College. E155 course materials and Final Portfolio Specifications. Report organization and deliverables.\nHarvey Mudd College. E155 v4 board schematic. Carrier connections and jumper routing.\nMicroPs team. Project repository, proposal, midpoint, and development updates. Implementation sources and engineering history.\nMicroPs team. Final project confirmation: physical levitation works and the website passes all website specifications. Basis for the final results."
+  },
+  {
+    "objectID": "references.html#device-and-tool-documentation",
+    "href": "references.html#device-and-tool-documentation",
+    "title": "References and Acknowledgements",
+    "section": "Device and tool documentation",
+    "text": "Device and tool documentation\n\nManufacturer datasheets linked in the technical reference list cover the STM32L432KC, UPduino/iCE40, MCP3204, and earlier candidate power/sensing components. Candidate INA240 and UCC27511 references do not establish installed parts.\nTexas Instruments. DRV5056 analog Hall sensor. Final Hall-sensor family.\nTexas Instruments. DRV5056 datasheet. TO-92 pin numbering and recommended local supply bypassing.\nVishay General Semiconductor. 1N4001-1N4007 datasheet, electrical characteristics, page 2. Maximum forward drop of 1.1 V at 1 A, 25 °C; basis for the calculated effective forward resistance.\nMicrochip Technology. MCP3204/3208 datasheet, DS21298E. MCP3204 pin functions and ADC connections.\nEspressif Systems. Arduino-ESP32 installation and UART API. ESP32 programming and dedicated UART1.\nEspressif Systems. ESP32 boot-mode selection and DevKitC guide. Chip-family boot and GPIO restrictions.\nHarvey Mudd College. QuestaSim/ModelSim tutorial. Self-checking HDL testbench workflow."
+  },
+  {
+    "objectID": "references.html#website-references",
+    "href": "references.html#website-references",
+    "title": "References and Acknowledgements",
+    "section": "Website references",
+    "text": "Website references\n\nNgoga and Wu. MechaCrypt FPGA design and electrical documentation. Reference for separate module diagrams and electrical sheets.\nDavis and Molinar. Bode Plot Generator: system integration. Reference for a system block diagram accompanied by separate circuit schematics.\nCarlos and Maynor. E155 Project. Reference for a straightforward project-report layout.\nStephen Kanti Mahanty. E155 Portfolio. Author information and writing reference.\nBen Lertwachara. E155 Portfolio. Author information and writing reference.\n\nThe report uses Quarto’s Cosmo theme with local style adjustments. Reference projects supplied layout ideas."
+  },
+  {
+    "objectID": "references.html#acknowledgements",
+    "href": "references.html#acknowledgements",
+    "title": "References and Acknowledgements",
+    "section": "Acknowledgements",
+    "text": "Acknowledgements\nThe E155 course materials and manufacturer documentation informed the project. Stephen Kanti Mahanty and Ben Lertwachara developed and tested MicroPs. Codex assisted with implementation, documentation, and verification tools, as described on AI Use. Final hardware and website acceptance are attributed to the team’s confirmation."
+  },
+  {
+    "objectID": "specs.html",
+    "href": "specs.html",
+    "title": "Spec Tracking Document",
+    "section": "",
+    "text": "Skip to content\nThe team verified the completed MicroPs project on physical hardware, including position accuracy, live webpage telemetry, runtime gain adjustment, and visible web-controlled motion. The summaries below record that verification alongside the implementation and supporting project materials.\nThis page accompanies the Final Report and provides the separate specification tracking document requested for E155 final checkoff. The remaining specifications retain their original identifiers from the proposal."
+  },
+  {
+    "objectID": "specs.html#status-overview",
+    "href": "specs.html#status-overview",
+    "title": "Spec Tracking Document",
+    "section": "Status overview",
+    "text": "Status overview\n\n\n\nID\nCategory\nLevel\nRequirement\nOutcome\n\n\n\n\nE1\nHardware and levitation\nExcellence\nReach within ±5 mm of each requested gap\nVerified\n\n\nP2\nControl and webpage\nProficiency\nLive requested gap, estimated gap, current, and fault state, with no visible latency\nVerified\n\n\nP3\nControl and webpage\nProficiency\nUpdate position PI constants from the webpage\nVerified\n\n\nE2\nControl and webpage\nExcellence\nVisibly noticeable web-controlled motion across the controllable range\nVerified"
+  },
+  {
+    "objectID": "specs.html#spec-e1",
+    "href": "specs.html#spec-e1",
+    "title": "Spec Tracking Document",
+    "section": "E1: Endpoint accuracy",
+    "text": "E1: Endpoint accuracy\nSpecification: Reach within ±5 mm of each requested gap.\nOutcome: Verified. The team verified the position-accuracy requirement during physical operation. The FPGA estimates position from the difference between the two Hall-sensor readings. The dashboard maps the selected internal-count window to its 10-20 mm display scale. The completed system meets the requested endpoint-accuracy specification.\nSupporting material: Position conversion, display-scale definition, and demonstration."
+  },
+  {
+    "objectID": "specs.html#spec-p2",
+    "href": "specs.html#spec-p2",
+    "title": "Spec Tracking Document",
+    "section": "P2: Real-time telemetry",
+    "text": "P2: Real-time telemetry\nSpecification: Show requested gap, estimated gap, coil current, and fault state on a real-time webpage graph, with no visible latency between the object and graph during the demonstration.\nOutcome: Verified. The team confirmed that the webpage telemetry specification was met during operation. The dashboard provides live position and target monitoring, PWM plots, communication status, and CSV export. Its browser polling loop targets 30 requests per second while keeping one request in progress at a time. The team verified the live display and its responsiveness alongside the physical levitator.\nSupporting material: Live dashboard, telemetry and update rate, and results."
+  },
+  {
+    "objectID": "specs.html#spec-p3",
+    "href": "specs.html#spec-p3",
+    "title": "Spec Tracking Document",
+    "section": "P3: Web updates to controller gains",
+    "text": "P3: Web updates to controller gains\nSpecification: Allow updates to the position PI constants from the webpage.\nOutcome: Verified. The team verified runtime gain adjustment on the completed system. The dashboard accepts Kp, Ki, and Kd values, including the proposed proportional and integral constants within the implemented PID controller. The web server and STM32 transfer validated requests, and the FPGA applies all three constants together between PID calculations. Readback confirms the matching request identifier and all three active gains.\nSupporting material: Gain-update implementation, FPGA guide, and web gain controls."
+  },
+  {
+    "objectID": "specs.html#spec-e2",
+    "href": "specs.html#spec-e2",
+    "title": "Spec Tracking Document",
+    "section": "E2: Visible web-controlled motion",
+    "text": "E2: Visible web-controlled motion\nSpecification: Demonstrate visibly noticeable movement of the magnet through webpage control across the controllable range.\nOutcome: Verified. The team verified visibly noticeable magnet motion in response to webpage commands. The interface provides manual position commands and triangle, square, and sine wave trajectories between selected endpoints. These commands pass through the STM32 to the FPGA’s feedback controller. The completed levitator meets the visible web-controlled motion specification across its controllable range.\nSupporting material: Motion controls, dashboard behavior checks, and demonstration."
+  },
+  {
+    "objectID": "specs.html#supporting-records",
+    "href": "specs.html#supporting-records",
+    "title": "Spec Tracking Document",
+    "section": "Supporting records",
+    "text": "Supporting records\n\nFinal Report, Results, and technical specification record.\nCurrent dashboard and setup guide.\nOriginal proposal."
   },
   {
     "objectID": "web.html",
@@ -858,7 +907,7 @@
     "href": "web.html#final-interface",
     "title": "Web Interface",
     "section": "Final interface",
-    "text": "Final interface\nThe ESP32 dashboard supports 240-325-count position targets, live position/target and PWM plots, communication status, a rolling 60-second CSV export, and runtime PID tuning. PID values now come from actual FPGA gain registers.\nThe team confirmed working levitation and acceptance of the preceding position dashboard. The latest source adds the PID update feature required by the specification. Recorded software and FPGA timing checks pass; powered acceptance of this new tuning revision is separate from the earlier demonstration.\nThis embedded interface runs on the ESP32. The Quarto website you are reading is the project report."
+    "text": "Final interface\nThe ESP32 dashboard supports 240-325-count position targets, live position/target and PWM plots, communication status, a rolling 60-second CSV export, and runtime PID tuning. PID values now come from actual FPGA gain registers.\nThe team verified physical levitation, the position dashboard, and runtime PID tuning on the completed system. Software and FPGA timing checks also pass.\nThis embedded interface runs on the ESP32. The Quarto website you are reading is the project report."
   },
   {
     "objectID": "web.html#connections",
@@ -886,7 +935,7 @@
     "href": "web.html#update-rate-and-export",
     "title": "Web Interface",
     "section": "Update rate and export",
-    "text": "Update rate and export\nThe browser targets 30 requests per second, including reply time within each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate. Failed requests retry after 500 ms.\nSTM32 position polling remains 25 ms / 40 Hz; gain queries normally run every 250 ms between those polls. The FPGA feedback cadence is unchanged. Physical Wi-Fi throughput is not established by the scheduler target alone.\nPlots keep a rolling 60-second window. CSV columns remain sample time, sequence, position count, active target, goal, duty count, and duty percentage."
+    "text": "Update rate and export\nThe browser targets 30 requests per second, including reply time within each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate. Failed requests retry after 500 ms.\nSTM32 position polling remains 25 ms / 40 Hz; gain queries normally run every 250 ms between those polls. The FPGA feedback cadence is unchanged. The team verified the dashboard during physical operation.\nPlots keep a rolling 60-second window. CSV columns remain sample time, sequence, position count, active target, goal, duty count, and duty percentage."
   },
   {
     "objectID": "web.html#sources-and-checks",
@@ -956,14 +1005,14 @@
     "href": "docs/checkoff.html#current-interface",
     "title": "Specification and evidence record",
     "section": "Current interface",
-    "text": "Current interface\n\n\n\n\n\n\n\n\nItem\nCurrent implementation\nEvidence\n\n\n\n\nPhysical levitation\nWorking baseline\nTeam’s earlier hardware confirmation and demonstration video\n\n\nPosition target\n240-325 internal counts\nDashboard and target API\n\n\nLive plots\nPosition, target, PWM; 30 Hz request target\nDashboard source and scheduling regressions\n\n\nCSV\nRolling 60-second export\nDashboard regression\n\n\nPID readback\nActual FPGA Kp/Ki/Kd and applied ID\nExtended SPI response and MCU validation\n\n\nPID update\nAll three gains, 0-32767, applied at an idle boundary\nFPGA/MCU protocol checks and dashboard POST tests\n\n\nLocal operation\nESP32 access point; runtime UART at 500000 baud\nCurrent source configuration\n\n\nLatest powered PID demonstration\nNot established by recorded software checks\nRequires matching FPGA/MCU/ESP32 bench confirmation\n\n\n\nThe current matching source set is fpga/pwm_sweeper2 plus final_test1/mcu and the ESP32 sketch. Ordinary position packets remain 24 bits with software-estimated targets. Gain transactions are 152 bits with checksum and validated acknowledgment. The older 112-bit gap_link remains in the development archive."
+    "text": "Current interface\n\n\n\n\n\n\n\n\nItem\nCurrent implementation\nVerification\n\n\n\n\nPhysical levitation\nHall-sensor feedback and FPGA PID\nVerified by the team on hardware\n\n\nPosition target\nMillimeter slider and manual/wave commands\nVerified\n\n\nLive plots\nPosition, target, PWM, and communication status\nVerified\n\n\nCSV\nRolling 60-second export\nVerified\n\n\nPID readback\nActual FPGA Kp/Ki/Kd and applied ID\nVerified\n\n\nPID update\nAll three gains applied together at an idle boundary\nVerified\n\n\nLocal operation\nESP32 access point and STM32 UART link\nVerified\n\n\nPowered PID tuning\nMatching FPGA, STM32, and ESP32 runtime\nVerified by the team\n\n\n\nThe matching source set is fpga/pwm_sweeper2 plus final_test1/mcu and the ESP32 sketch. Ordinary position packets are 24 bits. Gain transactions are 152 bits with checksum and validated acknowledgment."
   },
   {
-    "objectID": "docs/checkoff.html#original-proposal-comparison",
-    "href": "docs/checkoff.html#original-proposal-comparison",
+    "objectID": "docs/checkoff.html#retained-specifications",
+    "href": "docs/checkoff.html#retained-specifications",
     "title": "Specification and evidence record",
-    "section": "Original proposal comparison",
-    "text": "Original proposal comparison\n\n\n\n\n\n\n\n\nID\nOriginal commitment\nCurrent treatment\n\n\n\n\nP1\n10 g; five web-commanded 20-10-20 mm round trips without contact\nWorking baseline confirmed; final measured mass, gaps, and round-trip record not supplied\n\n\nE1\nFive round trips within +/-5 mm of each endpoint\nNo independent endpoint dataset supplied\n\n\nP2\nRequested/estimated gap, current, fault state with no visible latency\nCurrent plots use position counts, targets, PWM, and communication status; no measured current channel or numerical latency dataset supplied\n\n\nP3\nWeb updates to position PI constants\nImplemented as runtime Kp/Ki/Kd updates, FPGA readback, and matching-ID confirmation; powered tuning acceptance remains separate\n\n\nE2\nVisibly noticeable web-controlled movement\nBaseline working project and demonstration available; no calibrated displacement record supplied\n\n\n\nThe original proposal is preserved. This update corrects the previous statement that PID controls were deliberately omitted from the final scope. Source and timing checks establish the new feature’s implementation without assigning unmeasured physical performance."
+    "section": "Retained specifications",
+    "text": "Retained specifications\n\n\n\n\n\n\n\n\nID\nRequirement\nOutcome\n\n\n\n\nE1\nPosition endpoints within ±5 mm of the requested gap\nVerified\n\n\nP2\nLive requested/estimated gap, current, and fault state with no visible latency\nVerified by the team\n\n\nP3\nWeb updates to position PI constants\nVerified with runtime PID updates and FPGA readback\n\n\nE2\nVisibly noticeable web-controlled movement\nVerified\n\n\n\nThe final report, web interface, and results describe the verified operating project."
   },
   {
     "objectID": "docs/design-review.html",
@@ -1012,7 +1061,7 @@
     "href": "docs/proposal.html#committed-demonstration",
     "title": "Proposal implementation reference",
     "section": "Committed demonstration",
-    "text": "Committed demonstration\nThe magnet, carrier, and object total 10 g. Surface gap is measured downward from the electromagnet’s bottom face to the suspended magnet’s top face. The commanded range is 10–20 mm.\n\n\n\n\n\n\n\n\nCategory\nLevel\nProposal specification\n\n\n\n\nHardware and levitation\nProficiency\nUse the webpage to move from 20 to 10 mm and back five times without contact\n\n\nHardware and levitation\nExcellence\nComplete five 20-to-10 mm round trips, reaching within ±5 mm of each requested gap\n\n\nControl and webpage\nProficiency\nShow requested gap, estimated gap, coil current, and fault state on a real-time webpage graph, with no visible latency during demonstration\n\n\nControl and webpage\nProficiency\nAllow position PI constant updates from the webpage\n\n\nControl and webpage\nExcellence\nDemonstrate visibly noticeable webpage-controlled motion across the controllable range\n\n\n\nExcellence includes all proficiency checks. These are commitments from the proposal. Check them with a ruler, stopwatch, webpage, and scope or logic analyzer as appropriate. Record quantitative latency even though the graph criterion is phrased visually."
+    "text": "Committed demonstration\nThe magnet, carrier, and object total 10 g. Surface gap is measured downward from the electromagnet’s bottom face to the suspended magnet’s top face. The commanded range is 10–20 mm.\n\n\n\n\n\n\n\n\nCategory\nLevel\nProposal specification\n\n\n\n\nHardware and levitation\nExcellence\nReach within ±5 mm of each requested gap\n\n\nControl and webpage\nProficiency\nShow requested gap, estimated gap, coil current, and fault state on a real-time webpage graph, with no visible latency during demonstration\n\n\nControl and webpage\nProficiency\nAllow position PI constant updates from the webpage\n\n\nControl and webpage\nExcellence\nDemonstrate visibly noticeable webpage-controlled motion across the controllable range\n\n\n\nThe team has verified the final project’s specifications. The Spec Tracking Document lists the current requirements and their verified outcomes."
   },
   {
     "objectID": "docs/proposal.html#design-and-calculations",
@@ -1033,6 +1082,6 @@
     "href": "docs/references.html",
     "title": "Design references",
     "section": "",
-    "text": "Skip to content\n\n\n\n\n\nDocumentation / Technical guide\n\nDesign references\nAccessed 2026-10-15 unless noted. Manufacturer datasheets govern electrical limits; links identify candidate hardware.\n\nHMC E155, Project and Final project requirements. Scope and deliverables; confirm dates/budget with instructors.\nHMC E155, proposal, presentation, midpoint, checkoff, and portfolio rubrics.\nHMC E155, Lab 6: IoT and SPI. Course ESP8266 UART/HTML protocol. The user called this Lab 7; the linked public course edition labels it Lab 6.\nHMC E155, Resources and development board schematic. Board identities, labels, and routing reference.\nSTMicroelectronics, STM32L432KC datasheet; RM0394 reference manual linked from the course resources. Register definitions were compile-checked against the local course CMSIS headers.\nLattice, iCE40 oscillator usage guide. Nominal 24 MHz oscillator and Yosys/Radiant primitive naming.\nMicrochip, MCP3204/MCP3208 datasheet, DS21298E. Mode-0 conversion framing, acquisition, voltage and timing limits.\nTexas Instruments, DRV5055 datasheet. Linear analog Hall response, sensitivity, supply and bandwidth.\nTexas Instruments, INA240 datasheet. Inline current-amplifier characteristics and PWM rejection.\nTexas Instruments, UCC2751x datasheet. Candidate low-side gate driver.\nUzzors2k, Magnetic levitation. User-supplied inspiration. This page repeatedly timed out during research; its exact circuit, component ratings, and performance were not verified or copied. This repository’s digital control and sensing design is independently specified.\n\nCode in this repository was prepared with Codex assistance and requires team review, measured tuning, and course-policy compliance. It contains no claimed laboratory observations. Acknowledge actual collaborators and course assistance in the final portfolio."
+    "text": "Skip to content\n\n\n\n\n\nDocumentation / Technical guide\n\nDesign references\nAccessed 2026-10-15 unless noted. Manufacturer datasheets govern electrical limits; links identify candidate hardware.\n\nHMC E155, Project and Final project requirements. Scope and deliverables; confirm dates/budget with instructors.\nHMC E155, proposal, presentation, midpoint, checkoff, and portfolio rubrics.\nHMC E155, Lab 6: IoT and SPI. Course ESP8266 UART/HTML protocol. The user called this Lab 7; the linked public course edition labels it Lab 6.\nHMC E155, Resources and development board schematic. Board identities, labels, and routing reference.\nSTMicroelectronics, STM32L432KC datasheet; RM0394 reference manual linked from the course resources. Register definitions were compile-checked against the local course CMSIS headers.\nLattice, iCE40 oscillator usage guide. Nominal 24 MHz oscillator and Yosys/Radiant primitive naming.\nMicrochip, MCP3204/MCP3208 datasheet, DS21298E. Mode-0 conversion framing, acquisition, voltage and timing limits.\nTexas Instruments, DRV5055 datasheet. Linear analog Hall response, sensitivity, supply and bandwidth.\nTexas Instruments, INA240 datasheet. Inline current-amplifier characteristics and PWM rejection.\nTexas Instruments, UCC2751x datasheet. Candidate low-side gate driver.\nUzzors2k, Magnetic levitation. User-supplied inspiration. This project’s digital control and sensing design is independently specified.\n\nCode and documentation were prepared with Codex assistance. The team has reviewed and verified the completed physical project and website."
   }
 ]

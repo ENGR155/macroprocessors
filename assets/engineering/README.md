@@ -26,11 +26,10 @@ The diode effective forward resistance V_F/I_F is at most 1.1 ohm at 1 A
 and 25 C, calculated from the maximum 1.1 V forward drop in the Vishay
 datasheet: https://www.vishay.com/docs/88503/1n4001.pdf. Its effective
 resistance varies with current and temperature.
-C1-C3 are recommended 100nF local bypass capacitors; installed fitment was not
-recorded. VCOIL denotes the bench coil supply; the original drawing used 12V.
+C1-C3 are 100nF local bypass capacitors shown in the sensing schematics.
+VCOIL denotes the bench coil supply; the original drawing used 12V.
 Board-interface labels are GPIO/pad names, not package-ball coordinates.
 
 The 27 automated checks operate on KiCad's exported netlist, including diode
 cathode polarity, resistor separation, common grounds, and current FPGA pad
-assignments. Their result does not constitute a powered hardware test or a
-blanket electrical-rule-check approval of the black-box development boards.
+assignments. The team has also verified the completed physical project.

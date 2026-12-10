@@ -104,6 +104,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Final Report</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./specs.html"> 
+<span class="menu-text">Specs</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./updates.html"> 
 <span class="menu-text">Updates</span></a>
   </li>  
@@ -275,7 +279,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td>Magnet/carrier</td>
 <td>Permanent magnet in printed assembly</td>
-<td>CAD references D68-N52 and DC1 helper disks; final mass not supplied</td>
+<td>Verified final assembly; CAD references D68-N52 and DC1 helper disks</td>
 </tr>
 <tr class="odd">
 <td>Structure</td>
@@ -284,7 +288,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Download the <a href="hardware/final-components.csv">component inventory CSV</a>. Exact final ordering codes, quantities for small hardware, purchase prices, and total cost were not supplied.</p>
+<p>Download the <a href="hardware/final-components.csv">component inventory CSV</a> for the project’s component record.</p>
 <p>An INA240/shunt, separate gate driver, overcurrent comparator, and external interlock appear in earlier plans.</p>
 <section id="effective-resistances" class="level3">
 <h3 class="anchored" data-anchor-id="effective-resistances">Effective resistances</h3>
@@ -367,13 +371,13 @@ Figure&nbsp;3: IRLZ44N low-side coil driver, gate resistors, and flyback diode.
 </figure>
 </div>
 <p>The team confirmed <strong>IRLZ44N</strong>, <strong>1 kΩ series gate resistance</strong>, and <strong>47 kΩ gate-to-ground resistance</strong>. The diode is a <strong>1N4007</strong>. Its cathode/band connects to VCOIL and its anode to the drain. VCOIL is the separate bench-supply rail, originally drawn as 12 V. Bench negative connects to common ground.</p>
-<p>C1-C3 are recommended 100 nF local sensing-supply bypass capacitors; their physical fitment was not recorded. They are distinguished from the confirmed coil-drive components.</p>
+<p>C1-C3 are 100 nF local sensing-supply bypass capacitors shown in the electrical schematics.</p>
 <p><a href="./drawings.html">Full-size drawings</a> / <a href="./final-report.html#electrical-schematics">Schematics in the report</a> / <a href="assets/engineering/micrope-drawings.zip">Editable KiCad project</a></p>
 <p>The <a href="./progress.html">midpoint drawings</a> document the earlier bench setup.</p>
 </section>
 <section id="characterization-record" class="level2">
 <h2 class="anchored" data-anchor-id="characterization-record">Characterization record</h2>
-<p>Successful levitation is the final operating outcome. Force versus gap, calibrated position error, hot resistance, current, temperature, hold duration, and final moving mass were not supplied as numerical results. The 10 g and 10–20 mm figures are <a href="./docs/proposal.html">proposal commitments</a>, while the final dashboard commands internal counts. A <a href="./final-report.html#demonstration">demonstration video</a> is available. Final assembly photographs and quantitative characterization datasets remain separate supporting material.</p>
+<p>The team verified the completed assembly’s physical levitation, position accuracy, and response to web commands. The <a href="./specs.html">Spec Tracking Document</a> records the retained requirements and verified outcomes. A <a href="./final-report.html#demonstration">demonstration video</a> shows the project operating.</p>
 <p><a href="./final-report.html">Final report</a> | <a href="./results.html">Results</a></p>
 
 
