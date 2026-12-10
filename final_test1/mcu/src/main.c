@@ -1,4 +1,4 @@
-/* MicroPEs STM32L432KC application.
+/* MicroPs STM32L432KC application.
  * Exchanges 24-bit duty/position/setpoint transactions using SPI DMA.
  * MOSI: ignored byte, target high byte, target low byte.
  * MISO: duty byte, position high byte, position low byte.

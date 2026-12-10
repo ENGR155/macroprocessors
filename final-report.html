@@ -197,7 +197,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Final Report</h1>
-<p class="subtitle lead">MicroPEs: web-controlled magnetic levitation</p>
+<p class="subtitle lead">MicroPs: web-controlled magnetic levitation</p>
 </div>
 
 <div>
@@ -234,7 +234,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="abstract" class="level2">
 <h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
-<p>MicroPEs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it.</p>
+<p>MicroPs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it.</p>
 </section>
 <section id="final-outcome-and-specifications" class="level2">
 <h2 class="anchored" data-anchor-id="final-outcome-and-specifications">Final outcome and specifications</h2>
@@ -295,7 +295,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="demonstration" class="level2">
 <h2 class="anchored" data-anchor-id="demonstration">Demonstration</h2>
 <figure class="figure">
-<video controls="" playsinline="" preload="metadata" aria-label="MicroPEs magnetic levitation demonstration" style="display:block;width:100%;max-height:70vh;background:#111;">
+<video controls="" playsinline="" preload="metadata" aria-label="MicroPs magnetic levitation demonstration" style="display:block;width:100%;max-height:70vh;background:#111;">
 <source src="assets/video/levitation-demo.mp4" type="video/mp4">
 <a href="assets/video/levitation-demo.mp4">Download the levitation demonstration video</a>. </video>
 <p>
@@ -385,10 +385,10 @@ Figure&nbsp;5: FPGA acquisition and feedback datapath, including requested and a
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mn>511630</mn><mrow><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">p=\left\lfloor\frac{511630}{433+v_\Delta}\right\rfloor.</annotation></semantics></math></p>
 <p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><annotation encoding="application/x-tex">v_\Delta</annotation></semantics></math> is the ADC difference and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is an internal position count. This fitted representation is used by the controller and dashboard. Integer division runs over several clock cycles, and <code>conversion_stable</code> identifies the completed result.</p>
 <p>The pipelined PID uses DSP arithmetic with configuration/reset defaults <strong>Kp = 1800, Ki = 1000, Kd = 15000</strong>. Each runtime gain accepts integers from <strong>0 to 32767</strong>. All three apply together while the pipeline is idle; the integral accumulator is retained. Configuration-time initialization corrects the earlier zero-gain startup case without requiring an external reset pulse. The derivative is formed from error history in this revision. The result is scaled and bounded to an 8-bit duty command. These integer coefficients depend on the implementation’s scaling and update cadence.</p>
-<div id="fig-report-pid" class="quarto-float quarto-figure quarto-figure-center anchored" width="100%" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers.">
+<div id="fig-report-pid" class="quarto-float quarto-figure quarto-figure-center anchored" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers." width="100%">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-report-pid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="assets/engineering/PID_Block_2.png" id="fig-report-pid" class="img-fluid figure-img" style="width:100.0%" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers.">
+<img src="assets/engineering/PID_block.jpg" id="fig-report-pid" class="img-fluid figure-img" style="width:100.0%" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-report-pid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6
@@ -490,7 +490,7 @@ Figure&nbsp;7: Complete target, coefficient, and readback buses between mcu_inte
 </section>
 <section id="esp32-dashboard" class="level2">
 <h2 class="anchored" data-anchor-id="esp32-dashboard">ESP32 dashboard</h2>
-<p>The classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins <strong>MicroPEs-FinalTest1</strong> and opens <strong><a href="http://192.168.4.1/">http://192.168.4.1/</a></strong>.</p>
+<p>The classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins <strong>MicroPs-FinalTest1</strong> and opens <strong><a href="http://192.168.4.1/">http://192.168.4.1/</a></strong>.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">

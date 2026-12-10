@@ -256,7 +256,7 @@
     "href": "references.html#course-and-project-references",
     "title": "References and Acknowledgements",
     "section": "Course and project references",
-    "text": "Course and project references\n\nHarvey Mudd College. E155 course materials and Final Portfolio Specifications. Report organization and deliverables.\nHarvey Mudd College. E155 v4 board schematic. Carrier connections and jumper routing.\nMicroPEs team. Project repository, proposal, midpoint, and development updates. Implementation sources and engineering history.\nMicroPEs team. Final project confirmation: physical levitation works and the website passes all website specifications. Basis for the final results."
+    "text": "Course and project references\n\nHarvey Mudd College. E155 course materials and Final Portfolio Specifications. Report organization and deliverables.\nHarvey Mudd College. E155 v4 board schematic. Carrier connections and jumper routing.\nMicroPs team. Project repository, proposal, midpoint, and development updates. Implementation sources and engineering history.\nMicroPs team. Final project confirmation: physical levitation works and the website passes all website specifications. Basis for the final results."
   },
   {
     "objectID": "references.html#device-and-tool-documentation",
@@ -277,7 +277,7 @@
     "href": "references.html#acknowledgements",
     "title": "References and Acknowledgements",
     "section": "Acknowledgements",
-    "text": "Acknowledgements\nThe E155 course materials and manufacturer documentation informed the project. Stephen Kanti Mahanty and Ben Lertwachara developed and tested MicroPEs. Codex assisted with implementation, documentation, and verification tools, as described on AI Use. Final hardware and website acceptance are attributed to the team’s confirmation."
+    "text": "Acknowledgements\nThe E155 course materials and manufacturer documentation informed the project. Stephen Kanti Mahanty and Ben Lertwachara developed and tested MicroPs. Codex assisted with implementation, documentation, and verification tools, as described on AI Use. Final hardware and website acceptance are attributed to the team’s confirmation."
   },
   {
     "objectID": "mcu.html",
@@ -375,7 +375,7 @@
     "href": "final-report.html#abstract",
     "title": "Final Report",
     "section": "Abstract",
-    "text": "Abstract\nMicroPEs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it."
+    "text": "Abstract\nMicroPs suspends a permanent magnet beneath an electromagnet using Hall-sensor feedback. An UPduino iCE40UP5K FPGA reads an external MCP3204 ADC, converts the sensor difference into an internal position estimate, and runs a pipelined PID controller that drives the coil through a PWM-controlled MOSFET. An STM32L432KC bridges the controller to an ESP32, which serves a local dashboard for position commands, live plots, and CSV export. The team confirmed working physical levitation and the earlier position dashboard. The latest revision adds validated runtime PID tuning to meet the web gain-update requirement. This report describes the current implementation, recorded verification, and the development decisions that led to it."
   },
   {
     "objectID": "final-report.html#final-outcome-and-specifications",
@@ -438,7 +438,7 @@
     "href": "final-report.html#esp32-dashboard",
     "title": "Final Report",
     "section": "ESP32 dashboard",
-    "text": "ESP32 dashboard\nThe classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins MicroPEs-FinalTest1 and opens http://192.168.4.1/.\n\n\n\n\n\n\n\nRoute\nFunction\n\n\n\n\nGET /\nEmbedded dashboard\n\n\nGET /api/health\nESP uptime, access-point address, and UART configuration\n\n\nGET /api/status\nRequest fresh STM32 telemetry\n\n\nPOST /api/target\nSend an integer target from 240 to 325 with X-Maglev-Command: 1\n\n\nPOST /api/pid\nApply kp, ki, kd, each 0-32767, with the same command header\n\n\n\nUART uses @M1 &lt;requestId&gt; GET, SET &lt;target&gt;, or PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt; requests and a matching request ID followed by a JSON reply. The schema is maglev-gap-v1. The ESP waits up to 360 ms for a matching reply. Browser polling targets 30 requests/s, including response time inside each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate without queuing a backlog. Failures retry after 500 ms. This scheduler does not set the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.\nThe PID fields initialize from FPGA readback and preserve draft edits while plots run. Apply PID gains sends all three values together; editing alone sends nothing. Missing or stale readback disables the gain button. The former pid_defaults field is removed."
+    "text": "ESP32 dashboard\nThe classic ESP32 DevKit-style board is programmed directly over USB-C. Its USB serial interface runs at 115200 baud for startup diagnostics; UART1 connects GPIO16 RX and GPIO17 TX to the STM32. The browser joins MicroPs-FinalTest1 and opens http://192.168.4.1/.\n\n\n\n\n\n\n\nRoute\nFunction\n\n\n\n\nGET /\nEmbedded dashboard\n\n\nGET /api/health\nESP uptime, access-point address, and UART configuration\n\n\nGET /api/status\nRequest fresh STM32 telemetry\n\n\nPOST /api/target\nSend an integer target from 240 to 325 with X-Maglev-Command: 1\n\n\nPOST /api/pid\nApply kp, ki, kd, each 0-32767, with the same command header\n\n\n\nUART uses @M1 &lt;requestId&gt; GET, SET &lt;target&gt;, or PID &lt;kp&gt; &lt;ki&gt; &lt;kd&gt; requests and a matching request ID followed by a JSON reply. The schema is maglev-gap-v1. The ESP waits up to 360 ms for a matching reply. Browser polling targets 30 requests/s, including response time inside each approximately 33.3 ms interval. Only one request runs at a time; slow responses reduce the achieved rate without queuing a backlog. Failures retry after 500 ms. This scheduler does not set the feedback rate. The plots retain a 60-second window; CSV records timestamps, sequence, position, active target, goal, and duty.\nThe PID fields initialize from FPGA readback and preserve draft edits while plots run. Apply PID gains sends all three values together; editing alone sends nothing. Missing or stale readback disables the gain button. The former pid_defaults field is removed."
   },
   {
     "objectID": "final-report.html#development-and-design-decisions",
@@ -536,7 +536,7 @@
     "href": "about.html#the-project",
     "title": "About",
     "section": "The Project",
-    "text": "The Project\nMicroPEs is our ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirmed working levitation and the position dashboard; the latest source adds runtime PID tuning with FPGA readback and faster telemetry. The final report explains the result, and the system design describes each board’s role."
+    "text": "The Project\nMicroPs is our ENGR 155 project at Harvey Mudd College. The STM32L432KC, UPduino iCE40UP5K, and ESP32 combine magnetic levitation with local web control. The team confirmed working levitation and the position dashboard; the latest source adds runtime PID tuning with FPGA readback and faster telemetry. The final report explains the result, and the system design describes each board’s role."
   },
   {
     "objectID": "about.html#authors",
@@ -872,7 +872,7 @@
     "href": "web.html#operation",
     "title": "Web Interface",
     "section": "Operation",
-    "text": "Operation\n\nLoad fpga/pwm_sweeper2, build/download the STM32 project, and upload MaglevWebESP32.ino with its adjacent server. The variant guide identifies the matching files.\nJoin MicroPEs-FinalTest1 using the source’s initial password MicroPEs155, then open http://192.168.4.1/.\nCheck position, PWM, and freshness. Enter a target from 240 to 325 and press Set and hold. Targets use internal position counts.\nWait for FPGA gains readback. Configuration/reset defaults are 1800 / 1000 / 15000.\nEdit Kp/Ki/Kd as integers from 0 to 32767, then press Apply PID gains. Editing alone sends nothing. Success requires matching FPGA request ID and readback values for all three gains.\nExport CSV to retain the plot window.\n\nGain editing is disabled when readback is missing, stale, or unsupported. Draft inputs remain intact while plots update. Gains apply together between PID calculations, retain the integral accumulator, and return to defaults on reset.\nA position target remains a software estimate without FPGA target acknowledgment. The PID update has its own validated acknowledgment; the two status meanings are distinct."
+    "text": "Operation\n\nLoad fpga/pwm_sweeper2, build/download the STM32 project, and upload MaglevWebESP32.ino with its adjacent server. The variant guide identifies the matching files.\nJoin MicroPs-FinalTest1 using the source’s initial password MicroPs155, then open http://192.168.4.1/.\nCheck position, PWM, and freshness. Enter a target from 240 to 325 and press Set and hold. Targets use internal position counts.\nWait for FPGA gains readback. Configuration/reset defaults are 1800 / 1000 / 15000.\nEdit Kp/Ki/Kd as integers from 0 to 32767, then press Apply PID gains. Editing alone sends nothing. Success requires matching FPGA request ID and readback values for all three gains.\nExport CSV to retain the plot window.\n\nGain editing is disabled when readback is missing, stale, or unsupported. Draft inputs remain intact while plots update. Gains apply together between PID calculations, retain the integral accumulator, and return to defaults on reset.\nA position target remains a software estimate without FPGA target acknowledgment. The PID update has its own validated acknowledgment; the two status meanings are distinct."
   },
   {
     "objectID": "web.html#api-and-telemetry",

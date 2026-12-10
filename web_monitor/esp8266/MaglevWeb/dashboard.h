@@ -7,7 +7,7 @@ static const char maglev_dashboard[] PROGMEM = R"MAGLEV(<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MicroPEs | PWM Monitor</title>
+<title>MicroPs | PWM Monitor</title>
 <style>
 :root { font: 16px system-ui, sans-serif; color: #142f3e; background: #edf2f4; }
 * { box-sizing: border-box; }
@@ -33,7 +33,7 @@ footer { font-size: .8rem; margin-top: 16px; }
 </head>
 <body>
 <header>
-  <div><h1>MicroPEs</h1><p>Magnetic levitation monitor</p></div>
+  <div><h1>MicroPs</h1><p>Magnetic levitation monitor</p></div>
   <span id="connection" class="badge" role="status">Connecting</span>
 </header>
 <div class="cards">

@@ -1,4 +1,4 @@
-# MicroPEs live PWM monitor
+# MicroPs live PWM monitor
 
 The ESP8266 hosts the dashboard on its Wi-Fi network. The STM32 reads the FPGA over SPI and answers UART requests for PWM telemetry. The browser plots 60 seconds of controller duty, shows the sample age, and exports the plotted points as CSV. The page loads from ESP flash even if the STM32 is disconnected.
 
@@ -34,7 +34,7 @@ Keep the existing ADC and PWM wiring and the three SPI connections below. Leave 
 ## Run it
 
 1. Start with coil power disconnected and the working FPGA sensing bitstream loaded. Build and download [`mcu/finalprojectsp.emProject`](../mcu/finalprojectsp.emProject) in SEGGER. The [`maglev_web.emProject`](../mcu/maglev_web.emProject) project also builds the same [`main.c`](../mcu/src/main.c).
-2. Join **`MicroPEs-Maglev`** using **`MicroPEs155`**. The network name and password are in `esp8266/MaglevWeb/web_server.cpp`.
+2. Join **`MicroPs-Maglev`** using **`MicroPs155`**. The network name and password are in `esp8266/MaglevWeb/web_server.cpp`.
 3. Open **http://192.168.4.1/**. Compare the PWM count on the page with `fpga_word` in the debugger. If the dashboard reports a UART timeout, check that the updated STM32 application is running and verify TX, RX, and ground.
 
 Opening **http://192.168.4.1/api/status** directly requests a fresh telemetry snapshot as JSON. For an offline preview, open the local `dashboard.html` with `?demo=1` appended to its URL. The page labels demo data as simulated.

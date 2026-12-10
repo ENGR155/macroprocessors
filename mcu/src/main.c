@@ -1,4 +1,4 @@
-/* MicroPEs STM32L432KC application.
+/* MicroPs STM32L432KC application.
  * Reads the FPGA's 8-bit PID duty value in a 16-bit SPI frame using DMA1.
  * DMA1 also sends telemetry over USART1 to the ESP8266.
  */

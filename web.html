@@ -299,7 +299,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="operation">Operation</h2>
 <ol type="1">
 <li>Load <strong>fpga/pwm_sweeper2</strong>, build/download <a href="final_test1/mcu/finalprojectsp.emProject">the STM32 project</a>, and upload <a href="final_test1/web_monitor/esp32/MaglevWebESP32/MaglevWebESP32.ino">MaglevWebESP32.ino</a> with its adjacent <a href="final_test1/web_monitor/esp32/MaglevWebESP32/web_server.cpp">server</a>. The <a href="fpga/pwm_sweeper2/README.md">variant guide</a> identifies the matching files.</li>
-<li>Join <strong>MicroPEs-FinalTest1</strong> using the source’s initial password <strong>MicroPEs155</strong>, then open <a href="http://192.168.4.1/">http://192.168.4.1/</a>.</li>
+<li>Join <strong>MicroPs-FinalTest1</strong> using the source’s initial password <strong>MicroPs155</strong>, then open <a href="http://192.168.4.1/">http://192.168.4.1/</a>.</li>
 <li>Check position, PWM, and freshness. Enter a target from 240 to 325 and press <strong>Set and hold</strong>. Targets use internal position counts.</li>
 <li>Wait for <strong>FPGA gains</strong> readback. Configuration/reset defaults are <strong>1800 / 1000 / 15000</strong>.</li>
 <li>Edit Kp/Ki/Kd as integers from <strong>0 to 32767</strong>, then press <strong>Apply PID gains</strong>. Editing alone sends nothing. Success requires matching FPGA request ID and readback values for all three gains.</li>

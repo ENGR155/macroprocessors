@@ -1,4 +1,4 @@
-# MicroPEs engineering drawing set
+# MicroPs engineering drawing set
 
 Open `kicad/micrope-schematics.kicad_pro` in KiCad 10. The top schematic contains
 three child sheets: sensing, digital interconnect, and electromagnet drive.

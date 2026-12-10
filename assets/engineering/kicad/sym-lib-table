@@ -1,4 +1,4 @@
-(sym_lib_table (lib (name "MicroPEs") (type "KiCad") (uri "${KIPRJMOD}/MicroPEs.kicad_sym") (options "") (descr "Project-local drawing symbols"))
+(sym_lib_table (lib (name "MicroPs") (type "KiCad") (uri "${KIPRJMOD}/MicroPs.kicad_sym") (options "") (descr "Project-local drawing symbols"))
 (lib (name "power") (type "KiCad") (uri "${KIPRJMOD}/power.kicad_sym") (options "") (descr "Project-local drawing symbols"))
 (lib (name "Device") (type "KiCad") (uri "${KIPRJMOD}/Device.kicad_sym") (options "") (descr "Project-local drawing symbols"))
 (lib (name "Transistor_FET") (type "KiCad") (uri "${KIPRJMOD}/Transistor_FET.kicad_sym") (options "") (descr "Project-local drawing symbols")))

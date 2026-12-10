@@ -12,7 +12,7 @@ fs.mkdirSync(cad,{recursive:true});
 const localBuild=path.join(root,'build','engineering');
 fs.mkdirSync(localBuild,{recursive:true});
 let idCounter=0;
-const uuid=()=>{const h=createHash('sha256').update('MicroPEs-engineering-'+idCounter++).digest('hex');return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;}, q=s=>JSON.stringify(String(s));
+const uuid=()=>{const h=createHash('sha256').update('MicroPs-engineering-'+idCounter++).digest('hex');return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`;}, q=s=>JSON.stringify(String(s));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
 class Drawing {
@@ -22,11 +22,11 @@ class Drawing {
   box(x,y,w,h,lines){this.rect(x,y,w,h);lines.forEach((s,i)=>this.text(x+w/2,y+h/2+(i-(lines.length-1)/2)*30+7,s,Math.min(i?20:24,(w-24)/(s.length*0.57)),i===0,'middle'));}
   line(pts,{color='#303841',arrow=true,both=false,dash=false,width=2}={}){this.a.push(`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${arrow?'marker-end="url(#arr)"':''} ${both?'marker-start="url(#arr)"':''} ${dash?'stroke-dasharray="9 6"':''}/>`);}
   dot(x,y,color='#303841'){this.a.push(`<circle cx="${x}" cy="${y}" r="4" fill="${color}"/>`);}
-  save(){this.line([[40,this.h-60],[this.w-40,this.h-60]],{arrow:false});this.text(40,this.h-26,'MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155',17);this.text(this.w-40,this.h-26,'Current source: fpga/pwm_sweeper2 + final_test1',17,false,'end');this.a.push('</svg>');fs.writeFileSync(path.join(out,this.name+'.svg'),this.a.join('\n'));}
+  save(){this.line([[40,this.h-60],[this.w-40,this.h-60]],{arrow:false});this.text(40,this.h-26,'MicroPs | Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155',17);this.text(this.w-40,this.h-26,'Current source: fpga/pwm_sweeper2 + final_test1',17,false,'end');this.a.push('</svg>');fs.writeFileSync(path.join(out,this.name+'.svg'),this.a.join('\n'));}
 }
 
 {
- const d=new Drawing('system-block',1740,1000,'MicroPEs — system block diagram','Signal directions and ownership; pin-level wiring is shown on schematic sheets 1–3.');
+ const d=new Drawing('system-block',1740,1000,'MicroPs — system block diagram','Signal directions and ownership; pin-level wiring is shown on schematic sheets 1–3.');
  d.box(45,210,210,150,['Hall sensors','DRV5056 × 2','Analog outputs']);
  d.box(360,210,220,150,['MCP3204','12-bit ADC','CH0 / CH1']);
  d.box(735,185,280,200,['UPduino v3.1','iCE40UP5K','Acquisition / position','PID / PWM']);
@@ -106,7 +106,7 @@ function stock(lib,name){const key=lib+':'+name;if(cache.has(key))return cache.g
 function prop(name,value,x,y,hide=false,angle=0){return `(property ${q(name)} ${q(value)} (at ${x} ${y} ${angle}) (effects (font (size 1.7 1.7))${hide?' (hide yes)':''}))`;}
 const fx='(effects (font (size 1.6 1.6)))';
 function pin(n,name,type,x,y,ang){return `(pin ${type} line (at ${x} ${-y} ${ang}) (length 5.08) (name ${q(name)} (effects (font (size 1.55 1.55)))) (number ${q(n)} (effects (font (size 1.35 1.35)))))`;}
-function custom(name,units){return `(symbol ${q('MicroPEs:'+name)} (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+function custom(name,units){return `(symbol ${q('MicroPs:'+name)} (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
  ${prop('Reference','U',0,0)} ${prop('Value',name,0,0)}
  ${units.map((u,i)=>`(symbol ${q(name+'_'+(i+1)+'_1')} (rectangle (start ${-u.w/2} ${u.h/2}) (end ${u.w/2} ${-u.h/2}) (stroke (width 0.254) (type default)) (fill (type background))) ${u.pins.join(' ')})`).join('\n')})`;}
 const left=(n,s,y,w,type='input')=>pin(n,s,type,-w/2-5.08,y,0);
@@ -128,7 +128,7 @@ class Sheet{
  label(x,y,t,ang=0){this.els.push(`(global_label ${q(t)} (shape bidirectional) (at ${x} ${y} ${ang}) (effects (font (size 1.6 1.6)) (justify left)) (uuid ${uuid()}) ${prop('Intersheetrefs','${INTERSHEET_REFS}',x,y,true)})`);}
  nc(p){this.els.push(`(no_connect (at ${p.join(' ')}) (uuid ${uuid()}))`);}
  part(libid,ref,value,x,y,angle=0,unit=1){
-  const own=libid.startsWith('MicroPEs:')?({UPduino:upduino,DRV5056_TO92:hall,MCP3204:adc,NUCLEO_L432KC:stm,ESP32_DEVKIT:esp})[libid.split(':')[1]]:null;
+  const own=libid.startsWith('MicroPs:')?({UPduino:upduino,DRV5056_TO92:hall,MCP3204:adc,NUCLEO_L432KC:stm,ESP32_DEVKIT:esp})[libid.split(':')[1]]:null;
   let lib=own?parse(own):stock(...libid.split(':'));
   this.addlib(libid,own||rawcache.get(libid));const ps=[];for(const item of lib){if(Array.isArray(item)&&item[0]==='symbol'&&(item[1].endsWith('_'+unit+'_1')||item[1].endsWith('_0_1')||item[1].endsWith('_0_0'))){for(const p of item){if(Array.isArray(p)&&p[0]==='pin'){const at=p.find(a=>Array.isArray(a)&&a[0]==='at');const num=p.find(a=>Array.isArray(a)&&a[0]==='number')[1];const a=angle*Math.PI/180,lx=+at[1],ly=+at[2];const xy=[+(x+Math.cos(a)*lx-Math.sin(a)*ly).toFixed(4),+(y-Math.sin(a)*lx-Math.cos(a)*ly).toFixed(4)];this.pins.set(ref+':'+num,xy);ps.push(`(pin ${q(num)} (uuid ${uuid()}))`);}}}}
   const hidden=libid.startsWith('power:');let rx=x,ry=y-8,vx=x,vy=y-5;
@@ -139,15 +139,15 @@ class Sheet{
  }
  supply(p,net,dy=-6){this.wire(p,[p[0],p[1]+dy]);if(net==='+3V3')this.part('power:+3V3','#PWR'+this.index+this.els.length,'+3V3',p[0],p[1]+dy);else this.label(p[0],p[1]+dy,net,0);}
  ground(p){this.wire(p,[p[0],p[1]+5]);this.part('power:GND','#PWR'+this.index+this.els.length,'GND',p[0],p[1]+5);}
- save(){const text=`(kicad_sch (version 20250114) (generator "eeschema") (uuid ${this.id}) (paper "A4") (title_block (title ${q(this.title)}) (date "2026-12-07") (rev "1.0") (company "MicroPEs | Stephen Kanti Mahanty and Ben Lertwachara") (comment 1 "ENGR 155 | Board pin names shown; development-board internals omitted")) (lib_symbols ${[...this.libs.values()].join('\n')}) ${this.els.join('\n')})`;fs.writeFileSync(path.join(cad,this.name+'.kicad_sch'),text);}
+ save(){const text=`(kicad_sch (version 20250114) (generator "eeschema") (uuid ${this.id}) (paper "A4") (title_block (title ${q(this.title)}) (date "2026-12-07") (rev "1.0") (company "MicroPs | Stephen Kanti Mahanty and Ben Lertwachara") (comment 1 "ENGR 155 | Board pin names shown; development-board internals omitted")) (lib_symbols ${[...this.libs.values()].join('\n')}) ${this.els.join('\n')})`;fs.writeFileSync(path.join(cad,this.name+'.kicad_sch'),text);}
 }
 {
- const s=new Sheet('sensing','MicroPEs — Hall sensing and ADC',1);
+ const s=new Sheet('sensing','MicroPs — Hall sensing and ADC',1);
  s.text(17,18,'SHEET 1 — HALL SENSORS / MCP3204 / FPGA ADC PORT',2.8);
- const h1=s.part('MicroPEs:DRV5056_TO92','U1','DRV5056 / TO-92',48,65);
- const h2=s.part('MicroPEs:DRV5056_TO92','U2','DRV5056 / TO-92',48,112);
- const a=s.part('MicroPEs:MCP3204','U3','MCP3204 / PDIP-14',137,83);
- const f=s.part('MicroPEs:UPduino','A1','UPduino v3.1 / ADC',237,83,0,1);
+ const h1=s.part('MicroPs:DRV5056_TO92','U1','DRV5056 / TO-92',48,65);
+ const h2=s.part('MicroPs:DRV5056_TO92','U2','DRV5056 / TO-92',48,112);
+ const a=s.part('MicroPs:MCP3204','U3','MCP3204 / PDIP-14',137,83);
+ const f=s.part('MicroPs:UPduino','A1','UPduino v3.1 / ADC',237,83,0,1);
  s.wire(h1('3'),a('1'));s.label(84,65,'HALL_A');
  s.wire(h2('3'),[91,h2('3')[1]],[91,a('2')[1]],a('2'));s.label(72,112,'HALL_B');
  s.supply(h1('1'),'+3V3');s.ground(h1('2'));
@@ -162,11 +162,11 @@ class Sheet{
  s.text(17,183,'CH2 / CH3 unused; pins 5 / 6 are NC. VDD and VREF use the +3V3 logic rail.',1.7);s.save();
 }
 {
- const s=new Sheet('digital','MicroPEs — FPGA, MCU, and ESP32 interconnect',2);
+ const s=new Sheet('digital','MicroPs — FPGA, MCU, and ESP32 interconnect',2);
  s.text(17,18,'SHEET 2 — SPI / UART / DEVELOPMENT-BOARD POWER',2.8);
- const f=s.part('MicroPEs:UPduino','A1','UPduino v3.1 / MCU SPI',47,83,0,2);
- const m=s.part('MicroPEs:NUCLEO_L432KC','A2','NUCLEO-L432KC',141,83);
- const e=s.part('MicroPEs:ESP32_DEVKIT','A3','ESP32 DevKit / USB-C',245,83);
+ const f=s.part('MicroPs:UPduino','A1','UPduino v3.1 / MCU SPI',47,83,0,2);
+ const m=s.part('MicroPs:NUCLEO_L432KC','A2','NUCLEO-L432KC',141,83);
+ const e=s.part('MicroPs:ESP32_DEVKIT','A3','ESP32 DevKit / USB-C',245,83);
  for(const [fp,mp,label]of[['21','PB3','SPI_SCK'],['20','PA11','SPI_CS_n'],['12','PB4','SPI_MISO'],['10','PB5','SPI_MOSI']]){s.wire(f(fp),m(mp));s.text(77,f(fp)[1]-2,label,1.7);}
  s.wire(m('PA9'),e('16'));s.text(182,70,'MCU_TX → ESP_RX',1.6);
  s.wire(e('17'),m('PA10'));s.text(182,90,'ESP_TX → MCU_RX',1.6);
@@ -179,9 +179,9 @@ class Sheet{
  s.text(19,180,'FPGA numbers are silicon-pad labels from pins.pcf; ESP32 numbers are GPIO labels.',1.7);s.save();
 }
 {
- const s=new Sheet('power','MicroPEs — electromagnet PWM drive',3);
+ const s=new Sheet('power','MicroPs — electromagnet PWM drive',3);
  s.text(17,18,'SHEET 3 — ELECTROMAGNET / MOSFET / FLYBACK',2.8);
- const f=s.part('MicroPEs:UPduino','A1','UPduino v3.1 / PWM',48,91,0,3);
+ const f=s.part('MicroPs:UPduino','A1','UPduino v3.1 / PWM',48,91,0,3);
  const r=s.part('Device:R','R1','1k',111,91,90);
  const q1=s.part('Transistor_FET:Q_NMOS_GDS','Q1','IRLZ44N',182,91);
  const pd=s.part('Device:R','R2','47k',145,120);
@@ -202,10 +202,10 @@ class Sheet{
 }
 // Native hierarchical project: global net labels join the three drawing sheets.
 const sheetBlocks=Object.entries(sheetids).map(([name,id],i)=>`(sheet (at ${40+i*80} 70) (size 65 35) (fields_autoplaced yes) (stroke (width 0.254) (type default)) (fill (color 0 0 0 0)) (uuid ${id}) (property "Sheetname" ${q(name)} (at ${40+i*80} 69 0) ${fx}) (property "Sheetfile" ${q(name+'.kicad_sch')} (at ${40+i*80} 106 0) ${fx}) (instances (project "micrope-schematics" (path "/${rootid}" (page ${q(i+2)})))))`).join('\n');
-fs.writeFileSync(path.join(cad,'micrope-schematics.kicad_sch'),`(kicad_sch (version 20250114) (generator "eeschema") (uuid ${rootid}) (paper "A4") (title_block (title "MicroPEs — electrical schematic set") (date "2026-12-07") (rev "1.0") (company "Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155")) (lib_symbols) (text "MicroPEs — electrical schematic set" (at 30 30 0) (effects (font (size 3 3)) (justify left)) (uuid ${uuid()})) (text "Global labels connect matching nets across sheets. Board internal circuits are omitted." (at 30 45 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid ${uuid()})) ${sheetBlocks} (sheet_instances (path "/" (page "1"))))`);
+fs.writeFileSync(path.join(cad,'micrope-schematics.kicad_sch'),`(kicad_sch (version 20250114) (generator "eeschema") (uuid ${rootid}) (paper "A4") (title_block (title "MicroPs — electrical schematic set") (date "2026-12-07") (rev "1.0") (company "Stephen Kanti Mahanty and Ben Lertwachara | ENGR 155")) (lib_symbols) (text "MicroPs — electrical schematic set" (at 30 30 0) (effects (font (size 3 3)) (justify left)) (uuid ${uuid()})) (text "Global labels connect matching nets across sheets. Board internal circuits are omitted." (at 30 45 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid ${uuid()})) ${sheetBlocks} (sheet_instances (path "/" (page "1"))))`);
 const cli=process.env.KICAD_CLI||'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe';
 // Include editable project-local libraries, in addition to cached schematic symbols.
-const localLibraries=new Map([['MicroPEs',[upduino,hall,adc,stm,esp].map(s=>s.replace('(symbol "MicroPEs:','(symbol "'))]]);
+const localLibraries=new Map([['MicroPs',[upduino,hall,adc,stm,esp].map(s=>s.replace('(symbol "MicroPs:','(symbol "'))]]);
 for(const [id,raw]of rawcache){const [lib,name]=id.split(':');if(!localLibraries.has(lib))localLibraries.set(lib,[]);localLibraries.get(lib).push(raw.replace('(symbol '+q(id),'(symbol '+q(name)));}
 for(const [lib,defs]of localLibraries)fs.writeFileSync(path.join(cad,lib+'.kicad_sym'),`(kicad_symbol_lib (version 20241209) (generator "kicad_symbol_editor") ${defs.join('\n')})`);
 fs.writeFileSync(path.join(cad,'sym-lib-table'),`(sym_lib_table ${[...localLibraries.keys()].map(lib=>`(lib (name ${q(lib)}) (type "KiCad") (uri ${q('${KIPRJMOD}/'+lib+'.kicad_sym')}) (options "") (descr "Project-local drawing symbols"))`).join('\n')})`);

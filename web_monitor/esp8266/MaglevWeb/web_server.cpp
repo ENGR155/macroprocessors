@@ -6,8 +6,8 @@
 namespace {
 constexpr uint32_t baud = 125000;
 constexpr uint32_t replyTimeoutMs = 180;
-constexpr char ssid[] = "MicroPEs-Maglev";
-constexpr char password[] = "MicroPEs155";
+constexpr char ssid[] = "MicroPs-Maglev";
+constexpr char password[] = "MicroPs155";
 
 ESP8266WebServer server(80);
 uint32_t nextRequestId;
