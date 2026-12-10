@@ -229,14 +229,24 @@ Figure&nbsp;1: System-level signal flow. Digital protocols and frame widths are 
 <div id="fig-fpga-datapath" class="quarto-float quarto-figure quarto-figure-center anchored" alt="HSOSC clock distribution, adc_spi, pipelined_conversion, pipelined_pid_controller, and PWM with named buses and control signals.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-fpga-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="assets/engineering/fpga-datapath.svg" class="img-fluid figure-img" style="width:100.0%" alt="HSOSC clock distribution, adc_spi, pipelined_conversion, pipelined_pid_controller, and PWM with named buses and control signals.">
+<img src="assets/engineering/fpga-datapath.png" class="img-fluid figure-img" style="width:100.0%" alt="HSOSC clock distribution, adc_spi, pipelined_conversion, pipelined_pid_controller, and PWM with named buses and control signals.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fpga-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Acquisition and feedback datapath inside top.sv. The converter and PID use the FPGA oscillator; ADC-update control restarts the converter. The lower panel shows requested and active PID constants with both validation IDs.
 </figcaption>
 </figure>
 </div>
-<p><a href="assets/engineering/fpga-datapath.svg">Open datapath SVG</a></p>
+<p><a href="assets/engineering/fpga-datapath.png">Open datapath PNG</a></p>
+<div id="fig-pid-block" class="quarto-float quarto-figure quarto-figure-center anchored" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers." width="100%">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pid-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/PID_Block_2.png" id="fig-pid-block" class="img-fluid figure-img" style="width:100.0%" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-pid-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="fpga-target-telemetry-and-pid-interface" class="level2">
 <h2 class="anchored" data-anchor-id="fpga-target-telemetry-and-pid-interface">FPGA target, telemetry, and PID interface</h2>
@@ -246,7 +256,7 @@ Figure&nbsp;2: Acquisition and feedback datapath inside top.sv. The converter an
 <img src="assets/engineering/fpga-interface.svg" class="img-fluid figure-img" style="width:100.0%" alt="SPI inputs and output, position and duty telemetry inputs, target bus, requested gains, applied gains, clock, and reset.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fpga-interface-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: RTL connections between mcu_interface and pipelined_pid_controller. Requested coefficients, active coefficients, request ID, applied ID, and target are separate 16-bit buses.
+Figure&nbsp;4: RTL connections between mcu_interface and pipelined_pid_controller. Requested coefficients, active coefficients, request ID, applied ID, and target are separate 16-bit buses.
 </figcaption>
 </figure>
 </div>
@@ -306,7 +316,7 @@ Figure&nbsp;3: RTL connections between mcu_interface and pipelined_pid_controlle
 <img src="assets/engineering/schematic-sensing.svg" class="img-fluid figure-img" style="width:100.0%" alt="Pin-numbered Hall sensors, MCP3204, 3.3-volt reference and ground, unused channels, and ADC SPI wiring to the FPGA.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-sensing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Two TO-92 DRV5056 Hall sensors feed MCP3204 CH0/CH1. ADC pins and FPGA pads are labeled individually; VDD/VREF and both ground pins are explicit.
+Figure&nbsp;5: Two TO-92 DRV5056 Hall sensors feed MCP3204 CH0/CH1. ADC pins and FPGA pads are labeled individually; VDD/VREF and both ground pins are explicit.
 </figcaption>
 </figure>
 </div>
@@ -321,7 +331,7 @@ Figure&nbsp;4: Two TO-92 DRV5056 Hall sensors feed MCP3204 CH0/CH1. ADC pins and
 <img src="assets/engineering/schematic-digital.svg" class="img-fluid figure-img" style="width:100.0%" alt="STM32 PB3 to FPGA P21, PA11 to P20, PB4 to P12, PB5 to P10, PA9 to ESP32 GPIO16, and PA10 to GPIO17.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-digital-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: FPGA-to-STM32 SPI and crossed STM32-to-ESP32 UART. PA11 is chip select, PB5 connects to FPGA P10, and all boards share ground.
+Figure&nbsp;6: FPGA-to-STM32 SPI and crossed STM32-to-ESP32 UART. PA11 is chip select, PB5 connects to FPGA P10, and all boards share ground.
 </figcaption>
 </figure>
 </div>
@@ -336,7 +346,7 @@ Figure&nbsp;5: FPGA-to-STM32 SPI and crossed STM32-to-ESP32 UART. PA11 is chip s
 <img src="assets/engineering/schematic-power.svg" class="img-fluid figure-img" style="width:100.0%" alt="IRLZ44N gate pin 1, drain pin 2, source pin 3, series gate resistor, pull-down, coil, and flyback diode with cathode on VCOIL.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: IRLZ44N low-side drive with a confirmed 1 kΩ series gate resistor, 47 kΩ gate-to-ground resistor, and flyback diode across the coil. FPGA PWM is P48.
+Figure&nbsp;7: IRLZ44N low-side drive with a confirmed 1 kΩ series gate resistor, 47 kΩ gate-to-ground resistor, and flyback diode across the coil. FPGA PWM is P48.
 </figcaption>
 </figure>
 </div>

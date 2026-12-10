@@ -25,7 +25,7 @@ const canvas = new Proxy({}, {get: () => () => {}});
 function element(id) {
   if (!elements.has(id)) elements.set(id, {
     textContent: '', value: id === 'metric' ? 'percent' : '', disabled: true,
-    min: '240', max: '325', clientWidth: 900, clientHeight: 300,
+    min: '10', max: '20', clientWidth: 900, clientHeight: 300,
     getContext: () => canvas, events: {},
     addEventListener(type, fn) { this.events[type] = fn; }
   });
@@ -34,10 +34,10 @@ function element(id) {
 const sample = {schema: 'maglev-gap-v1', result: 'ok', ms: 1000, sample_ms: 975,
   seq: 1, valid: true, age_ms: 25, duty_count: 128, period_counts: 256,
   position_valid: true, position_count: 282, active_target: 286, target_goal: 286,
-  manual: false, spi_failures: 0, uart_errors: 0, invalid_words: 0};
+  manual: false, min_target:167, max_target:1166, spi_failures: 0, uart_errors: 0, invalid_words: 0};
 const sandbox = {
   performance: {now: () => clockMs},
-  document: {getElementById: element}, window: {devicePixelRatio: 1, addEventListener() {}},
+  document: {getElementById: element, addEventListener() {}}, window: {devicePixelRatio: 1, addEventListener() {}},
   location: {search: ''}, URLSearchParams, AbortController, Date,
   setTimeout(fn, ms) { timers.push({fn, ms}); return fn; },
   clearTimeout(fn) { timers = timers.filter(timer => timer.fn !== fn); },
@@ -89,7 +89,7 @@ fail = false;
 await tick();
 
 // A target request shares the polling loop and cannot race a telemetry request.
-element('target').value = '286';
+element('target').value = '13.3';
 element('target-form').events.submit({preventDefault() {}});
 pending = new Promise(resolve => { release = resolve; });
 const timer = pollTimer();

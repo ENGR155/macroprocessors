@@ -263,7 +263,7 @@ ul.task-list li input[type="checkbox"] {
 <div id="fig-fpga-page-datapath" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Clock distribution and connections among ADC acquisition, position conversion, PID, and PWM.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-fpga-page-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="assets/engineering/fpga-datapath.svg" class="img-fluid figure-img" style="width:100.0%" alt="Clock distribution and connections among ADC acquisition, position conversion, PID, and PWM.">
+<img src="assets/engineering/fpga-datapath.png" class="img-fluid figure-img" style="width:100.0%" alt="Clock distribution and connections among ADC acquisition, position conversion, PID, and PWM.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fpga-page-datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Acquisition and feedback datapath with named signals and bus widths.
@@ -334,6 +334,16 @@ Figure&nbsp;2: SPI interface and runtime PID coefficient/readback buses.
 </section>
 <section id="pipelined-position-and-pid" class="level2">
 <h2 class="anchored" data-anchor-id="pipelined-position-and-pid">Pipelined position and PID</h2>
+<div id="fig-fpga-page-pid" class="quarto-float quarto-figure quarto-figure-center anchored" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers." width="100%">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fpga-page-pid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assets/engineering/PID_Block_2.png" id="fig-fpga-page-pid" class="img-fluid figure-img" style="width:100.0%" alt="PID error pipeline, gain registers, DSP arithmetic, and output registers.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-fpga-page-pid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3
+</figcaption>
+</figure>
+</div>
 <p>Position remains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mn>511630</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>433</mn><mo>+</mo><msub><mi>v</mi><mi mathvariant="normal">Δ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">p=\lfloor511630/(433+v_\Delta)\rfloor</annotation></semantics></math>, with 16-bit internal counts and a conversion-complete signal. Parallel comparisons shorten the quotient-decision path without changing conversion latency.</p>
 <p>Default gains are <strong>Kp 1800, Ki 1000, Kd 15000</strong>, using the controller’s integer scaling. Runtime requests accept <strong>0-32767</strong> for each coefficient. The FPGA applies all three together while the PID pipeline is idle, retains the integral accumulator, and leaves the target and calculation schedule intact.</p>
 <p>Gains are initialized at configuration as well as reset. This corrects the earlier startup case where configuration without an external reset pulse could leave gains at zero. Reset restores the compiled defaults.</p>

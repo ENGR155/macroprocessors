@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="2010" viewBox="0 0 3000 2010"><rect width="3000" height="2010" fill="white"/><g stroke="#191f25" stroke-width="3" fill="none" stroke-linecap="square" stroke-linejoin="round">
+<polyline points="45,80 820,80"/>
+<text x="70" y="57" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">clk</text>
+<polyline points="45,150 320,150 320,550 400,550"/>
+<text x="70" y="127" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">n_reset</text>
+<polyline points="45,220 350,220 350,180 820,180"/>
+<polyline points="350,220 350,605 400,605"/>
+<text x="70" y="197" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">enable</text>
+<rect x="820" y="50" width="120" height="170" fill="white"/>
+<text x="832" y="87" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<text x="832" y="187" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">en</text>
+<text x="888" y="142" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">c2</text>
+<text x="830" y="283" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">counter</text>
+<polyline points="940,135 2440,135 2440,1070"/>
+<text x="1010" y="113" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">counter</text>
+<polyline points="976,145 988,125"/>
+<text x="994" y="122" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">4</text>
+<polyline points="610,80 610,250 2002,250 2002,300"/>
+<polyline points="610,250 610,275 702,275 702,290"/>
+<polyline points="610,250 610,505 762,505 762,550"/>
+<polyline points="45,330 400,330"/>
+<text x="70" y="307" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">desired_state</text>
+<polyline points="45,415 400,415"/>
+<text x="70" y="392" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">current_state</text>
+<rect x="400" y="277" width="165" height="165" fill="white"/>
+<text x="408" y="255" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">err_sub</text>
+<text x="412" y="333" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="412" y="415" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="516" y="359" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="433" y="475" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_sub</text>
+<polyline points="565,359 680,359"/>
+<text x="572" y="332" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">next_error</text>
+<rect x="680" y="290" width="44" height="135" fill="white"/>
+<polyline points="688,290 702,308 716,290"/>
+<polyline points="724,359 980,359"/>
+<text x="798" y="334" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">error</text>
+<rect x="400" y="520" width="185" height="360" fill="white"/>
+<text x="417" y="709" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<polyline points="45,660 265,660 265,680 400,680"/>
+<text x="70" y="637" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">gain_req_id</text>
+<polyline points="229,670 241,650"/>
+<text x="247" y="647" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="45,720 235,720 235,730 400,730"/>
+<text x="70" y="697" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">reg_kp</text>
+<polyline points="199,730 211,710"/>
+<text x="217" y="707" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="45,780 205,780 205,780 400,780"/>
+<text x="70" y="757" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">reg_ki</text>
+<polyline points="169,790 181,770"/>
+<text x="187" y="767" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="45,840 175,840 175,830 400,830"/>
+<text x="70" y="817" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">reg_kd</text>
+<polyline points="139,850 151,830"/>
+<text x="157" y="827" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="585,685 740,685"/>
+<text x="600" y="656" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">next_dff</text>
+<rect x="740" y="550" width="44" height="260" fill="white"/>
+<polyline points="748,550 762,568 776,550"/>
+<rect x="980" y="309" width="90" height="100" fill="white"/>
+<text x="997" y="368" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<rect x="1090" y="309" width="44" height="100" fill="white"/>
+<polyline points="1098,309 1112,327 1126,309"/>
+<polyline points="1070,359 1090,359"/>
+<polyline points="1134,359 1170,359"/>
+<rect x="1170" y="309" width="90" height="100" fill="white"/>
+<text x="1187" y="368" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<rect x="1280" y="309" width="44" height="100" fill="white"/>
+<polyline points="1288,309 1302,327 1316,309"/>
+<polyline points="1260,359 1280,359"/>
+<polyline points="1324,359 1360,359"/>
+<rect x="1360" y="309" width="90" height="100" fill="white"/>
+<text x="1377" y="368" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<rect x="1470" y="309" width="44" height="100" fill="white"/>
+<polyline points="1478,309 1492,327 1506,309"/>
+<polyline points="1450,359 1470,359"/>
+<polyline points="1025,135 1025,309"/>
+<polyline points="1112,250 1112,309"/>
+<polyline points="1215,135 1215,309"/>
+<polyline points="1302,250 1302,309"/>
+<polyline points="1405,135 1405,309"/>
+<polyline points="1492,250 1492,309"/>
+<polyline points="1514,359 1645,359"/>
+<text x="1518" y="332" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">last_state2</text>
+<rect x="1645" y="310" width="170" height="165" fill="white"/>
+<text x="1653" y="288" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">del_sub</text>
+<text x="1657" y="366" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="1657" y="448" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="1766" y="391" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="1678" y="508" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_sub</text>
+<text x="1590" y="304" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">1&apos;b1</text>
+<polyline points="1610,310 1665,310"/>
+<text x="1688" y="330" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">sub</text>
+<polyline points="900,359 900,470 1605,470 1605,448 1645,448"/>
+<polyline points="1815,392 1980,392"/>
+<text x="1828" y="367" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">next_delta</text>
+<rect x="1980" y="300" width="44" height="175" fill="white"/>
+<polyline points="1988,300 2002,318 2016,300"/>
+<polyline points="2024,392 2100,392 2100,995 1230,995 1230,1316 1360,1316"/>
+<text x="2034" y="367" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">delta</text>
+<polyline points="784,590 1060,590 1060,866 1360,866"/>
+<text x="804" y="567" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">active_kp</text>
+<polyline points="1014,600 1026,580"/>
+<text x="1032" y="577" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="784,650 1100,650 1100,1846 1360,1846"/>
+<text x="804" y="627" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">active_ki</text>
+<polyline points="1014,660 1026,640"/>
+<text x="1032" y="637" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="784,710 1140,710 1140,1366 1360,1366"/>
+<text x="804" y="687" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">active_kd</text>
+<polyline points="1014,720 1026,700"/>
+<text x="1032" y="697" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="784,770 1000,770 1000,1945 2910,1945"/>
+<text x="804" y="747" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">active_gain_id</text>
+<polyline points="994,860 1006,840"/>
+<text x="1012" y="837" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">16</text>
+<polyline points="900,470 1180,470 1180,1796 1360,1796"/>
+<polyline points="1180,816 1360,816"/>
+<rect x="1360" y="640" width="225" height="260" fill="white"/>
+<text x="1405" y="617" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">p-scaler</text>
+<text x="1372" y="665" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">accumulate</text>
+<polyline points="1360,686 1585,686"/>
+<text x="1372" y="719" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<text x="1372" y="769" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">n_reset</text>
+<text x="1372" y="819" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="1372" y="869" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="1534" y="719" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="1412" y="933" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_mac</text>
+<polyline points="1305,666 1360,666"/>
+<text x="1281" y="645" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">1&apos;b0</text>
+<polyline points="1305,716 1360,716"/>
+<text x="1301" y="699" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<polyline points="1305,766 1360,766"/>
+<text x="1249" y="749" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">n_reset</text>
+<polyline points="1585,716 1700,716 1700,1540 1950,1540"/>
+<polyline points="1634,726 1646,706"/>
+<text x="1652" y="703" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">32</text>
+<text x="1750" y="1517" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">p-scaled</text>
+<rect x="1360" y="1140" width="225" height="260" fill="white"/>
+<text x="1405" y="1117" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">d-scaler</text>
+<text x="1372" y="1165" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">accumulate</text>
+<polyline points="1360,1186 1585,1186"/>
+<text x="1372" y="1219" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<text x="1372" y="1269" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">n_reset</text>
+<text x="1372" y="1319" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="1372" y="1369" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="1534" y="1219" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="1412" y="1433" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_mac</text>
+<polyline points="1305,1166 1360,1166"/>
+<text x="1281" y="1145" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">1&apos;b0</text>
+<polyline points="1305,1216 1360,1216"/>
+<text x="1301" y="1199" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<polyline points="1305,1266 1360,1266"/>
+<text x="1249" y="1249" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">n_reset</text>
+<polyline points="1585,1216 1950,1216"/>
+<polyline points="1634,1226 1646,1206"/>
+<text x="1652" y="1203" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">32</text>
+<text x="1740" y="1193" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">d-scaled</text>
+<rect x="1360" y="1620" width="225" height="260" fill="white"/>
+<text x="1405" y="1597" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">accumulate</text>
+<text x="1372" y="1645" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">accumulate</text>
+<polyline points="1360,1666 1585,1666"/>
+<text x="1372" y="1699" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<text x="1372" y="1749" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">n_reset</text>
+<text x="1372" y="1799" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="1372" y="1849" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="1534" y="1699" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="1412" y="1913" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_mac</text>
+<polyline points="1305,1646 1360,1646"/>
+<text x="1281" y="1625" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">1&apos;b1</text>
+<polyline points="1305,1696 1360,1696"/>
+<text x="1301" y="1679" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">clk</text>
+<polyline points="1305,1746 1360,1746"/>
+<text x="1249" y="1729" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">n_reset</text>
+<polyline points="1585,1696 1730,1696"/>
+<text x="1590" y="1635" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">accumulation</text>
+<polyline points="1619,1706 1631,1686"/>
+<text x="1637" y="1683" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">32</text>
+<rect x="1730" y="1656" width="85" height="80" fill="white"/>
+<text x="1747" y="1705" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<polyline points="1815,1696 1880,1696 1880,1645 1950,1645"/>
+<rect x="1950" y="1485" width="180" height="200" fill="white"/>
+<text x="1958" y="1463" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">PI-add</text>
+<text x="1962" y="1541" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="1962" y="1658" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="2081" y="1584" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="1983" y="1718" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_sub</text>
+<text x="1870" y="1483" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">1&apos;b0</text>
+<polyline points="1895,1485 1970,1485"/>
+<text x="1993" y="1505" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">sub</text>
+<polyline points="2130,1585 2280,1585"/>
+<text x="2140" y="1542" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">next_pi</text>
+<polyline points="2184,1595 2196,1575"/>
+<text x="2202" y="1572" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">32</text>
+<rect x="2280" y="1530" width="44" height="110" fill="white"/>
+<polyline points="2288,1530 2302,1548 2316,1530"/>
+<polyline points="2302,1485 2302,1530"/>
+<text x="2282" y="1463" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">clk</text>
+<polyline points="2324,1585 2390,1585 2390,1760 1840,1760 1840,1315 1950,1315"/>
+<text x="1856" y="1737" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">PI</text>
+<rect x="1950" y="1160" width="180" height="185" fill="white"/>
+<text x="1958" y="1138" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">PID-add</text>
+<text x="1962" y="1216" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">a</text>
+<text x="1962" y="1318" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">b</text>
+<text x="2081" y="1251" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">out</text>
+<text x="1983" y="1378" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">dsp_sub</text>
+<text x="1870" y="1158" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">1&apos;b0</text>
+<polyline points="1895,1160 1970,1160"/>
+<text x="1993" y="1180" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">sub</text>
+<polyline points="2130,1252 2280,1252"/>
+<text x="2136" y="1222" font-family="Arial, sans-serif" font-size="23" fill="#191f25" stroke="none">next_PID</text>
+<rect x="2280" y="1195" width="44" height="115" fill="white"/>
+<polyline points="2288,1195 2302,1213 2316,1195"/>
+<polyline points="2302,1150 2302,1195"/>
+<text x="2280" y="1128" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">clk</text>
+<polyline points="2324,1252 2400,1252"/>
+<text x="2335" y="1227" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">PID</text>
+<rect x="2400" y="1195" width="90" height="115" fill="white"/>
+<text x="2417" y="1261" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<polyline points="2440,1070 2440,1195"/>
+<polyline points="2490,1252 2600,1252"/>
+<rect x="2600" y="1195" width="44" height="115" fill="white"/>
+<polyline points="2608,1195 2622,1213 2636,1195"/>
+<polyline points="2622,1150 2622,1195"/>
+<text x="2600" y="1128" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">clk</text>
+<polyline points="2644,1252 2730,1252"/>
+<rect x="2730" y="1195" width="90" height="115" fill="white"/>
+<text x="2747" y="1261" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">C/L</text>
+<polyline points="2820,1252 2945,1252"/>
+<text x="2865" y="1227" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">out</text>
+<polyline points="2620,1680 2945,1680"/>
+<text x="2660" y="1657" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">active_kp</text>
+<polyline points="2620,1750 2945,1750"/>
+<text x="2660" y="1727" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">active_ki</text>
+<polyline points="2620,1820 2945,1820"/>
+<text x="2660" y="1797" font-family="Arial, sans-serif" font-size="27" fill="#191f25" stroke="none">active_kd</text>
+<path d="M 337 550 H 363" stroke="white" stroke-width="12"/><path d="M 337 550 A 13 13 0 0 1 363 550"/>
+<path d="M 307 220 H 333" stroke="white" stroke-width="12"/><path d="M 307 220 A 13 13 0 0 1 333 220"/>
+<path d="M 597 180 H 623" stroke="white" stroke-width="12"/><path d="M 597 180 A 13 13 0 0 1 623 180"/>
+<path d="M 1012 250 H 1038" stroke="white" stroke-width="12"/><path d="M 1012 250 A 13 13 0 0 1 1038 250"/>
+<path d="M 1202 250 H 1228" stroke="white" stroke-width="12"/><path d="M 1202 250 A 13 13 0 0 1 1228 250"/>
+<path d="M 1392 250 H 1418" stroke="white" stroke-width="12"/><path d="M 1392 250 A 13 13 0 0 1 1418 250"/>
+<path d="M 307 330 H 333" stroke="white" stroke-width="12"/><path d="M 307 330 A 13 13 0 0 1 333 330"/>
+<path d="M 337 330 H 363" stroke="white" stroke-width="12"/><path d="M 337 330 A 13 13 0 0 1 363 330"/>
+<path d="M 307 415 H 333" stroke="white" stroke-width="12"/><path d="M 307 415 A 13 13 0 0 1 333 415"/>
+<path d="M 337 415 H 363" stroke="white" stroke-width="12"/><path d="M 337 415 A 13 13 0 0 1 363 415"/>
+<path d="M 597 359 H 623" stroke="white" stroke-width="12"/><path d="M 597 359 A 13 13 0 0 1 623 359"/>
+<path d="M 1687 995 H 1713" stroke="white" stroke-width="12"/><path d="M 1687 995 A 13 13 0 0 1 1713 995"/>
+<path d="M 1087 866 H 1113" stroke="white" stroke-width="12"/><path d="M 1087 866 A 13 13 0 0 1 1113 866"/>
+<path d="M 1127 866 H 1153" stroke="white" stroke-width="12"/><path d="M 1127 866 A 13 13 0 0 1 1153 866"/>
+<path d="M 1167 866 H 1193" stroke="white" stroke-width="12"/><path d="M 1167 866 A 13 13 0 0 1 1193 866"/>
+<path d="M 1047 650 H 1073" stroke="white" stroke-width="12"/><path d="M 1047 650 A 13 13 0 0 1 1073 650"/>
+<path d="M 1047 710 H 1073" stroke="white" stroke-width="12"/><path d="M 1047 710 A 13 13 0 0 1 1073 710"/>
+<path d="M 1087 710 H 1113" stroke="white" stroke-width="12"/><path d="M 1087 710 A 13 13 0 0 1 1113 710"/>
+<path d="M 1167 1366 H 1193" stroke="white" stroke-width="12"/><path d="M 1167 1366 A 13 13 0 0 1 1193 1366"/>
+<path d="M 1827 1540 H 1853" stroke="white" stroke-width="12"/><path d="M 1827 1540 A 13 13 0 0 1 1853 1540"/>
+<path d="M 1687 1216 H 1713" stroke="white" stroke-width="12"/><path d="M 1687 1216 A 13 13 0 0 1 1713 1216"/>
+<path d="M 1827 1696 H 1853" stroke="white" stroke-width="12"/><path d="M 1827 1696 A 13 13 0 0 1 1853 1696"/>
+</g></svg>
